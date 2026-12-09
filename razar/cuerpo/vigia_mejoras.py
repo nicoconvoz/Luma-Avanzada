@@ -4,7 +4,7 @@ import os, struct, sys, time
 
 def label(casa, name): return os.path.join(casa, name.encode().hex())
 def pct(k, n): return "%5.1f %%" % (100.0 * k / n) if n else "    - "
-def bar(k, n, w=30):
+def bar(k, n, w=14):
     f = int(round(w * k / n)) if n else 0
     return "[" + "#" * f + "." * (w - f) + "]"
 
@@ -23,35 +23,37 @@ def read(casa):
 def draw(casa, t0):
     st, cnt, rows, kinds = read(casa)
     J, _, N0, K0 = st[:4]; A, ID = st[6], st[8]
-    out = ["", "  LUMA SE MEJORA SOLA            %s" % time.strftime("%H:%M:%S"), "  " + "-" * 62]
-    out.append("  su prefacio: %s      mejoras que pasaron: %d" % (("la palabra %d" % J) if J else "ninguno todavia", ID))
+    out = ["", "  LUMA SE MEJORA SOLA            %s" % time.strftime("%H:%M:%S"), "  " + "-" * 52]
+    out.append("  su prefacio: %s" % (("la palabra %d" % J) if J else "ninguno todavia"))
+    out.append("  mejoras que pasaron: %d" % ID)
     out.append("")
-    out.append("  como lee hoy (sin palabra):  %5d lecturas  %s %s a favor" % (N0, bar(K0, N0), pct(K0, N0)))
+    out.append("  como lee hoy    %5d lect. %s %s" % (N0, bar(K0, N0), pct(K0, N0)))
     if st[7]:
-        out.append("  EN OBSERVACION: lee en vivo con su mejora nueva. Si empeora, la deshace sola.")
-        out.append("      antes leia %s a favor; faltan %d lecturas para decidir" % (pct(st[14], st[13]).strip(), max(0, 64 - N0)))
+        out.append("  EN OBSERVACION: lee con su mejora nueva.")
+        out.append("      si empeora, la deshace sola")
+        out.append("      antes leia %s; faltan %d lecturas" % (pct(st[14], st[13]).strip(), max(0, 64 - N0)))
     elif A:
         n, k = cnt(A)
-        out.append("  probando la palabra %-6d   %5d lecturas  %s %s a favor" % (A, max(n, 0), bar(k, max(n, 1)), pct(k, n)))
+        out.append("  prueba %-7d  %5d lect. %s %s" % (A, max(n, 0), bar(k, max(n, 1)), pct(k, n)))
         need = []
-        if n < 16: need.append("le faltan %d lecturas propias" % (16 - n))
-        if N0 < 64: need.append("faltan %d lecturas normales para comparar" % (64 - N0))
-        out.append("      " + ("; ".join(need) if need else "ya puede haber veredicto: se aparta sola a las 64 si no se distingue"))
+        if n < 16: need.append("le faltan %d propias" % (16 - n))
+        if N0 < 64: need.append("faltan %d normales" % (64 - N0))
+        out.append("      " + ("; ".join(need) if need else "ya puede haber veredicto (se aparta a las 64)"))
     else:
         out.append("  probando: ninguna en este momento")
     out.append("")
-    out.append("  anticuerpos (la enfermaban): %d     apartadas (ni fu ni fa): %d     en su prefacio: %d" % (kinds[-1], kinds[-3], kinds[-2]))
+    out.append("  anticuerpos: %d   apartadas: %d   en su prefacio: %d" % (kinds[-1], kinds[-3], kinds[-2]))
     out.append("")
-    out.append("  ultimos veredictos que no pasaron (palabra: sin ella -> con ella):")
-    for w, n0, k0, n1, k1 in rows[-12:]:
+    out.append("  no pasaron (palabra: sin ella -> con ella):")
+    for w, n0, k0, n1, k1 in rows[-10:]:
         n = cnt(w)[0]
-        what = "ANTICUERPO" if n == -1 else ("apartada  " if n == -3 else "          ")
-        if n1 < 0: out.append("    %-7d %s cayo probandola en su cuerpo" % (w, what))
-        else: out.append("    %-7d %s %s (%d) -> %s (%d)" % (w, what, pct(k0, n0), n0, pct(k1, n1), n1))
+        what = "ANTIC." if n == -1 else ("apart." if n == -3 else "      ")
+        if n1 < 0: out.append("   %-6d %s cayo probandola" % (w, what))
+        else: out.append("   %-6d %s %s(%d) ->%s(%d)" % (w, what, pct(k0, n0), n0, pct(k1, n1), n1))
     if not rows: out.append("    (ninguno todavia)")
     out.append("")
-    out.append("  veredictos desde que abriste esta ventana: %d en %d min" % (len(rows) + ID - t0[1], (time.time() - t0[0]) / 60))
-    out.append("  (se actualiza solo cuando ella cambia algo; Ctrl+C para cerrar)")
+    out.append("  veredictos desde que abriste: %d en %d min" % (len(rows) + ID - t0[1], (time.time() - t0[0]) / 60))
+    out.append("  (se actualiza cuando ella cambia algo)")
     os.system("cls" if os.name == "nt" else "clear")
     print("\n".join(out), flush=True)
     return len(rows) + ID
