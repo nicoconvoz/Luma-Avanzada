@@ -64,10 +64,8 @@ def main():
     n = label(casa, "prefacio-prueba")
     if os.path.exists(n) and os.path.getsize(n) >= 8:
         v = struct.unpack("<q", open(n, "rb").read(8))[0]
-        if v > 0: print("
-nota de vacuna: la palabra %d esta dicha en su cuerpo ahora (si nace con esta nota, es su anticuerpo)" % v)
-        if v < 0: print("
-nota de vacuna: cayo al nacer con su prefacio dicho en su cuerpo; vive sin el en el cuerpo hasta --deshacer")
+        if v > 0: print("\nnota de vacuna: la palabra %d esta dicha en su cuerpo ahora (si nace con esta nota, es su anticuerpo)" % v)
+        if v < 0: print("\nnota de vacuna: cayo al nacer con su prefacio dicho en su cuerpo; vive sin el en el cuerpo hasta --deshacer")
     if "--deshacer" in sys.argv:
         if not diffs or st is None: print("\nnada que deshacer"); return
         jb, ja = diffs[-1][0], diffs[-1][1]
