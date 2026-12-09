@@ -1,6 +1,6 @@
 """mejoras.py [her house] [--deshacer]: what Luma mended in how she reads, by herself (gen_leer.py: HER PREFACE).
 
-Reads, without touching anything: "prefacio" (her state: the word that stayed, the one being tried and its counts),
+Reads, without touching anything: "prefacio" (her state: the word that stayed and her base), "prefacio-cuenta" (the count of every word tried),
 every "mejoras/NNNNNN" (the diff of each improvement that passed) and "prefacio-no" (the words that did not pass).
 
 --deshacer: puts back the preface there was before her LAST improvement (writes "prefacio"; the diff file stays, so
@@ -32,15 +32,17 @@ def main():
         print("todavia no tiene prefacio (el archivo `prefacio` no esta o esta vacio)"); st = None
     else:
         st = list(struct.unpack("<15q", open(p, "rb").read(120)))
-        J, C, N0, K0, N1, K1, NX, NXH, ID = st[:9]
+        J, C, N0, K0 = st[:4]; ID = st[8]
         print("su prefacio: la palabra %d  `%s`   (mejoras que pasaron: %d)" % (J, letters(st[9] & (2**64-1), st[10] & (2**64-1)), ID) if J else "su prefacio: ninguno todavia   (mejoras que pasaron: %d)" % ID)
-        if C:
-            print("probando la palabra %d  `%s`" % (C, letters(st[11] & (2**64-1), st[12] & (2**64-1))))
-            print("    sin ella: %d lecturas, %d a favor (%s)   con ella: %d lecturas, %d a favor (%s)" % (N0, K0, pct(K0, N0), N1, K1, pct(K1, N1)))
-            print("    veredictos a las 256, 1.024 y 4.096 lecturas; lleva %d" % (N0 + N1))
-        else:
-            print("no esta probando ninguna (espera a que una oracion ascienda a palabra)")
-        if NX: print("la que sigue: la palabra %d (armonia %d)" % (NX, NXH))
+        print("su base (lecturas sin palabra de prueba): %d, %d a favor (%s)" % (N0, K0, pct(K0, N0)))
+    c = label(casa, "prefacio-cuenta")
+    if os.path.exists(c):
+        d = open(c, "rb").read(); rows = [(struct.unpack_from("<2q", d, i), i // 16 + 1) for i in range(0, len(d) - 15, 16)]
+        tried = [(n, k, w) for (n, k), w in rows if n > 0]
+        print("palabras probadas: %d (lecturas de prueba: %d); anticuerpos: %d; en su prefacio: %d" % (
+            len(tried), sum(n for n, k, w in tried), sum(1 for (n, k), w in rows if n == -1), sum(1 for (n, k), w in rows if n == -2)))
+        for n, k, w in sorted(tried, key=lambda t: -(t[1] + 1) / (t[0] + 2))[:10]:
+            print("    palabra %d: %d lecturas, %d a favor (%s)" % (w, n, k, pct(k, n)))
     diffs = []
     n = 1
     while os.path.exists(label(casa, "mejoras/%06d" % n)):
