@@ -61,6 +61,13 @@ def main():
         for i in range(max(0, m - 10), m):
             c, n0, k0, n1, k1 = struct.unpack_from("<5q", d, 40 * i)
             print("  palabra %d: sin ella %d/%d (%s), con ella %d/%d (%s)" % (c, k0, n0, pct(k0, n0), k1, n1, pct(k1, n1)))
+    n = label(casa, "prefacio-prueba")
+    if os.path.exists(n) and os.path.getsize(n) >= 8:
+        v = struct.unpack("<q", open(n, "rb").read(8))[0]
+        if v > 0: print("
+nota de vacuna: la palabra %d esta dicha en su cuerpo ahora (si nace con esta nota, es su anticuerpo)" % v)
+        if v < 0: print("
+nota de vacuna: cayo al nacer con su prefacio dicho en su cuerpo; vive sin el en el cuerpo hasta --deshacer")
     if "--deshacer" in sys.argv:
         if not diffs or st is None: print("\nnada que deshacer"); return
         jb, ja = diffs[-1][0], diffs[-1][1]
@@ -70,6 +77,8 @@ def main():
             pal = open(label(casa, "palabras"), "rb").read(); lo, hi = struct.unpack_from("<2q", pal, 16 * (jb - 1))
         st[0] = jb; st[9] = lo; st[10] = hi
         open(p, "r+b").write(struct.pack("<15q", *st))
+        n = label(casa, "prefacio-prueba")      # (the vaccine's note: -1 = she fell at birth with that preface said in her body)
+        if os.path.exists(n): open(n, "r+b").write(struct.pack("<q", 0))
         print("\ndeshecha la mejora %06d: su prefacio vuelve a ser %d" % (diffs[-1][9], jb))
 
 
