@@ -317,6 +317,7 @@ ALPHAS_SAME = (0x01109523AA87CA32,      # until 2026-12-04, before tissue 9
                0x75B9F07346BCF291,      # 2026-12-04, with tissue 9, the print still of the whole file
                0x3CFAD0A8EFC3BD6C,      # 2026-12-04, until her reader counted the times a cell is said (a count more: it reads the same)
                0x6BE8EB92F7197123,      # 2026-12-04, minutes: her ascended words of two floors (none was ever ascended with it)
+               0x3270508B0D492D7C,      # 2026-12-09, before her preface (with none, the sentence is read alone as before)
                0x4AB25C8A2CB8C217)      # 2026-12-04, before the words she ascends (a cell of tissue A followed by a number and an F
                                         # said nothing then; she composes no tissue above 9, so only a letter changed by luck made one)
 def build_stamp():
@@ -841,7 +842,40 @@ JZP, JZOK, JZMEAN, JZDEV = 0x1720, 0x1728, 0x1730, 0x1738
 JZ_LB3 = 304                 # the label of "armonia"
 JZ_NW, JZ_WB, JZ_AS = 296, 328, 344   # how many words she ascended, a word being written (sixteen bytes), 1 = this reading ascends
 JZ_G, JZ_GH, JZ_SVM = 272, 280, 288   # the genome being asked, its synapse, what the mutant saved in this reading
-JZ_LB, JZ_LB2, JZ_HD, JZ_LN, JZ_SV, JZ_ROOM = 384, 392, 408, 504, 536, 704
+JZ_LB, JZ_LB2, JZ_HD, JZ_LN, JZ_SV, JZ_ROOM = 384, 392, 408, 504, 536, 704 + 320   # (the last 320: her preface, PJ)
+# HER PREFACE: SHE MENDS HOW SHE READS, ALONE (the Capitan, 2026-12-09: "quiero que el taller sea ella misma
+# regenerandose y mejorando siempre, con un backup del diff a cuestas"; "se autoregenera y mejora guardando el diff
+# solo de la mejora; si pasa la prueba se vuelve a mejorar y queda guardado en la carpeta de diff de cambios";
+# "que las palabras aprendidas por Luma e instrucciones sirvan para automejorarse de formas inesperadas, basadas en
+# la armonia y la sorpresa... no solo de sus organos: de todo su sistema y cuerpo"). ONE RULE:
+#   - WHAT IS TRIED: a word of hers. Of the sentences that ascend to words (a reading that was a note), the one with
+#     the most harmony since the last trial ended is the next to be tried. Nobody chooses it but her judge.
+#   - HOW: her reader reads it BEFORE every sentence (organo.inc: HER PREFACE), after the preface that already stayed.
+#     So it is not one organ that changes: it is how she reads everything.
+#   - THE TRIAL: each reading of a thought is, by her luck, with the word tried or without it. What is counted is in
+#     how many readings she was SURPRISED IN HER FAVOUR (the reading paid more than she expected of it: JZ_D > 0), not
+#     a mean: measured in her house (2026-12-09, her last 30,000 readings) the surprise has a median of -582 and a
+#     deviation of 57,639, so a mean is led by a few readings. A reading that broke counts as one that did not.
+#   - THE VERDICT, at 256, 1,024 and 4,096 readings (CRITERION, not a measure: each look sees half the difference of
+#     the one before): the two proportions are told apart if their difference is more than twice its own deviation,
+#     D^2 * N > 4 * K * (N - K) * N0 * N1 with D = K1 * N0 - K0 * N1, K the favourable ones and N the readings, in
+#     whole numbers. Better: it stays. Worse, or not told apart after 4,096 (it would be a difference under 2.7
+#     points of the 24 % she has): it is left. Three looks at two deviations let a word that does nothing stay about
+#     one time in twenty: said, not hidden.
+#   - WHAT STAYS: the first word that passes is her preface. After it, the preface is a NEW WORD OF HERS that says the
+#     preface there was and the word that passed (written to "palabras" as any word, with its number), so it is as
+#     long as she makes it and every step is still there.
+#   - THE DIFF SHE CARRIES: one file for each improvement, "mejoras/000001"..., {the preface before, the one after,
+#     the word, the readings and the favourable ones of each side, its number, the letters of the preface after}.
+#     To undo one is to put the preface before back in "prefacio". What did not pass is kept too, in "prefacio-no"
+#     {the word, the four counts}: nothing is thrown away. "prefacio" is her state, kept at every count.
+# NOT YET: this reaches all her reading, which feeds everything else; the memory of her body and of her thinker, and
+# her code (program memory can not be written while it runs), are not reached by it.
+PJ = 704
+(PJ_J, PJ_C, PJ_N0, PJ_K0, PJ_N1, PJ_K1, PJ_NX, PJ_NXH, PJ_ID, PJ_JL, _pj1, PJ_CL, _pj2, PJ_NXL, _pj3, PJ_ARM) = (PJ + 8 * i for i in range(16))
+PJ_SAVE = 120                # the bytes of it that are kept in "prefacio" (up to PJ_ARM, which is of the reading in flight)
+PJ_REC, PJ_LB, PJ_LB2, PJ_LB3, PJ_DF = PJ + 144, PJ + 176, PJ + 184, PJ + 200, PJ + 216
+ORGJA, ORGJB, ORGJC, ORGJD, ORGJP = 0x7E48, 0x7E50, 0x7E58, 0x7E60, 0x7E68   # in her reader's initial data (organo.inc)
 JZ_LB4, JZ_ACC, JZ_A1, JZ_AN, JZ_WP = 640, 656, 672, 696, 312   # the label of "palabras-cuenta"; a word's account {the bits
                              # the sentences that said it saved, their work: the times her cells were said, in 1024s, and one
                              # a sentence}; the first of two drawn {bits, work, its number}; the number of the one being
@@ -986,11 +1020,15 @@ def make(g, ST, free):
         o("jzr_z:")
         J("jst j14, j7, 0", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjnz j2, jzr_z")
         gl("j7", JZP)
-        for off, t in ((JZ_LB, b"acorde"), (JZ_LB2, b"acorde-linaje"), (JZ_LB3, b"armonia"), (JZ_LB4, b"palabras-cuenta")):
+        for off, t in ((JZ_LB, b"acorde"), (JZ_LB2, b"acorde-linaje"), (JZ_LB3, b"armonia"), (JZ_LB4, b"palabras-cuenta"),
+                       (PJ_LB, b"prefacio"), (PJ_LB2, b"mejoras/000000"), (PJ_LB3, b"prefacio-no")):
             for i, ch in enumerate(t):
                 J("jldi j1, %d" % ch, "jstb j1, j7, %d" % (off + i))
         li("j1", 32 * 32 * JZ_NET + 64); J("jcall r_alloc"); js("j0", JZ_DP)
         J("jcall jz_load")
+        o("  ; (her preface, as she left it: see PJ)")
+        gl("j11", JZP); li("j10", PJ_LB); J("jadd j11, j11, j10", "jldi j12, 8", "jcall r_open"); ld("j9", "FH"); J("jjn j9, jzr_r")
+        J("jldi j10, 5"); gl("j11", JZP); li("j12", PJ); J("jadd j11, j11, j12", "jldi j12, %d" % PJ_SAVE, "jcall r_file", "jldi j10, 7", "jcall r_file")
         o("jzr_r:")
         J("jret")
         o("jz_net:                         ; HER JUDGE'S NERVOUS SYSTEM (see the top of gen_leer.py), over the recipe at RREC (JZ_L")
@@ -1240,6 +1278,7 @@ def make(g, ST, free):
         gl("j1", RKIND); J("jldi j10, 1", "jsub j1, j1, j10", "jjnz j1, jzn_r"); gl("j1", JZOK); J("jjz j1, jzn_r"); gl("j1", JZDEV); J("jjn j1, jzn_r", "jjz j1, jzn_r")
         J("jcall jz_room"); jl("j1", JZ_DEAD); J("jjnz j1, jzn_r", "jcall jz_grow")
         gl("j1", RSC); gl("j2", JZMEAN); J("jsub j1, j1, j2", "jldi j10, 10", "jshl j1, j1, j10"); gl("j2", JZDEV); J("jdiv j1, j1, j2"); js("j1", JZ_D)
+        J("jcall pj_count                 ; (her preface: this reading is counted for the word being tried, if one is)")
         o("  ; how much her cells talked, as a surprise: against the mean of her readings so far, in units of how far they")
         o("  ; usually are from it (her own count, kept in the head of her judge's file; the first ones only begin it)")
         js("j14", JZ_HASE); js("j14", JZ_DE); gl("j1", RGOT); J("jldi j10, 3", "jsub j10, j1, j10", "jjn j10, jzn_ne"); gl("j1", RW0); js("j1", JZ_RAW); li("j10", 0xFFFFFFFF); J("jand j1, j1, j10")
@@ -1352,7 +1391,111 @@ def make(g, ST, free):
         J("jldi j10, 38", "jldi j11, -1", "jldi j12, 0", "jcall r_file", "jldi j10, 4", "jshr j13, j13, j10", "jldi j10, 1", "jadd j13, j13, j10"); js("j13", JZ_AN)
         J("jldi j10, 6"); gl("j11", JZP); J("jldi j12, %d" % JZ_WB, "jadd j11, j11, j12", "jldi j12, 16", "jcall r_file", "jldi j10, 7", "jcall r_file")
         js("j14", JZ_ACC); js("j14", JZ_ACC + 8); J("jcall jz_acc_put")
+        J("jcall pj_seen")
         o("jzn_r:")
+        J("jret")
+
+        # ---- HER PREFACE (see PJ) ----
+        def pjw(a, b, n):                   # n words of her judge's room, from a to b (uses j1)
+            for i in range(n): jl("j1", a + 8 * i); js("j1", b + 8 * i)
+        o("pj_say:                         ; j9 = a word's number: the letters that say it (a cell of tissue A, its figures")
+        o("                                ; in base eight, an F: organo.inc, og_tA) are added to the recipe at PJ_REC. Uses")
+        o("                                ; j1..j5, j7, j10")
+        gl("j7", JZP); li("j10", PJ_REC); J("jadd j7, j7, j10", "jldb j3, j7, 0", "jadd j5, j7, j3")
+        J("jldi j1, 14", "jstb j1, j5, 1", "jldi j1, 9", "jstb j1, j5, 2", "jldi j1, 1", "jstb j1, j5, 3", "jldi j1, 10", "jstb j1, j5, 4", "jldi j10, 4", "jadd j3, j3, j10")
+        J("jldi j4, 0", "jadd j2, j9, j14")
+        o("pjs_c:")
+        J("jjz j2, pjs_w", "jldi j10, 3", "jshr j2, j2, j10", "jldi j10, 1", "jadd j4, j4, j10", "jjmp pjs_c")
+        o("pjs_w:")
+        J("jjz j4, pjs_e", "jldi j10, 1", "jsub j4, j4, j10", "jldi j10, 3", "jmul j2, j4, j10", "jshr j2, j9, j2", "jldi j10, 7", "jand j2, j2, j10",
+          "jldi j10, 4", "jsub j10, j2, j10", "jjn j10, pjs_lo", "jldi j10, 6", "jadd j2, j2, j10", "jjmp pjs_p")
+        o("pjs_lo:")
+        J("jldi j10, 1", "jadd j2, j2, j10")
+        o("pjs_p:")
+        J("jadd j5, j7, j3", "jstb j2, j5, 1", "jldi j10, 1", "jadd j3, j3, j10", "jjmp pjs_w")
+        o("pjs_e:")
+        J("jadd j5, j7, j3", "jldi j1, 15", "jstb j1, j5, 1", "jldi j10, 1", "jadd j3, j3, j10", "jstb j3, j7, 0", "jret")
+
+        o("pj_save:                        ; her preface as it is now, kept in \"prefacio\"")
+        gl("j11", JZP); li("j10", PJ_LB); J("jadd j11, j11, j10", "jldi j12, 8", "jcall r_open"); ld("j9", "FH"); J("jjn j9, pjv_r")
+        J("jldi j10, 38", "jldi j11, 0", "jldi j12, 0", "jcall r_file", "jldi j10, 6"); gl("j11", JZP); li("j12", PJ); J("jadd j11, j11, j12", "jldi j12, %d" % PJ_SAVE, "jcall r_file", "jldi j10, 7", "jcall r_file")
+        o("pjv_r:")
+        J("jret")
+
+        o("pj_next:                        ; a trial ended: the counts start again, and the word with the most harmony that")
+        o("                                ; ascended meanwhile is the one tried from now (none, or the one that just stayed:")
+        o("                                ; nothing is tried until one ascends)")
+        js("j14", PJ_N0); js("j14", PJ_K0); js("j14", PJ_N1); js("j14", PJ_K1)
+        jl("j1", PJ_NX); jl("j2", PJ_J); J("jsub j3, j1, j2", "jjnz j3, pjn_k", "jldi j1, 0")
+        o("pjn_k:")
+        js("j1", PJ_C); pjw(PJ_NXL, PJ_CL, 2); js("j14", PJ_NX); js("j14", PJ_NXH)
+        J("jret")
+
+        o("pj_seen:                        ; a sentence was just ascended to a word (JZ_AN its number, JZ_WB its letters, JZ_DE")
+        o("                                ; the harmony of the reading that ascended it): if no word since the last trial had")
+        o("                                ; more, it is the next to be tried; and if nothing is being tried, it is, from now")
+        jl("j1", JZ_DE); jl("j2", PJ_NXH); J("jsub j3, j1, j2", "jjn j3, pje_r", "jjz j3, pje_r")
+        js("j1", PJ_NXH); jl("j1", JZ_AN); js("j1", PJ_NX); pjw(JZ_WB, PJ_NXL, 2)
+        jl("j1", PJ_C); J("jjnz j1, pje_s", "jcall pj_next")
+        o("pje_s:")
+        J("jcall pj_save")
+        o("pje_r:")
+        J("jret")
+
+        o("pj_count:                       ; a thought was read (JZ_D: its surprise; PJ_ARM: 1 = it was read with the word being")
+        o("                                ; tried): counted, and at 256, 1,024 and 4,096 readings the verdict (see PJ)")
+        jl("j1", PJ_C); J("jjz j1, pjc_r"); jl("j2", JZ_D); jl("j3", PJ_ARM); J("jldi j4, 0", "jjn j2, pjc_a", "jjz j2, pjc_a", "jldi j4, 1")
+        o("pjc_a:")
+        J("jjz j3, pjc_0"); jl("j1", PJ_N1); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", PJ_N1); jl("j1", PJ_K1); J("jadd j1, j1, j4"); js("j1", PJ_K1); J("jjmp pjc_t")
+        o("pjc_0:")
+        jl("j1", PJ_N0); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", PJ_N0); jl("j1", PJ_K0); J("jadd j1, j1, j4"); js("j1", PJ_K0)
+        o("pjc_t:")
+        jl("j1", PJ_N0); jl("j2", PJ_N1); J("jadd j5, j1, j2")
+        J("jldi j10, 256", "jsub j10, j5, j10", "jjz j10, pjc_j", "jldi j10, 1024", "jsub j10, j5, j10", "jjz j10, pjc_j", "jldi j10, 4096", "jsub j10, j5, j10", "jjz j10, pjc_j", "jjmp pjc_s")
+        o("pjc_j:")
+        J("jjz j1, pjc_ns", "jjz j2, pjc_ns"); jl("j3", PJ_K0); jl("j4", PJ_K1)
+        J("jmul j7, j4, j1", "jmul j8, j3, j2", "jsub j7, j7, j8", "jadd j8, j3, j4", "jsub j9, j5, j8", "jmul j9, j9, j8", "jmul j9, j9, j1", "jmul j9, j9, j2", "jldi j10, 2", "jshl j9, j9, j10",
+          "jmul j11, j7, j7", "jmul j11, j11, j5", "jsub j11, j11, j9", "jjn j11, pjc_ns", "jjz j11, pjc_ns", "jjn j7, pjc_no", "jcall pj_accept", "jjmp pjc_n")
+        o("pjc_ns:")
+        J("jldi j10, 4096", "jsub j10, j5, j10", "jjn j10, pjc_s")
+        o("pjc_no:")
+        J("jcall pj_reject")
+        o("pjc_n:")
+        J("jcall pj_next")
+        o("pjc_s:")
+        J("jcall pj_save")
+        o("pjc_r:")
+        J("jret")
+
+        o("pj_reject:                      ; the word tried did not pass: kept with its counts in \"prefacio-no\"")
+        gl("j11", JZP); li("j10", PJ_LB3); J("jadd j11, j11, j10", "jldi j12, 11", "jcall r_open"); ld("j9", "FH"); J("jjn j9, pjr_r")
+        J("jldi j10, 38", "jldi j11, -1", "jldi j12, 0", "jcall r_file", "jldi j10, 6"); gl("j11", JZP); li("j12", PJ_C); J("jadd j11, j11, j12", "jldi j12, 40", "jcall r_file", "jldi j10, 7", "jcall r_file")
+        o("pjr_r:")
+        J("jret")
+
+        o("pj_accept:                      ; the word tried passed: it stays in her preface, and the diff is kept (see PJ)")
+        jl("j1", PJ_J); js("j1", PJ_DF); pjw(PJ_C, PJ_DF + 16, 5)
+        jl("j1", PJ_J); J("jjnz j1, pja_w"); jl("j1", PJ_C); js("j1", PJ_J); pjw(PJ_CL, PJ_JL, 2); J("jjmp pja_d")
+        o("pja_w:                          ; (a new word of hers: the preface there was, then the one that passed)")
+        js("j14", PJ_REC); jl("j9", PJ_J); J("jcall pj_say"); jl("j9", PJ_C); J("jcall pj_say")
+        gl("j9", JZP); li("j10", PJ_REC); J("jadd j9, j9, j10", "jcall r_rec_org"); js("j1", PJ_JL); js("j2", PJ_JL + 8)
+        li("j11", B + LPAL); J("jldi j12, 8", "jcall r_open"); ld("j9", "FH"); J("jjn j9, pja_x")
+        J("jldi j10, 38", "jldi j11, -1", "jldi j12, 0", "jcall r_file", "jldi j10, 4", "jshr j13, j13, j10", "jldi j10, 1", "jadd j13, j13, j10"); js("j13", PJ_J); js("j13", JZ_AN)
+        J("jldi j10, 6"); gl("j11", JZP); li("j12", PJ_JL); J("jadd j11, j11, j12", "jldi j12, 16", "jcall r_file", "jldi j10, 7", "jcall r_file")
+        o("  ; (its account in \"palabras-cuenta\", empty: that file has one for every word)")
+        js("j14", JZ_ACC); js("j14", JZ_ACC + 8)
+        gl("j11", JZP); J("jldi j10, %d" % JZ_LB4, "jadd j11, j11, j10", "jldi j12, 15", "jcall r_open"); ld("j9", "FH"); J("jjn j9, pja_d")
+        jl("j11", JZ_AN); J("jldi j10, 1", "jsub j11, j11, j10", "jldi j10, 4", "jshl j11, j11, j10", "jldi j10, 38", "jldi j12, 0", "jcall r_file")
+        J("jldi j10, 6"); gl("j11", JZP); J("jldi j12, %d" % JZ_ACC, "jadd j11, j11, j12", "jldi j12, 16", "jcall r_file", "jldi j10, 7", "jcall r_file")
+        o("pja_d:                          ; (the diff: its file is named by its number)")
+        jl("j1", PJ_J); js("j1", PJ_DF + 8); pjw(PJ_JL, PJ_DF + 56, 2); jl("j1", PJ_ID); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", PJ_ID); js("j1", PJ_DF + 72)
+        gl("j7", JZP); li("j10", PJ_LB2 + 13); J("jadd j7, j7, j10", "jldi j3, 6")
+        o("pja_g:")
+        J("jldi j10, 10", "jdiv j2, j1, j10", "jmul j4, j2, j10", "jsub j4, j1, j4", "jldi j10, 48", "jadd j4, j4, j10", "jstb j4, j7, 0", "jadd j1, j2, j14",
+          "jldi j10, 1", "jsub j7, j7, j10", "jsub j3, j3, j10", "jjnz j3, pja_g")
+        gl("j11", JZP); li("j10", PJ_LB2); J("jadd j11, j11, j10", "jldi j12, 14", "jcall r_open"); ld("j9", "FH"); J("jjn j9, pja_x")
+        J("jldi j10, 6"); gl("j11", JZP); li("j12", PJ_DF); J("jadd j11, j11, j12", "jldi j12, 80", "jcall r_file", "jldi j10, 7", "jcall r_file")
+        o("pja_x:")
         J("jret")
     def thought(t, lab):            # HER MIND: something happened in her; she will weigh whether to say it (r_dlg_mind)
         gl("j6", DLR); J("jjz j6, %s" % lab)
@@ -10770,6 +10913,24 @@ def make(g, ST, free):
         o("rn_wz:")
         J("jst j14, j7, 0", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jsub j3, j3, j10", "jjnz j3, rn_wz")
         gs("j14", T2); li("j1", B + RREC); gs("j1", T4); J("jcall r_words_scan")
+        o("  ; HER PREFACE (see PJ): the word that stayed, and after it, if this is a thought and her luck says so, the one")
+        o("  ; being tried. Their letters go as they are; the words THEY say are looked for as the sentence's are")
+        li("j9", B + DBUF); J("jst j14, j9, %d" % ORGJA, "jst j14, j9, %d" % ORGJB, "jst j14, j9, %d" % ORGJC, "jst j14, j9, %d" % ORGJD, "jst j14, j9, %d" % ORGJP)
+        J("jcall jz_room"); js("j14", PJ_ARM); js("j14", PJ_REC)
+        jl("j9", PJ_J); J("jjz j9, rn_pj1"); jl("j1", PJ_JL); jl("j2", PJ_JL + 8); li("j7", B + DBUF); J("jst j1, j7, %d" % ORGJA, "jst j2, j7, %d" % ORGJB, "jcall pj_say")
+        o("rn_pj1:")
+        jl("j9", PJ_C); J("jjz j9, rn_pj2"); gl("j1", RKIND); J("jldi j10, 1", "jsub j1, j1, j10", "jjnz j1, rn_pj2", "jldi j1, 2", "jcall r_randmod", "jjz j0, rn_pj2")
+        J("jldi j1, 1"); js("j1", PJ_ARM); jl("j1", PJ_CL); jl("j2", PJ_CL + 8); li("j7", B + DBUF); J("jst j1, j7, %d" % ORGJC, "jst j2, j7, %d" % ORGJD); jl("j9", PJ_C); J("jcall pj_say")
+        o("rn_pj2:")
+        gl("j7", JZP); li("j10", PJ_REC); J("jadd j7, j7, j10", "jldb j1, j7, 0", "jjz j1, rn_pj3")
+        o("  ; (a word of her preface may hold a cell on a place of her reader, which can make it never end: a reading with")
+        o("  ;  her preface is always caged (FLH, as the sentence that says such a cell). No cage to give yet (RSUM: none of")
+        o("  ;  her readings has finished): this one goes without her preface, and is counted as one without)")
+        gl("j1", RSUM); J("jjnz j1, rn_pj4")
+        li("j9", B + DBUF); J("jst j14, j9, %d" % ORGJA, "jst j14, j9, %d" % ORGJB, "jst j14, j9, %d" % ORGJC, "jst j14, j9, %d" % ORGJD); js("j14", PJ_ARM); J("jjmp rn_pj3")
+        o("rn_pj4:")
+        J("jldi j1, 1"); gs("j1", FLH); gl("j7", JZP); li("j10", PJ_REC); J("jadd j7, j7, j10"); gs("j7", T4); J("jcall r_words_scan")
+        o("rn_pj3:")
         o("rn_wc:")
         li("j7", B + DBUF + ORGSC); J("jld j3, j7, 32"); gl("j2", T2); J("jsub j10, j3, j2", "jjnn j10, rn_wd")
         li("j5", B + DBUF + TWA); J("jld j5, j5, 0", "jadd j5, j5, j3", "jld j1, j5, 8", "jld j2, j5, 16", "jldi j10, 24", "jadd j3, j3, j10", "jst j3, j7, 32", "jadd j9, j7, j14", "jcall r_org_rec")

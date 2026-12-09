@@ -160,6 +160,21 @@ ORGQ1 = 37F8h                   ; what is still to read after the letters being 
 ORGQ2 = 37E8h                   ; rest of a word, the rest of the sentence, the sentence's letters beyond the sixteenth)
 ORGQ3 = 37E0h
 ORGIN = 37D8h                   ; inside a word: how many of those belong to it or come back from it
+; HER PREFACE (the Capitan, 2026-12-09: "quiero que el taller sea ella misma regenerandose y mejorando siempre, con un
+; backup del diff a cuestas"; "que las palabras aprendidas por Luma e instrucciones sirvan para automejorarse a ella
+; misma de formas inesperadas, basadas en la armonia y la sorpresa... no solo de sus organos: de todo su sistema"). A
+; cell of hers acts only while the sentence that says it is read. A word that proved itself becomes part of HOW SHE
+; READS: it is read here before every sentence, at every window, whatever the sentence is; what it leaves (her eye,
+; her lenses, the frame, a place of her memory a cell of it changed) is what the sentence finds. Who launches this
+; reader puts its letters here (gen_leer.py: r_read_launch): the word that stayed (ORGJA, ORGJB: its first sixteen
+; letters, the ones beyond), and after it the one being tried, if this reading is one of its trials (ORGJC, ORGJD).
+; They are read as a sentence's are: her forms and her words open in them. With none (zeros: a program that has no
+; preface) the sentence is read alone, bit by bit as before.
+ORGJA = 7E48h                   ; her preface: the word that stayed,
+ORGJB = 7E50h
+ORGJC = 7E58h                   ; and the one being tried after it
+ORGJD = 7E60h
+ORGJP = 7E68h                   ; what is read next: 0 her preface, 1 the one tried, 2 the sentence, 3 nothing
 organ:
   jldi j1, 0                    ; no letters, no organ: nothing is touched (as a program that never grew one)
   jld j2, j1, ORGW
@@ -200,16 +215,14 @@ og_some:
   jcall0 j1, hw
   jldi j10, 0                   ; the eye at rest: where the window is, and sharp
   jldi j11, 0
-  jld j13, j1, ORGX
-  jst j13, j1, ORGQ1
   jst j1, j1, ORGQ2
   jst j1, j1, ORGQ3
   jst j1, j1, ORGIN
   jst j1, j1, ORGWS
   jst j1, j1, ORGP
   jst j1, j1, ORGR
-  jld j13, j1, ORGW
-  jst j13, j1, ORGL
+  jst j1, j1, ORGJP             ; her preface first, then the sentence (og_nx: the first of them that has letters)
+  jcall og_nx
 jwhile j13
   jldi j14, 15
   jand j14, j13, j14
@@ -310,7 +323,10 @@ og_pop2:
 og_pop3:
   jjnz j13, og_more
   jld j14, j1, ORGWS            ; a word she ascended ended: back to who said it (what was left of its letters, and
-  jjz j14, og_more              ; what waited after them); nobody said it: the sentence ended
+  jjnz j14, og_pop4             ; what waited after them); nobody said it: what was being read ended, and what comes
+  jcall og_nx                   ; after it is read (her preface, then the sentence: og_nx); nothing: it all ended
+  jjmp og_more
+og_pop4:
   jldi j13, 16
   jsub j14, j14, j13
   jst j14, j1, ORGWS
@@ -831,6 +847,39 @@ og_lF:
 og_done:
   jcall og_rest
   jldi j1, 0
+  jret
+
+; What is read next (j1 = 0): the first that has letters of her preface, the word tried after it, and the sentence
+; itself -> ORGL, ORGQ1 (its letters beyond the sixteenth) and j13 = its letters (0: all were read). Uses j14.
+og_nx:
+  jld j14, j1, ORGJP
+  jldi j13, 3
+  jsub j13, j14, j13
+  jjz j13, og_nx_r
+  jldi j13, 1
+  jadd j13, j14, j13
+  jst j13, j1, ORGJP
+  jjz j14, og_nx_a
+  jldi j13, 1
+  jsub j13, j14, j13
+  jjz j13, og_nx_b
+  jld j13, j1, ORGX
+  jst j13, j1, ORGQ1
+  jld j13, j1, ORGW
+  jjmp og_nx_k
+og_nx_a:
+  jld j13, j1, ORGJB
+  jst j13, j1, ORGQ1
+  jld j13, j1, ORGJA
+  jjmp og_nx_k
+og_nx_b:
+  jld j13, j1, ORGJD
+  jst j13, j1, ORGQ1
+  jld j13, j1, ORGJC
+og_nx_k:
+  jst j13, j1, ORGL
+  jjz j13, og_nx
+og_nx_r:
   jret
 
 ; The look of the eye at the word j5 of the window (0 its first; the eye's place, j10 words, added) -> j3: the word
