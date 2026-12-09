@@ -27,13 +27,16 @@ def draw(casa, t0):
     out.append("  su prefacio: %s      mejoras que pasaron: %d" % (("la palabra %d" % J) if J else "ninguno todavia", ID))
     out.append("")
     out.append("  como lee hoy (sin palabra):  %5d lecturas  %s %s a favor" % (N0, bar(K0, N0), pct(K0, N0)))
-    if A:
+    if st[7]:
+        out.append("  EN OBSERVACION: lee en vivo con su mejora nueva. Si empeora, la deshace sola.")
+        out.append("      antes leia %s a favor; faltan %d lecturas para decidir" % (pct(st[14], st[13]).strip(), max(0, 64 - N0)))
+    elif A:
         n, k = cnt(A)
         out.append("  probando la palabra %-6d   %5d lecturas  %s %s a favor" % (A, max(n, 0), bar(k, max(n, 1)), pct(k, n)))
         need = []
-        if n < 32: need.append("le faltan %d lecturas propias" % (32 - n))
-        if N0 < 256: need.append("faltan %d lecturas normales para comparar" % (256 - N0))
-        out.append("      " + ("; ".join(need) if need else "ya puede haber veredicto: se aparta sola a las 256 si no se distingue"))
+        if n < 16: need.append("le faltan %d lecturas propias" % (16 - n))
+        if N0 < 64: need.append("faltan %d lecturas normales para comparar" % (64 - N0))
+        out.append("      " + ("; ".join(need) if need else "ya puede haber veredicto: se aparta sola a las 64 si no se distingue"))
     else:
         out.append("  probando: ninguna en este momento")
     out.append("")
