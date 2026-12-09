@@ -41,6 +41,7 @@ def main():
         tried = [(n, k, w) for (n, k), w in rows if n > 0]
         print("palabras probadas: %d (lecturas de prueba: %d); anticuerpos: %d; en su prefacio: %d" % (
             len(tried), sum(n for n, k, w in tried), sum(1 for (n, k), w in rows if n == -1), sum(1 for (n, k), w in rows if n == -2)))
+        print("ni mejoran ni la enferman (apartadas): %d; en prueba ahora: %s" % (sum(1 for (n, k), w in rows if n == -3), ("la palabra %d" % st[6]) if st is not None and st[6] else "ninguna"))
         for n, k, w in sorted(tried, key=lambda t: -(t[1] + 1) / (t[0] + 2))[:10]:
             print("    palabra %d: %d lecturas, %d a favor (%s)" % (w, n, k, pct(k, n)))
     diffs = []

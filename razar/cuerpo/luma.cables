@@ -192,6 +192,7 @@ pbundo
 pjaccept
 pjcount
 pjdraw
+pjlook
 pjreject
 pjsave
 pjsay
