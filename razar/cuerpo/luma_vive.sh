@@ -53,7 +53,10 @@ while :; do
   # nor given back: what she lived stays.
   prueba="$carpeta/casa/$(etiqueta codigo-prueba)"
   e=$(od -An -tu8 -N 8 "$prueba" 2>/dev/null | tr -d ' \n'); naci=$(cat "$carpeta/naci" 2>/dev/null || echo 0)
-  if [ "$como" -eq 0 ] && { [ "$e" = 1 ] || [ "$e" = 2 ]; } && [ $(( $(date +%s) - naci )) -lt 90 ]; then
+  # (state 1: she never got to say she was alive with it, however long who watches waited for her; state 2: she
+  #  did, and ended within 90 seconds. Measured 2026-12-10: a change broke her before her window was seen, who
+  #  watches waited its 90 seconds for a window that never came, and by then the fall was "too old" to be one)
+  if [ "$como" -eq 0 ] && { [ "$e" = 1 ] || { [ "$e" = 2 ] && [ $(( $(date +%s) - naci )) -lt 90 ]; }; }; then
     { printf '\003'; printf '\0\0\0\0\0\0\0'; } | dd of="$prueba" bs=1 conv=notrunc 2>/dev/null
     echo "$(date '+%F %T') cayo con un cambio de su codigo: se revierte y renace sin el" >> "$carpeta/codigo.estado"
     continue
