@@ -188,12 +188,14 @@ pbapply
 pbchunk
 pbnote
 pbpre
+pbtw
 pbundo
 pjaccept
 pjback
 pjcount
 pjdraw
 pjlook
+pjpair
 pjreject
 pjsave
 pjsay

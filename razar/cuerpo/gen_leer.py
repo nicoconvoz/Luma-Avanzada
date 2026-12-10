@@ -374,6 +374,7 @@ HBT = 0x1928                 # the bolita she was launched with: the most she ma
 CALL, CTOT, CHH, CTS = 0x1930, 0x1940, 0x19C0, 0x1A40   # her cells talking, in her body: all that was said since the last
                              # hole, what each tissue said, what each already heard, the word of each that only carries
 LASTR, LASTOK, RBR, NB, SB, RUNIQ, RVIC = 0x1B00, 0x1B20, 0x1B28, 0x1B30, 0x1B38, 0x1B40, 0x1B48   # the last thing she read
+PB_KEPT = (RLO, RHI, RGEN, RKIND, RARM, RJF, RBR)   # what makes a reading the one it is, beside its recipe (her twins: PJ_PD)
                              # (a recipe), that there is one, that this reading went on from it, how often she went on and
                              # how often that gave a unique memory (while she lives), this reading is unique, is a victory
 GZ = 0x1B50                  # she takes her own code apart (r_gears): her program, how many words, the table of pieces, the
@@ -842,7 +843,7 @@ JZP, JZOK, JZMEAN, JZDEV = 0x1720, 0x1728, 0x1730, 0x1738
 JZ_LB3 = 304                 # the label of "armonia"
 JZ_NW, JZ_WB, JZ_AS = 296, 328, 344   # how many words she ascended, a word being written (sixteen bytes), 1 = this reading ascends
 JZ_G, JZ_GH, JZ_SVM = 272, 280, 288   # the genome being asked, its synapse, what the mutant saved in this reading
-JZ_LB, JZ_LB2, JZ_HD, JZ_LN, JZ_SV, JZ_ROOM = 384, 392, 408, 504, 536, 704 + 384 + 4752   # (the last ones: her preface, PJ, and its way into her body, PB)
+JZ_LB, JZ_LB2, JZ_HD, JZ_LN, JZ_SV, JZ_ROOM = 384, 392, 408, 504, 536, 704 + 384 + 4920   # (the last ones: her preface, PJ, and its way into her body, PB)
 # HER PREFACE: SHE MENDS HOW SHE READS, ALONE (the Capitan, 2026-12-09: "quiero que el taller sea ella misma
 # regenerandose y mejorando siempre, con un backup del diff a cuestas"; "se autoregenera y mejora guardando el diff
 # solo de la mejora; si pasa la prueba se vuelve a mejorar y queda guardado en la carpeta de diff de cambios";
@@ -915,9 +916,28 @@ PJ_REC, PJ_LB, PJ_LB2, PJ_LB3, PJ_DF, PJ_LB4, PJ_X1, PJ_X2 = PJ + 144, PJ + 176,
 #     antibody. Else it stays, and only then is it said for good in her body. Being born while one is tried live
 #     leaves it as it is (CRITERION).
 PJ_SN, PJ_SB = 16, 64
+# THE DIRECT TEST (the Capitan, 2026-12-09: "prueba directa: inyectar vacuna con palabra y verificar efecto en Luma,
+# rapido, de una"). Measured that day: a word's readings were set beside OTHER sentences read without it, so it took
+# 64 of them to see through the difference between sentences (12 minutes a word: only her thoughts are counted, 11 a
+# minute of her 51 readings). Now THE SAME SENTENCE IS READ TWICE: every thought she reads is read again at once
+# with the word before it (its TWIN), and the two scores are set side by side: the difference is the word's and
+# nothing else. A twin is not a reading of hers: it leaves no line in "leido", pays nothing and teaches her judge
+# nothing; it only says its score.
+#   - "prefacio-cuenta" keeps for the word {the twins that differed, the ones where it read better}; the ones that
+#     read the same are counted apart while she lives.
+#   - its verdict: PJ_PD more better than worse, it passes (and is tried live, as before); PJ_PD more worse than
+#     better, her antibody; PJ_PN twins with neither, set aside. CRITERION, not measured: four in a row by chance is
+#     one time in sixteen, and the live trial is what catches that.
+#   - THE INSTRUMENT IS CHECKED BY HER: one twin in eight is read WITHOUT any word, and "prefacio-eco" keeps {how
+#     many, how many gave another score}. If the second is not 0, the same sentence does not always read the same,
+#     and a difference is not all the word's. (She never read a sentence twice before: there was no data.)
+PJ_PD, PJ_PN = 4, 16
+# (PB_KEPT: what makes a reading the one it is, beside its recipe; set where those names are known, below)
 PB = 704 + 384
 PB_L, PB_G, PB_A, PB_WN, PB_WI, PB_DN, PB_MODE, PB_T, PB_NV, PB_NOTE, PB_LL, PB_LL2, PB_CN, PB_LB, _pb2, PB_TL = (PB + 8 * i for i in range(16))
-PB_HELD, PB_PC = PB + 4736, PB + 4744   # (PB_LB is fifteen letters: the word after it is not free)
+PB_HELD, PB_PC, PB_TWIN, PB_TWREQ, PB_S0, PB_SH, PB_TIES, PB_BLANK, PB_BT, PB_BD = (PB + 4736 + 8 * i for i in range(10))
+PB_SV, PB_LB2 = PB + 4816, PB + 4904        # the reading to twin (its recipe, four words, and PB_KEPT); "prefacio-eco"
+_pb_unused = PB + 4736, PB + 4744   # (PB_LB is fifteen letters: the word after it is not free)
 PB_WL, PB_DB = PB + 128, PB + 640           # the words looked into (64), the differences made (256: a place, a difference)
 ORGJA, ORGJB, ORGJC, ORGJD, ORGJP = 0x7E48, 0x7E50, 0x7E58, 0x7E60, 0x7E68   # in her reader's initial data (organo.inc)
 JZ_LB4, JZ_ACC, JZ_A1, JZ_AN, JZ_WP = 640, 656, 672, 696, 312   # the label of "palabras-cuenta"; a word's account {the bits
@@ -1065,7 +1085,7 @@ def make(g, ST, free):
         J("jst j14, j7, 0", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjnz j2, jzr_z")
         gl("j7", JZP)
         for off, t in ((JZ_LB, b"acorde"), (JZ_LB2, b"acorde-linaje"), (JZ_LB3, b"armonia"), (JZ_LB4, b"palabras-cuenta"),
-                       (PJ_LB, b"prefacio"), (PJ_LB2, b"mejoras/000000"), (PJ_LB3, b"prefacio-no"), (PJ_LB4, b"prefacio-cuenta"), (PB_LB, b"prefacio-prueba")):
+                       (PJ_LB, b"prefacio"), (PJ_LB2, b"mejoras/000000"), (PJ_LB3, b"prefacio-no"), (PJ_LB4, b"prefacio-cuenta"), (PB_LB, b"prefacio-prueba"), (PB_LB2, b"prefacio-eco")):
             for i, ch in enumerate(t):
                 J("jldi j1, %d" % ch, "jstb j1, j7, %d" % (off + i))
         li("j1", 32 * 32 * JZ_NET + 64); J("jcall r_alloc"); js("j0", JZ_DP)
@@ -1553,26 +1573,15 @@ def make(g, ST, free):
           "jmul j12, j7, j7", "jmul j12, j12, j8", "jsub j12, j12, j11", "jjn j12, pjc_ok", "jjz j12, pjc_ok", "jcall pj_back", "jjmp pjc_s")
         o("pjc_ok:                         ; (it stays: said for good in her body now)")
         js("j14", PJ_B); jl("j1", PB_PC); J("jjz j1, pjc_s", "jldi j2, 2"); js("j2", PB_MODE); js("j14", PB_PC); J("jcall pb_apply", "jjmp pjc_s")
-        o("pjc_1:")
-        js("j4", PB_T); J("jcall pb_undo"); jl("j4", PB_T)
-        js("j14", PJ_ARM); jl("j1", PJ_C); J("jjz j1, pjc_r")
-        jl("j1", PJ_N1); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", PJ_N1); jl("j2", PJ_K1); J("jadd j2, j2, j4"); js("j2", PJ_K1)
-        J("jldi j10, %d" % PJ_SN, "jsub j10, j1, j10", "jjn j10, pjc_k"); jl("j5", PJ_N0); J("jldi j10, %d" % PJ_SB, "jsub j10, j5, j10", "jjn j10, pjc_k"); jl("j3", PJ_K0)
-        J("jmul j7, j2, j5", "jmul j8, j1, j3", "jsub j7, j7, j8", "jsub j9, j5, j3", "jmul j9, j9, j3", "jmul j9, j9, j1", "jldi j10, 2", "jshl j9, j9, j10",
-          "jmul j11, j7, j7", "jsub j11, j11, j9", "jjn j11, pjc_u", "jjz j11, pjc_u", "jjn j7, pjc_no")
-        J("jcall pj_accept"); jl("j1", PJ_DF); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", PJ_B); jl("j1", PJ_C); js("j1", PB_PC)
-        jl("j1", PJ_DF + 24); js("j1", PJ_TA); jl("j1", PJ_DF + 32); js("j1", PJ_TA + 8); js("j14", PJ_N0); js("j14", PJ_K0); J("jldi j1, -2", "jjmp pjc_m")
-        o("pjc_no:")
-        J("jcall pj_reject", "jldi j1, -1")
-        J("jjmp pjc_m")
-        o("pjc_u:                          ; (not told apart from her base: after 256 readings it neither mends nor harms her,")
-        o("                                ;  CRITERION; set aside, -3, kept with its counts as the others)")
-        jl("j1", PJ_N1); J("jldi j10, %d" % PJ_SB, "jsub j10, j1, j10", "jjn j10, pjc_k", "jcall pj_reject", "jldi j1, -3")
-        o("pjc_m:                          ; (it is not drawn again: in her preface, -2, her antibody, -1, or set aside, -3)")
-        js("j1", PJ_N1); js("j14", PJ_A)
-        o("pjc_k:")
-        jl("j1", PJ_C); gl("j3", JZP); li("j10", PJ_N1); J("jadd j3, j3, j10", "jcall pj_tput"); js("j14", PJ_C)
-        o("pjc_s:")
+        o("pjc_1:                          ; (no reading of hers carries the word any more: her twins do)")
+        js("j14", PJ_ARM); J("jcall pb_undo", "jjmp pjc_r")
+        o("pjc_s:                          ; this thought is read again at once, with the word: its twin is asked for")
+        gl("j7", JZP); li("j10", PB_SV); J("jadd j7, j7, j10"); li("j8", B + RREC)
+        for k in range(4):
+            J("jld j1, j8, %d" % (8 * k), "jst j1, j7, %d" % (8 * k))
+        for k, src in enumerate(PB_KEPT):
+            gl("j1", src); js("j1", PB_SV + 32 + 8 * k)
+        gl("j1", RSC); js("j1", PB_S0); gl("j1", RSH); js("j1", PB_SH); J("jldi j1, 1"); js("j1", PB_TWREQ)
         J("jcall pj_save")
         o("pjc_r:")
         J("jret")
@@ -1644,16 +1653,60 @@ def make(g, ST, free):
         o("pbu_r:")
         J("jret")
 
-        o("pb_pre:                         ; before she picks what to read: by her luck a word of hers is drawn to be tried, and")
-        o("                                ; said in her body (its number noted first, if it holds a cell on a place)")
-        o("  ; (her seat is looked at once a frame: the word is drawn ONCE, and waits said until a reading takes it)")
-        J("jcall jz_room"); jl("j1", PB_HELD); J("jjnz j1, pbp_r", "jldi j1, 1"); js("j1", PB_HELD); J("jcall pb_undo"); js("j14", PJ_C)
-        jl("j1", PJ_B); J("jjnz j1, pbp_r")
-        gl("j1", RSUM); J("jjz j1, pbp_r", "jldi j1, 2", "jcall r_randmod", "jjz j0, pbp_r", "jcall pj_draw"); jl("j1", PJ_C); J("jjz j1, pbp_r")
-        js("j14", PB_MODE); jl("j1", PJ_C); J("jcall pb_apply"); jl("j1", PB_CN); J("jjz j1, pbp_r")
+        o("pb_pre:                         ; before she picks what to read: nothing of a word is left said in her body")
+        J("jcall jz_room", "jcall pb_undo"); js("j14", PJ_C); J("jret")
+
+        o("pb_tw:                          ; THE TWIN (see PJ_PD): if a thought was just read, it is read again now with the word")
+        o("                                ; being tried before it (one time in eight with none: the instrument's check).")
+        o("                                ; -> j0 = 1 it left, 0 there was none to send")
+        gl("j1", JZP); J("jjz j1, ptw_0"); jl("j1", PB_TWREQ); J("jjz j1, ptw_0"); js("j14", PB_TWREQ)
+        J("jcall pb_undo"); js("j14", PJ_C); js("j14", PB_BLANK); gl("j1", RSUM); J("jjz j1, ptw_0")
+        J("jldi j1, 8", "jcall r_randmod", "jjnz j0, ptw_w", "jldi j1, 1"); js("j1", PB_BLANK); J("jjmp ptw_go")
+        o("ptw_w:")
+        J("jcall pj_draw"); jl("j1", PJ_C); J("jjz j1, ptw_0")
+        js("j14", PB_MODE); jl("j1", PJ_C); J("jcall pb_apply"); jl("j1", PB_CN); J("jjz j1, ptw_go")
         jl("j1", PJ_C); J("jcall pb_note", "jldi j1, 1"); js("j1", PB_NOTE); js("j1", PB_MODE); jl("j1", PJ_C); J("jcall pb_apply")
-        o("pbp_r:")
-        J("jret")
+        o("ptw_go:")
+        gl("j7", JZP); li("j10", PB_SV); J("jadd j7, j7, j10"); li("j8", B + RREC)
+        for k in range(4):
+            J("jld j1, j7, %d" % (8 * k), "jst j1, j8, %d" % (8 * k))
+        for k, src in enumerate(PB_KEPT):
+            jl("j1", PB_SV + 32 + 8 * k); gs("j1", src)
+        J("jldi j1, 1"); js("j1", PB_TWIN); J("jcall r_read_launch", "jjnz j0, ptw_1"); js("j14", PB_TWIN); J("jcall pb_undo"); js("j14", PJ_C); js("j14", PJ_ARM); js("j14", PB_BLANK)
+        o("ptw_1:")
+        J("jldi j0, 1", "jret")
+        o("ptw_0:")
+        J("jldi j0, 0", "jret")
+
+        o("pj_pair:                        ; a twin said its score (j1; j2 the shelf it read): set beside the reading it is the")
+        o("                                ; twin of (PB_S0, PB_SH), and the word's verdict (see PJ_PD)")
+        js("j1", PB_T); js("j2", PB_TL); J("jcall pb_undo")
+        jl("j1", PB_TL); jl("j2", PB_SH); J("jsub j1, j1, j2", "jjnz j1, ppr_x")
+        jl("j1", PB_BLANK); J("jjz j1, ppr_w"); js("j14", PB_BLANK)
+        jl("j1", PB_BT); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", PB_BT); jl("j1", PB_T); jl("j2", PB_S0); J("jsub j1, j1, j2", "jjz j1, ppr_e")
+        jl("j1", PB_BD); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", PB_BD)
+        o("ppr_e:")
+        gl("j11", JZP); li("j10", PB_LB2); J("jadd j11, j11, j10", "jldi j12, 12", "jcall r_open"); ld("j9", "FH"); J("jjn j9, ppr_x")
+        J("jldi j10, 38", "jldi j11, 0", "jldi j12, 0", "jcall r_file", "jldi j10, 6"); gl("j11", JZP); li("j12", PB_BT); J("jadd j11, j11, j12", "jldi j12, 16", "jcall r_file", "jldi j10, 7", "jcall r_file", "jjmp ppr_x")
+        o("ppr_w:")
+        jl("j1", PJ_ARM); js("j14", PJ_ARM); J("jjz j1, ppr_x"); jl("j1", PJ_C); J("jjz j1, ppr_x")
+        jl("j1", PB_T); jl("j2", PB_S0); J("jsub j3, j1, j2", "jjnz j3, ppr_d"); jl("j1", PB_TIES); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", PB_TIES); J("jjmp ppr_v")
+        o("ppr_d:")
+        jl("j1", PJ_N1); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", PJ_N1); J("jjn j3, ppr_v"); jl("j1", PJ_K1); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", PJ_K1)
+        o("ppr_v:")
+        jl("j1", PJ_N1); jl("j2", PJ_K1); jl("j5", PB_TIES); J("jldi j10, 1", "jshl j7, j2, j10", "jsub j7, j7, j1", "jldi j10, %d" % PJ_PD, "jsub j8, j7, j10", "jjnn j8, ppr_ok",
+          "jadd j8, j7, j10", "jjn j8, ppr_no", "jjz j8, ppr_no", "jadd j8, j1, j5", "jldi j10, %d" % PJ_PN, "jsub j8, j8, j10", "jjn j8, ppr_k", "jcall pj_reject", "jldi j1, -3", "jjmp ppr_m")
+        o("ppr_ok:                         ; (it passes; if another is still being tried live, it waits for that)")
+        jl("j1", PJ_B); J("jjnz j1, ppr_k", "jcall pj_accept"); jl("j1", PJ_DF); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", PJ_B); jl("j1", PJ_C); js("j1", PB_PC)
+        jl("j1", PJ_DF + 24); js("j1", PJ_TA); jl("j1", PJ_DF + 32); js("j1", PJ_TA + 8); js("j14", PJ_N0); js("j14", PJ_K0); J("jldi j1, -2", "jjmp ppr_m")
+        o("ppr_no:")
+        J("jcall pj_reject", "jldi j1, -1")
+        o("ppr_m:")
+        js("j1", PJ_N1); js("j14", PJ_A); js("j14", PB_TIES)
+        o("ppr_k:")
+        jl("j1", PJ_C); gl("j3", JZP); li("j10", PJ_N1); J("jadd j3, j3, j10", "jcall pj_tput"); js("j14", PJ_C); J("jcall pj_save", "jret")
+        o("ppr_x:")
+        js("j14", PB_BLANK); js("j14", PJ_ARM); js("j14", PJ_C); J("jret")
 
         o("pb_apply:                       ; j1 = a word of hers: said in her body. PB_MODE 0: its cells on a place are only")
         o("                                ; counted (PB_CN); 1: said, and the difference each made is kept; 2: said for good.")
@@ -11228,6 +11281,12 @@ def make(g, ST, free):
         J("jldi j10, 35", "jldi j12, 0", "jcall r_tocar"); gl("j1", RGOT); J("jldi j10, 2", "jsub j1, j1, j10", "jjn j1, rd_rowed", "jjn j13, rd_rowed")
         gl("j1", RSUM); J("jadd j1, j1, j13"); gs("j1", RSUM)
         o("rd_rowed:")
+        o("  ; (A TWIN, gen_leer.py: THE DIRECT TEST: not a reading of hers, it only says its score and its shelf)")
+        gl("j1", JZP); J("jjz j1, rd_nt"); jl("j1", PB_TWIN); J("jjz j1, rd_nt"); js("j14", PB_TWIN)
+        li("j1", BAD); J("jldi j2, -1"); gl("j3", RGOT); J("jldi j10, 2", "jsub j3, j3, j10", "jjn j3, rd_tw"); gl("j1", RW2); gl("j2", RW1)
+        o("rd_tw:")
+        J("jcall pj_pair", "jret")
+        o("rd_nt:")
         if ALEGRIA:
             o("  ; HER JOY: this reading pays her will if in it a cell heard another (it said three words: that count first)")
             gl("j1", RKIND); J("jjz j1, rd_joy"); gl("j1", RGOT); J("jldi j10, 3", "jsub j1, j1, j10", "jjn j1, rd_joy"); gl("j1", RW0); li("j10", 0xFFFFFFFF); J("jand j1, j1, j10", "jjz j1, rd_joy"); inc(S5)
@@ -11341,7 +11400,7 @@ def make(g, ST, free):
         o("                                ; body nothing (it rows in the gaps, on its own), so its seat is filled whenever it is")
         o("                                ; empty: called once a frame (gen_formas.py), and by her act of reading as before.")
         o("                                ; -> j0 = 1 a reader left now, 0 one is reading or there was nothing to send")
-        gl("j1", RKID); J("jjnz j1, rs_no", "jcall pb_pre", "jcall r_read_pick", "jjz j0, rs_no", "jcall r_read_launch", "jjz j0, rs_no")
+        gl("j1", RKID); J("jjnz j1, rs_no", "jcall pb_tw", "jjnz j0, rs_no", "jcall pb_pre", "jcall r_read_pick", "jjz j0, rs_no", "jcall r_read_launch", "jjz j0, rs_no")
         gl("j1", RKIND); J("jjz j1, rs_yes"); inc(N5)
         gl("j1", RARM); J("jjz j1, fr_r_cnt", "jldi j10, 1", "jsub j10, j1, j10", "jjnz j10, fr_r_ins"); inc(NO); place(0); J("jjmp fr_r_cnt")
         o("fr_r_ins:")

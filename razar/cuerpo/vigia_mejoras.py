@@ -34,16 +34,20 @@ def draw(casa, t0):
         out.append("      antes leia %s; faltan %d lecturas" % (pct(st[14], st[13]).strip(), max(0, 64 - N0)))
     elif A:
         n, k = cnt(A)
-        out.append("  prueba %-7d  %5d lect. %s %s" % (A, max(n, 0), bar(k, max(n, 1)), pct(k, n)))
-        need = []
-        if n < 16: need.append("le faltan %d propias" % (16 - n))
-        if N0 < 64: need.append("faltan %d normales" % (64 - N0))
-        out.append("      " + ("; ".join(need) if need else "ya puede haber veredicto (se aparta a las 64)"))
+        out.append("  prueba %-7d  gemelas distintas: %d" % (A, max(n, 0)))
+        out.append("      leyo mejor con ella: %d   peor: %d" % (k, max(n, 0) - k))
+        out.append("      pasa con 4 mas a favor; anticuerpo con 4 mas en contra")
     else:
         out.append("  probando: ninguna en este momento")
     out.append("")
     out.append("  anticuerpos: %d   apartadas: %d   en su prefacio: %d" % (kinds[-1], kinds[-3], kinds[-2]))
     out.append("")
+    e = label(casa, "prefacio-eco")
+    if os.path.exists(e) and os.path.getsize(e) >= 16:
+        bt, bd = struct.unpack("<2q", open(e, "rb").read(16))
+        out.append("  control del instrumento: %d relecturas sin palabra," % bt)
+        out.append("      %d dieron otro puntaje%s" % (bd, "" if bd == 0 else "  <-- OJO: el instrumento tiene ruido"))
+        out.append("")
     out.append("  no pasaron (palabra: sin ella -> con ella):")
     for w, n0, k0, n1, k1 in rows[-10:]:
         n = cnt(w)[0]
@@ -63,7 +67,7 @@ def main():
     seen, t0 = None, None
     while True:
         try:
-            m = tuple(os.path.getmtime(label(casa, f)) if os.path.exists(label(casa, f)) else 0 for f in ("prefacio", "prefacio-no"))
+            m = tuple(os.path.getmtime(label(casa, f)) if os.path.exists(label(casa, f)) else 0 for f in ("prefacio", "prefacio-no", "prefacio-eco"))
             if m != seen:
                 if t0 is None:
                     st, cnt, rows, kinds = read(casa); t0 = (time.time(), len(rows) + st[8])
