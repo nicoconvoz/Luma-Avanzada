@@ -22,7 +22,7 @@ licencias de SPDX.
 
 | Casillero | Propuesta | Por qué | Para decidir |
 |---|---|---|---|
-| Licenciante | Nicolás Astorga y Resources Open Doors S.A.S. | es el titular que figura hoy en `NOTICE` | si firman los dos o uno solo |
+| Licenciante | Nicolás Astorga y Resources Open Doors S.A.S. | es el titular que figura hoy en `NOTICE` | **decidido el 2026-12-10: firman los dos titulares** |
 | Obra licenciada | lo construido sobre Janax v8.39, según `ALCANCE.md` | Janax y la Luma Original siguen siendo Apache 2.0 | si el alcance está bien cortado |
 | Permiso adicional | uso libre para investigar, estudiar, enseñar, evaluar y para uso propio; no ofrecerla a terceros como producto o servicio pago | protege la oportunidad comercial sin cerrarle la puerta a quien quiere aprender | es la cláusula que más conviene pulir |
 | Fecha de cambio | 2030-12-10 | cuatro años desde hoy, que es el máximo que permite el texto | si se quiere abrir antes |
