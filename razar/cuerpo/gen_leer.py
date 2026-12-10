@@ -964,7 +964,6 @@ PW = PB + 4752
  PW_S4, _s1, _s2, _s3, PW_N4, _n1, _n2, _n3, PW_TN, PW_LN, PW_RI, PW_T, PW_T2, PW_X, PW_XN, PW_RK, PW_QT, PW_OJ,
  PW_LB, _l1, PW_LB2, _l2, PW_LB3, _l3, _l4, PW_LB4, _l5) = (PW + 8 * i for i in range(43))
 PW_SAVE = 27 * 8
-PW_SAVE = 128
 PB_WL, PB_DB = PB + 128, PB + 640           # the words looked into (64), the differences made (256: a place, a difference)
 ORGJA, ORGJB, ORGJC, ORGJD, ORGJP = 0x7E48, 0x7E50, 0x7E58, 0x7E60, 0x7E68   # in her reader's initial data (organo.inc)
 JZ_LB4, JZ_ACC, JZ_A1, JZ_AN, JZ_WP = 640, 656, 672, 696, 312   # the label of "palabras-cuenta"; a word's account {the bits
