@@ -1,6 +1,6 @@
-# Luma se mejora sola · v8.53 (privado)
+# Luma Avanzada · v8.53: se mejora sola
 
-Versión del repositorio privado `nicoconvoz/Luma-automejora`. No está en el Janax público ni tiene DOI: no se
+Versión del laboratorio, `nicoconvoz/Luma-Avanzada`. No está en Janax ni tiene DOI: no se
 publicó. Parte de la v8.39 pública y le suma la automejora, construida el 2026-12-09 y el 2026-12-10.
 
 ## Qué trae
@@ -49,6 +49,6 @@ nueva, "Se mejora sola".
 
 La especificación completa, con formatos, estados y referencias al código:
 [capítulo 13, Automejora](especificacion/13-automejora.md). El sitio navegable de toda la documentación está en
-`sitio-privado/` (abrir `sitio-privado/index.html`); se rehace con `python documentacion/armar_sitio_privado.py`.
+`sitio/` (abrir `sitio/index.html`); se rehace con `python documentacion/armar_sitio.py`.
 
 No se compiló instalador para esta versión.

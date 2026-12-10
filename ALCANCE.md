@@ -23,7 +23,7 @@ También lo que se publicó después en el Janax público: `documentacion/idioma
 | `documentacion/especificacion/13-automejora.md` | la especificación de la automejora |
 | `documentacion/razar/automejora-codigo.md`, `automejora-bitacora.md` | qué hace cada cambio |
 | `documentacion/release-automejora-v8.53.md` | notas de la versión |
-| `documentacion/armar_sitio_privado.py`, `sitio-privado/` | el sitio de esta documentación |
+| `documentacion/armar_sitio.py`, `sitio/` | el sitio de esta documentación |
 
 **Archivos que ya existían, modificados** (lo anterior sigue siendo Apache 2.0; la BUSL cubre los cambios):
 

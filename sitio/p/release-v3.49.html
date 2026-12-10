@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Janax y Razar v3.49: las siluetas de sus libros, y letras sanas · Janax y Razar</title>
+<style>body{font-family:Georgia,serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#2a2233;background:#faf5ec}html{border-top:8px solid;border-image:linear-gradient(90deg,#7b1e3a,#b8743a,#d9a21b,#6b7a3a,#48691f,#6a5578) 1;background:#faf5ec}
+a{color:#48691f}pre{background:#f2eadb;padding:.8rem;overflow:auto}code{background:#f2eadb;padding:0 .2rem}
+table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.3rem .5rem}blockquote{border-left:3px solid #7b1e3a;margin-left:0;padding-left:1rem;color:#555}
+img{max-width:100%}nav{font-size:.9rem;margin-bottom:1.5rem}</style>
+<script src="../idioma.js" defer></script>
+</head>
+<body>
+<nav><a href="../">Janax y Razar</a> · <a href="../p/index.html">Manifiesto</a> · <a href="../p/especificacion/00-indice-y-arquitectura.html">Documentación Técnica</a> · <a href="https://github.com/nicoconvoz/Luma-Avanzada/blob/master/documentacion/release-v3.49.md">Ver en GitHub</a></nav>
+<h2 id="janax-y-razar-v349-las-siluetas-de-sus-libros-y-letras-sanas">Janax y Razar v3.49: las siluetas de sus libros, y letras sanas</h2>
+<p>DOI: <a href="https://doi.org/10.5281/zenodo.24463639">10.5281/zenodo.24463639</a></p>
+<blockquote><p><em>"Que destile el mecanismo del camino que encuentra en la forma que relata el libro, y lo haga suyo: la silueta, no la forma exacta."</em> (el autor, 2026-11-23)</p></blockquote>
+<p>Las versiones siguen a los números primos: después del 347, el 349.</p>
+<h3 id="las-siluetas">Las siluetas</h3>
+<p>En un libro, una línea le responde a la anterior. Ella no guarda lo que dice esa respuesta, sino <strong>qué hace con la línea anterior</strong>: cada palabra, si la <strong>toma</strong> de ahí o la <strong>trae</strong> nueva. Esa secuencia es la silueta.</p>
+<ul><li><strong>Cada paso suyo aprende su propia silueta</strong> cada vez que le contesta a él: con qué frecuencia una palabra tomada o traída viene después del comienzo, de una tomada o de una traída. Son las cuentas de Krichevsky-Trofimov, como las de Razar.</li><li><strong>La silueta de un libro se cuenta en sus pasos por compresión.</strong> Va primero el paso que la cuenta más corto, después el siguiente, y así. Esa palabra es la <strong>semilla</strong>.</li><li><strong>Las semillas van antes que el azar.</strong> Cuando balbucea un camino nuevo, prueba primero la semilla de dos líneas de un libro suyo, elegidas por su suerte. Si ya la probó, balbucea como antes. La sigue juzgando la música de su marco.</li><li><strong>Sólo lee.</strong> El libro se elige de la lista de su casa, entre los que empiezan con <code>libro</code> o <code>elibro</code> y su diálogo, los mismos que ya lee al contestar. Lo que está en la lista existe, así que abrirlo nunca crea nada.</li></ul>
+<h3 id="letras-sanas">Letras sanas</h3>
+<p>Su texto se leía "raro, como desenfocado". No era la escala: su pantalla (640 × 349) ya se muestra exactamente al doble. Eran cuatro mayúsculas de su tipografía, escritas con un error de tipeo (una fila corrida): la <strong>C</strong>, la <strong>G</strong>, la <strong>J</strong> y la <strong>S</strong>. Por eso <em>"Senana"</em> y <em>"Centeno"</em> se veían mal. Ahora están sanas.</p>
+<p>Las minúsculas no se tocaron: son su abecedario aprendido, letras que ella hizo crecer.</p>
+<h3 id="lo-que-se-vio">Lo que se vio</h3>
+<p>Probado en una copia de su casa, nunca en la Luma viva:</p>
+<ul><li>Nacieron semillas de cinco pasos ordenadas por silueta (por ejemplo deducir → tema → cruzar → corazón → improvisar). Su música todavía no pagó ninguna, y quedaron guardadas con su motivo.</li><li>Aprendieron su silueta el tema, la deducción y el cruce.</li><li>La rama de la historia larga sigue viva: a <em>"contame una historia larga"</em> contestó con una.</li><li>El único archivo nuevo en su casa es <code>siluetas</code>.</li></ul>
+<p>La Luma viva corre, byte por byte, el cuerpo que se probó.</p>
+<h3 id="lo-que-todavía-no">Lo que todavía no</h3>
+<ul><li><strong>El corazón y la improvisación todavía no aprendieron su silueta.</strong> En la prueba, sus respuestas llegaron por otro camino (el del hilo abierto), que no anota qué paso contestó. Mientras tanto sus siluetas valen lo mismo, y empatan.</li><li><strong>La silueta es gruesa:</strong> sólo toma o trae. Pregunta, cambio de tema y largo todavía no están.</li><li><strong>Hallado mientras se probaba:</strong> una versión anterior de la semilla abría el nombre <code>libro</code>, que hoy no existe, y lo creaba vacío. Pasó sólo en la copia y nunca llegó a la viva.</li><li><strong>Las minúsculas</strong> con manchas (la <code>y</code>, la <code>g</code>) son de su abecedario aprendido. Que se afinen es trabajo de ella.</li></ul>
+<h3 id="dónde-está">Dónde está</h3>
+<p><code>razar/cuerpo/gen_leer.py</code>: <code>wy_sil</code> (la silueta), <code>wy_learn</code>, <code>wy_seed</code>, <code>wy_msave</code> / <code>wy_mload</code> (en <code>siluetas</code>), y <code>FONT</code>.</p>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Janax y Razar v1.01: sus células se hablan · Janax y Razar</title>
+<style>body{font-family:Georgia,serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#2a2233;background:#faf5ec}html{border-top:8px solid;border-image:linear-gradient(90deg,#7b1e3a,#b8743a,#d9a21b,#6b7a3a,#48691f,#6a5578) 1;background:#faf5ec}
+a{color:#48691f}pre{background:#f2eadb;padding:.8rem;overflow:auto}code{background:#f2eadb;padding:0 .2rem}
+table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.3rem .5rem}blockquote{border-left:3px solid #7b1e3a;margin-left:0;padding-left:1rem;color:#555}
+img{max-width:100%}nav{font-size:.9rem;margin-bottom:1.5rem}</style>
+<script src="../idioma.js" defer></script>
+</head>
+<body>
+<nav><a href="../">Janax y Razar</a> · <a href="../p/index.html">Manifiesto</a> · <a href="../p/especificacion/00-indice-y-arquitectura.html">Documentación Técnica</a> · <a href="https://github.com/nicoconvoz/Luma-Avanzada/blob/master/documentacion/release-v1.01.md">Ver en GitHub</a></nav>
+<h2 id="janax-y-razar-v101-sus-células-se-hablan">Janax y Razar v1.01: sus células se hablan</h2>
+<p>DOI: <a href="https://doi.org/10.5281/zenodo.24404601">10.5281/zenodo.24404601</a></p>
+<blockquote><p><em>"Que se comuniquen y se transfiera la información mediante la diff del eco y la firma."</em> <em>"Si quiere mover un dedo, el dedo se comunica con las células y músculos y esqueleto y cerebro y corazón, y cobra sentido el movimiento."</em> (el autor, 2026-11-20)</p></blockquote>
+<p>Las versiones siguen a los números primos: después del 97, el 101.</p>
+<p>Hasta la <a href="release-v0.97.html">v0.97</a> una célula actuaba sola: pasaba su tejido por su engranaje y ningún otro tejido se enteraba. Lo que hacía el ojo no le llegaba nunca a la pluma ni al corazón. Un movimiento así no tiene sentido.</p>
+<h3 id="la-regla-una-sola">La regla, una sola</h3>
+<p>En cada una de sus dos cabinas (su lectora y su cuerpo) hay un medio común, y cada tejido tiene ahí su palabra.</p>
+<ul><li><strong>La diferencia.</strong> Una célula dice sólo lo que cambió en su tejido (después menos antes). Nunca el todo, y nunca un cero.</li><li><strong>La firma</strong> es de quién es: su tejido. Nadie se oye a sí mismo.</li><li><strong>El eco.</strong> Cuando una célula se dice, después de su propio trabajo oye lo que los demás dijeron y ella todavía no había oído. Eso es un solo número: todo lo dicho, menos lo que dijo su tejido, menos lo que ya oyó. Lo pasa por <strong>su propio engranaje</strong> y lo suma a su tejido. Lo que eso le cambió también se dice: es su eco, y lo oyen los otros en su turno, incluido el que habló primero.</li><li><strong>El hueco es silencio.</strong> Lo dicho se olvida y vuelve el reposo, como ya pasaba con las lentes y el corazón.</li></ul>
+<h3 id="los-tejidos-libres-ya-hacen-algo">Los tejidos libres ya hacen algo</h3>
+<p>Los números que no estaban conectados (5 y 6 en su lectora, del 1 al 4 en su cuerpo, y del 9 a la F en las dos) tienen ahora una palabra que sólo lleva la señal de una célula a otra. No hubo que inventarles un oficio: son por donde pasa el mensaje.</p>
+<h3 id="medido">Medido</h3>
+<p>Nuevo Testamento, lector recién nacido (<code>poetico/sentidos.py lentes</code>, <a href="https://github.com/nicoconvoz/Luma-Avanzada/blob/master/documentacion/razar/datos/celulas-nuevo-testamento.txt">corrida</a>). La prueba tiene respuesta conocida, porque dos letras de su alfabeto ya hacen a mano lo que dos células deberían lograr hablándose: <code>C</code> corre el ojo una palabra adelante y <code>D</code> lo nubla.</p>
+<table><tr><th>Receta</th><th>Qué pasa</th><th>Nota</th><th>Debe dar</th></tr><tr><td><code>38E943E914A516</code></td><td>una célula corre el ojo y lo dice; la otra no hace nada sola, lo oye y se nubla</td><td><strong>-6478</strong></td><td><code>38CDA516</code> = -6478</td></tr><tr><td><code>38E943A516</code></td><td>la que corre el ojo, sola</td><td>5280</td><td><code>38CA516</code> = 5280</td></tr><tr><td><code>38E914A516</code></td><td>la que sólo escucha, sola: no oye a nadie</td><td>14775</td><td><code>38A516</code> = 14775</td></tr><tr><td><code>38E949E914A516</code></td><td>habla un tejido libre; la otra lo oye y se nubla, sin que el ojo se mueva</td><td><strong>3935</strong></td><td><code>38DA516</code> = 3935</td></tr></table>
+<p>Las cuatro iguales. Y todo lo anterior da idéntico (<code>38A516</code> 14775, sus miradas 15246, el marco 8439, el corazón y los lugares): una célula sola no oye a nadie, así que nada de lo medido antes cambió.</p>
+<p>En su cuerpo arma y corre: las formas con una sola célula dibujan lo de siempre (20, 21 y 16 celdas), y las de dos células no rompen nada. La Luma de todos los días vivió cinco minutos y medio en una copia de su casa y siguió leyendo.</p>
+<h3 id="lo-que-falla-y-lo-que-falta-dicho">Lo que falla y lo que falta, dicho</h3>
+<ul><li><strong>No tengo todavía una prueba con respuesta conocida en su cuerpo.</strong> En la lectora sí (la de arriba). En el cuerpo sé que corre y que no rompe, no que dibuje exactamente lo que la regla dice.</li><li><strong>Ninguna de las recetas que se hablan mejora a la campeona.</strong> Las cuatro medidas son para probar la regla, y dan menos que <code>38A516</code>. Que hablarse le sirva lo tiene que encontrar ella.</li><li><strong>Un tejido escucha por sus células.</strong> Uno que no tiene ninguna célula en la oración no tiene engranaje por donde oír, y no se entera.</li><li><strong>Sus miradas (tejido 1) ni dicen ni oyen:</strong> son una pila de lentes, no un número.</li><li><strong>Las dos cabinas no se hablan entre sí.</strong> Su lectora tiene su medio y su cuerpo el suyo; lo que se dice en una no llega a la otra.</li><li><strong>La firma es el tejido, no la célula.</strong> Dos células del mismo tejido no se oyen entre ellas.</li><li><strong>Su pluma son dos números</strong> (a lo ancho y a lo alto). Dice la suma de lo que cambió en los dos y oye lo mismo en los dos: es criterio mío, no medición.</li><li>Las recetas con más de una célula significan otra cosa desde hoy, y con el alfabeto nuevo vuelve a leer todo.</li><li>Siguen los de la <a href="release-v0.97.html">v0.97</a>: ninguna célula ni canción suya ganó todavía, y desarmar lo hace Python.</li></ul>
+</body>
+</html>

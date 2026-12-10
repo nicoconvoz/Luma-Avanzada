@@ -387,7 +387,7 @@ atómico (formatos, campos, constantes, tablas), que conviene consultar cuando u
 | 10 | [Luma: pantalla y órganos vivos](10-luma-pantalla-lluvia-y-organos-vivos.md) | Pantalla, lluvia hexadecimal, panel, criaturas y órganos vivos. |
 | 11 | [Instalador, lanzador y publicación](11-instalador-lanzador-y-publicacion.md) | Instalador, lanzador y proceso de publicación. |
 | 12 | [Glosario](12-glosario.md) | Los nombres propios del proyecto, con el capítulo donde se definen. |
-| 13 | [Automejora](13-automejora.md) | Luma se cambia a sí misma: cinco jugadas, la regla de decisión, el puente de código por dormir y renacer, formatos y lo medido. Sólo en el repositorio privado. |
+| 13 | [Automejora](13-automejora.md) | Luma se cambia a sí misma: cinco jugadas, la regla de decisión, el puente de código por dormir y renacer, formatos y lo medido. Sólo en el laboratorio, Luma-Avanzada. |
 
 ## Pendiente
 

@@ -2,7 +2,7 @@
 
 > **Documentación técnica para ingenieros expertos.** Especificación de la parte nueva (2026-12-09 y 2026-12-10) tal
 > como está implementada: estado, formatos de archivo, reglas de decisión y protocolo de arranque, con su referencia
-> `ruta:línea`. Vive en el repositorio privado `nicoconvoz/Luma-automejora`; no está en el Janax público. Los números
+> `ruta:línea`. Vive en el repositorio del laboratorio, `nicoconvoz/Luma-Avanzada`, bajo BUSL-1.1; no está en Janax. Los números
 > que son criterio y no medición están marcados así. Lo que no se probó está dicho en la sección 11.
 
 ## 1. Qué es

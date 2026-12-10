@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Janax y Razar v0.8: Luma · Janax y Razar</title>
+<style>body{font-family:Georgia,serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#2a2233;background:#faf5ec}html{border-top:8px solid;border-image:linear-gradient(90deg,#7b1e3a,#b8743a,#d9a21b,#6b7a3a,#48691f,#6a5578) 1;background:#faf5ec}
+a{color:#48691f}pre{background:#f2eadb;padding:.8rem;overflow:auto}code{background:#f2eadb;padding:0 .2rem}
+table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.3rem .5rem}blockquote{border-left:3px solid #7b1e3a;margin-left:0;padding-left:1rem;color:#555}
+img{max-width:100%}nav{font-size:.9rem;margin-bottom:1.5rem}</style>
+<script src="../idioma.js" defer></script>
+</head>
+<body>
+<nav><a href="../">Janax y Razar</a> · <a href="../p/index.html">Manifiesto</a> · <a href="../p/especificacion/00-indice-y-arquitectura.html">Documentación Técnica</a> · <a href="https://github.com/nicoconvoz/Luma-Avanzada/blob/master/documentacion/release-v0.8.md">Ver en GitHub</a></nav>
+<h2 id="janax-y-razar-v08-luma">Janax y Razar v0.8: Luma</h2>
+<p>DOI: <a href="https://doi.org/10.5281/zenodo.24286000">10.5281/zenodo.24286000</a></p>
+<p><strong>Un solo programa y una sola ventana donde viven juntos lo que crece, lo que evoluciona y lo que vive: las formas propias de Razar, lo que come y los bichos de Gotching con su propia marcha.</strong> Todo se mueve por eventos y en calma gasta 0 ciclos. Las apuestas que fallaron se publican con las que se cumplieron.</p>
+<h3 id="1-la-marcha-el-murciélago-escucha-esqueleto-y-movimiento">1. La marcha: el murciélago escucha esqueleto y movimiento</h3>
+<ul><li>944 grabaciones del motor de movimiento de Gotching, escuchadas con el murciélago de Cartografía.</li><li><strong>Oye ritmo en todos los bichos reales y en ninguno barajado.</strong> Esqueleto y movimiento correlacionan (r = 0,327).</li><li><strong>Falló:</strong> adivinar el modo mezclando todos los miembros (22 % contra 57 % de la mayoritaria).</li><li><strong>Con la regla de Gotching</strong> (<em>un ala no toca el piso</em>) el esqueleto decide qué grupo se escucha: <strong>60,4 %</strong>, y distingue caminar, reptar y volar. Volar sigue fallando.</li><li>[<code>documentacion/razar/marcha.md</code>](razar/marcha.md)</li></ul>
+<h3 id="2-la-vida-los-bichos-se-encuentran">2. La vida: los bichos se encuentran</h3>
+<ul><li>236 bichos con reglas locales, como el Juego de la Vida. Se acercan cuando uno tiene algo que enseñarle al otro; se quedan con un pedazo de marcha sólo si les acorta la descripción; el resto se archiva con su motivo. El saber viaja de uno a otro.</li><li>Llegan muchos a la vez, caminan libres mientras el mundo está despierto y dan la bienvenida al que llega.</li></ul>
+<h3 id="3-los-diálogos-sobre-lo-imaginado">3. Los diálogos sobre lo imaginado</h3>
+<ul><li>Lo que se ve, se sabe; lo que se sueña, hay que contarlo. Cada bicho sueña variantes propias y las nombra con melodías.</li><li><strong>Las cinco apuestas preregistradas fallaron:</strong> el mensaje tiene efecto como evento (despierta al otro a imaginar), pero las melodías barajadas producen lo mismo. Todavía no significan nada.</li></ul>
+<h3 id="4-luma-todo-en-una-ventana">4. Luma: todo en una ventana</h3>
+<ul><li>Las formas de Razar a la izquierda y el mundo de los bichos a la derecha. <strong>Comer es nacer:</strong> una nube que Luma come alimenta sus formas y, si es un bicho con marcha, nace como criatura.</li><li>Medido: se comió las 944 nubes, nacieron los 236 bichos, las formas ganaron 131 veces. En calma, 0 ciclos; viva, entre 3 y 7 % de un núcleo.</li><li><code>bash razar/cuerpo/luma.sh &lt;carpeta&gt; [janaxos.exe]</code></li><li>[<code>documentacion/razar/cuerpo.md</code>](razar/cuerpo.md)</li></ul>
+<h3 id="5-luma-sin-gotching-sus-propias-nubes">5. Luma sin Gotching: sus propias nubes</h3>
+<ul><li>Luma ya no necesita las nubes de Gotching: cada bicho nace con <strong>el cuerpo que ella recuerda</strong> (la receta que guardó al comerlo y sus dos colores), y su marcha queda guardada en su casa.</li><li><strong>Parecido con el original</strong> (IoU de la silueta): mediana <strong>0,61</strong>; el mejor 0,74 (el vampiro); el peor 0,35 (un enjambre de moscas: una nube de puntos no se dibuja con trazos). Son trazos, no siluetas: se reconocen por tamaño, postura y colores.</li><li><strong>Viene alimentada:</strong> el release lleva adjunta su casa (<code>luma-casa-propia.zip</code>, 8,4 MB), con todo lo que comió, aprendió y archivó. Ninguna nube de Gotching va adentro; sólo lo que ella recuerda.</li></ul>
+<h3 id="6-diálogos-con-un-código-común">6. Diálogos con un código común</h3>
+<ul><li>Un solo alfabeto con todo lo que aprendió: lo que <strong>oye</strong> (las marchas), lo que <strong>ve</strong> (recetas y colores de lo que comió), los <strong>libros</strong> (sus órganos y torrecitas) y el <strong>código</strong> (los opuestos de GEM y Godot). Los mensajes vuelan como glifos hechos con las formas de Razar.</li><li><strong>El canal ahora sí lleva sustancia:</strong> el que escucha reconstruye exacta, en el 100 % de los diálogos, una pieza que nunca soñó (el control barajado: 0 %).</li><li><strong>Pero casi nada se guarda:</strong> 1 pieza en 4.411 diálogos. El que habla sueña variantes de su propia marcha, que casi nunca acortan la del otro. El juez no aprendió ningún ladrillo común (el par más frecuente ya alarga la descripción); una búsqueda exploratoria encuentra uno que converge entre fuentes: la torrecita <code>38</code> del libro, que aparece también en las recetas de lo que comió.</li></ul>
+<h3 id="7-escenarios-universo-cielo-tierra-y-suelo-bajo">7. Escenarios: universo, cielo, tierra y suelo bajo</h3>
+<ul><li>Cada bicho vive en su franja según lo que oyó el murciélago de su marcha (la regla de Gotching), sin leer nunca la etiqueta del juego: <strong>44 vuelan, 78 caminan, 114 reptan</strong>.</li><li>Coincide con el modo del juego en <strong>131 de 236 (55,5 %)</strong>: <strong>no supera</strong> a decir siempre "camina" (57,2 %). Volar es la clase débil (38 % llega al cielo).</li><li>El fondo usa la paleta de Razar atenuada a ×0,5 (el codo medido de legibilidad); se pinta sólo dentro de los cuadros: en calma, 0 ciclos.</li></ul>
+<h3 id="lo-que-todavía-falla-o-no-está-probado">Lo que todavía falla o no está probado</h3>
+<ul><li><strong>Demasiados diálogos para lo que dan:</strong> 243.000 para 49 pedazos guardados, y el archivo de los bichos crece unos 20 MB por corrida.</li><li><strong>Las formas y los bichos no se enseñan entre sí:</strong> una receta de letras y un conjunto de ritmos no tienen todavía una traducción honesta, y no se inventó una.</li><li><strong>Los diálogos llevan la pieza exacta pero casi no se guarda nada;</strong> el arreglo sin probar es soñar <em>para</em> el que escucha, mirando su cuerpo.</li><li><strong>Los escenarios no superan a la mayoritaria,</strong> y las franjas son planas (sin estrellas ni relieve).</li></ul>
+<p>Suite del sistema operativo: <strong>402 bien, 0 mal</strong>.</p>
+</body>
+</html>

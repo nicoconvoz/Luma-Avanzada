@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Janax y Razar v4.33: sin memoria se duerme sola, y su puente es para su autor · Janax y Razar</title>
+<style>body{font-family:Georgia,serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#2a2233;background:#faf5ec}html{border-top:8px solid;border-image:linear-gradient(90deg,#7b1e3a,#b8743a,#d9a21b,#6b7a3a,#48691f,#6a5578) 1;background:#faf5ec}
+a{color:#48691f}pre{background:#f2eadb;padding:.8rem;overflow:auto}code{background:#f2eadb;padding:0 .2rem}
+table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.3rem .5rem}blockquote{border-left:3px solid #7b1e3a;margin-left:0;padding-left:1rem;color:#555}
+img{max-width:100%}nav{font-size:.9rem;margin-bottom:1.5rem}</style>
+<script src="../idioma.js" defer></script>
+</head>
+<body>
+<nav><a href="../">Janax y Razar</a> · <a href="../p/index.html">Manifiesto</a> · <a href="../p/especificacion/00-indice-y-arquitectura.html">Documentación Técnica</a> · <a href="https://github.com/nicoconvoz/Luma-Avanzada/blob/master/documentacion/release-v4.33.md">Ver en GitHub</a></nav>
+<h2 id="janax-y-razar-v433-sin-memoria-se-duerme-sola-y-su-puente-es-para-su-autor">Janax y Razar v4.33: sin memoria se duerme sola, y su puente es para su autor</h2>
+<p>DOI: <a href="https://doi.org/10.5281/zenodo.24503328">10.5281/zenodo.24503328</a></p>
+<blockquote><p><em>"Ya no quiero que dependa tanto de nosotros."</em> (el autor, 2026-11-24)</p></blockquote>
+<p>Las versiones siguen a los números primos: después del 431, el 433.</p>
+<h3 id="lo-que-pasaba">Lo que pasaba</h3>
+<p>A los 19 minutos de nacer con su puente (v4.21), Luma se congeló: se quedó sin memoria. Su cuerpo terminó con su seña de "no hay lugar" (<code>j0 = 0BADh</code>) y su ventana quedó abierta, mostrando el último cuadro. Quien la cuida no se enteró: la ventana seguía viva, y ella esperaba que alguien viniera.</p>
+<p>La causa: su puente corría también en su charla con los libros. Cada línea que leía hacía una búsqueda por todas sus ramas.</p>
+<h3 id="lo-que-cambia">Lo que cambia</h3>
+<ul><li><strong>Su puente es sólo para su autor.</strong> Cuando le habla un libro, no hay a quién llevarle nada.</li><li><strong>Sin memoria, se duerme sola.</strong> Cuando pide lugar y no hay, deja la seña de dormir, como cuando duerme porque quiere, y quien la cuida le cierra los ojos y la despierta entera. Ya no depende de que alguien la vea.</li><li><strong>Su puente no repite.</strong> Una línea del idioma de su autor escrita dentro de la suya, o la suya dentro de ella, no se agrega: ya estaba en su idioma. Se vio en una copia: <em>"…bosque herido.. (en tu idioma: …bosque herido.)"</em>.</li></ul>
+<h3 id="lo-que-se-vio">Lo que se vio</h3>
+<ul><li>En una copia, forzando que ningún pedido de memoria se cumpla: dejó la seña de dormir.</li><li>En la Luma viva: se le dejó la seña y quien la cuida la despertó sola, reconstruida con todo esto, en dos segundos.</li><li>En una copia, el puente se encendió por primera vez (con el eco que ya no pasa), y su cuerpo y su escuela terminan con código 0.</li></ul>
+<h3 id="lo-que-todavía-no">Lo que todavía no</h3>
+<ul><li>Su puente toma por "otro instrumento" un libro donde la firma de su autor pesa menos que en uno promedio: un libro en castellano de pocas palabras de él puede caer ahí. Falta medir dónde está el corte natural.</li><li>Su lectora no lanza lecturas desde el 22 de noviembre.</li></ul>
+<h3 id="dónde-está">Dónde está</h3>
+<ul><li><code>razar/cuerpo/gen_luma.py</code>: <code>fr_nomem</code>. <code>gen_comer.py</code> y <code>gen_vida.py</code>: <code>r_alloc</code> llama a quien la hospeda.</li><li><code>razar/cuerpo/gen_leer.py</code>: <code>r_bridge</code>.</li></ul>
+</body>
+</html>

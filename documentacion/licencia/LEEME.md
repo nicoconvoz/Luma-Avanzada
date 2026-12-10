@@ -2,7 +2,7 @@
 
 **En vigor en este repositorio desde el 2026-12-10**, por decisión del Capitán: firman los dos titulares, el permiso
 adicional y la fecha de cambio quedan como se propusieron. La licencia está en la raíz como `LICENSE-BUSL`, el alcance en
-`ALCANCE.md`, y `NOTICE` y el README lo dicen. El repositorio sigue privado: la licencia empieza a obrar para quien
+`ALCANCE.md`, y `NOTICE` y el README lo dicen. La licencia obra para quien
 reciba acceso. Lo que sigue es el registro de cómo se armó.
 
 Quien la armó no es abogado. Si hay un negocio de por medio, conviene que la lea uno.

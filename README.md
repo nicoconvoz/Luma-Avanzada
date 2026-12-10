@@ -1,3 +1,24 @@
+# Luma Avanzada
+
+> **Este repositorio es el laboratorio.** Es [Janax y Razar](https://github.com/nicoconvoz/Janax) v8.39 más lo que se le
+> construyó encima: Luma se cambia a sí misma. Elige entre cinco jugadas con las que cambia cómo lee, con qué teje, qué
+> recuerda y **el código que la corre**, y las juzga ella, sin examen de afuera.
+>
+> ⚠️ **Antes de instalarla:** esta Luma **reescribe su propio código máquina**. Escribe un engranaje suyo sobre
+> instrucciones de su programa, se duerme y renace con el cambio. Un cambio puede hacerla caer; si pasa, se revierte
+> solo y vuelve a nacer sin él. Lo que una instrucción mala haya escrito en su casa antes de caer no se deshace. Los
+> cambios que se quedó hasta hoy no mejoran ninguna cuenta: explora, no sube en línea recta. Todo queda escrito.
+>
+> - Cómo funciona, para ingenieros: [capítulo 13, Automejora](documentacion/especificacion/13-automejora.md)
+> - Qué hace cada cambio que se hizo: [la bitácora](documentacion/razar/automejora-bitacora.md), que se escribe sola
+> - Notas de la versión: [v8.53](documentacion/release-automejora-v8.53.md)
+> - Licencia: lo del laboratorio, [BUSL-1.1](LICENSE-BUSL) (pasa a Apache 2.0 el 2030-12-10); Janax y la Luma Original,
+>   [Apache 2.0](LICENSE). Qué cubre cada una: [ALCANCE.md](ALCANCE.md)
+
+Lo que sigue es el README de Janax y Razar, tal como es.
+
+---
+
 # Janax y Razar
 
 🌐 **Idioma / Language:** Español · [English](https://nicoconvoz.github.io/Janax/?idioma=en) · [Português](https://nicoconvoz.github.io/Janax/?idioma=pt) · [Français](https://nicoconvoz.github.io/Janax/?idioma=fr) · [Italiano](https://nicoconvoz.github.io/Janax/?idioma=it) · [Deutsch](https://nicoconvoz.github.io/Janax/?idioma=de) · [中文](https://nicoconvoz.github.io/Janax/?idioma=zh-CN) · [日本語](https://nicoconvoz.github.io/Janax/?idioma=ja) · [Русский](https://nicoconvoz.github.io/Janax/?idioma=ru)  
@@ -1866,7 +1887,7 @@ Si eso te hace sentido y querés empujar:
 
 [Apache 2.0](LICENSE). Copyright 2026 Nicolás Astorga y Resources Open Doors S.A.S. (ver [NOTICE](NOTICE)).
 
-**Este repositorio es el Laboratorio de Luma, y es privado.** Janax, Razar y la Luma Original se donaron abiertos y así
+**Este repositorio es Luma Avanzada, el laboratorio.** Janax, Razar y la Luma Original se donaron abiertos y así
 siguen: Apache 2.0, que no se puede retirar. Lo que se construyó encima en el laboratorio (ver [ALCANCE.md](ALCANCE.md))
 está bajo la [Business Source License 1.1](LICENSE-BUSL): el código queda a la vista y es libre para investigar,
 estudiar, enseñar, evaluar y para uso propio; ofrecerlo a terceros como producto o servicio pago requiere acuerdo con

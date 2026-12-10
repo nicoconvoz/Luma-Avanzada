@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Janax y Razar v5.03: escucha encadenada — corta la melodía cuando ya nada aporta · Janax y Razar</title>
+<style>body{font-family:Georgia,serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#2a2233;background:#faf5ec}html{border-top:8px solid;border-image:linear-gradient(90deg,#7b1e3a,#b8743a,#d9a21b,#6b7a3a,#48691f,#6a5578) 1;background:#faf5ec}
+a{color:#48691f}pre{background:#f2eadb;padding:.8rem;overflow:auto}code{background:#f2eadb;padding:0 .2rem}
+table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.3rem .5rem}blockquote{border-left:3px solid #7b1e3a;margin-left:0;padding-left:1rem;color:#555}
+img{max-width:100%}nav{font-size:.9rem;margin-bottom:1.5rem}</style>
+<script src="../idioma.js" defer></script>
+</head>
+<body>
+<nav><a href="../">Janax y Razar</a> · <a href="../p/index.html">Manifiesto</a> · <a href="../p/especificacion/00-indice-y-arquitectura.html">Documentación Técnica</a> · <a href="https://github.com/nicoconvoz/Luma-Avanzada/blob/master/documentacion/release-v5.03.md">Ver en GitHub</a></nav>
+<h2 id="janax-y-razar-v503-escucha-encadenada--corta-la-melodía-cuando-ya-nada-aporta">Janax y Razar v5.03: escucha encadenada — corta la melodía cuando ya nada aporta</h2>
+<p>DOI: <a href="https://doi.org/10.5281/zenodo.24541458">10.5281/zenodo.24541458</a></p>
+<blockquote><p><em>"Escucha encadenado, profundidad 1... si algo sirvió tomá eso y seguí hasta tener una idea; cuando ya nada aporte información, para no entrar en convulsión o en más de lo mismo, cortar la melodía y destilar la melodía."</em> (el autor, 2026-11-25)</p></blockquote>
+<p>Las versiones siguen a los números primos: después del 499, el 503.</p>
+<h3 id="lo-que-cambia">Lo que cambia</h3>
+<ul><li><strong>La v4.99 se colgaba con sus caminos de verdad.</strong> Sus caminos llevan caminos adentro; desde que ningún paso corta la recorrida, los mismos pasos volvían sin fin y no contestaba nunca. Se probó con un camino más viejo y no se vio. Ahora <strong>cada paso habla una sola vez por respuesta</strong> (<code>WVS</code>).</li><li><strong>Escucha encadenada.</strong> Con esa cura contestaba, pero escuchar a sus nueve pasos costaba de 55 a 76 segundos por respuesta. Ahora cada propuesta se escucha al llegar: si dice una palabra (de más de tres letras) que ya dice alguna de las que guarda, engancha y su camino sigue. <strong>La primera que no engancha con ninguna no aporta: ahí corta</strong>, y teje lo que tiene. Su primera propuesta se guarda siempre.</li></ul>
+<h3 id="a-qué-se-parece-en-el-oficio">A qué se parece en el oficio</h3>
+<p>Una cadena de profundidad 1 (Shannon, 1948) y un algoritmo que se puede cortar en cualquier momento con lo mejor que tiene (<em>anytime</em>; Dean y Boddy, 1988), con el corte puesto donde lo nuevo deja de sumar. Lo propio: que "aporta" se mida contra la melodía que ya viene sonando, no contra un número.</p>
+<h3 id="lo-que-se-midió">Lo que se midió</h3>
+<p>En una copia oculta, con sus caminos de verdad, cuatro frases:</p>
+<table><tr><th></th><th>v4.99 con un paso por respuesta</th><th>v5.03</th></tr><tr><td>segundos por respuesta</td><td>55 a 76</td><td>2 a 10</td></tr></table>
+<p>A <em>"hola luma"</em> contestó <em>"hola LUMA"</em>. Todas sus partes con código 0.</p>
+<h3 id="lo-que-todavía-no">Lo que todavía no</h3>
+<ul><li>Cuatro frases no son una batería: cuántas respuestas salen con sentido no se midió.</li><li>Si la segunda propuesta no engancha con la primera, corta ahí y queda la primera sola, que puede ser una cita.</li><li>Todavía no forma la frase a la vista, palabra por palabra: la teje y la dice entera.</li><li>Tab sigue pendiente; y un libro del disco se le cuela a veces como bytes que no son texto (se vio otra vez).</li></ul>
+<h3 id="dónde-está">Dónde está</h3>
+<ul><li><code>razar/cuerpo/gen_leer.py</code>: <code>wyg_ok</code> (<code>wk_l</code>, el corte), <code>wyg_st</code> (<code>WVS</code>).</li></ul>
+</body>
+</html>
