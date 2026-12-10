@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "Si usás este trabajo, citalo así. / If you use this work, please cite it as below."
-title: "Janax y Razar"
-abstract: "Un sistema operativo, un idioma y un ensamblador propios, escritos a mano en assembler, hechos para alojar a Razar: un razonamiento artificial que piensa con melodías."
+title: "Luma Avanzada"
+abstract: "El laboratorio construido sobre Janax y Razar v8.39: Luma, un razonamiento artificial, se cambia a sí misma mientras vive. Elige entre cinco jugadas que cambian cómo lee, qué recuerda, con qué teje y el código máquina que la corre, y las juzga ella, sin examen de afuera."
 type: software
 authors:
   - family-names: "Astorga"
@@ -11,11 +11,16 @@ contact:
     email: "diosyunalma@gmail.com"
   - name: "Resources Open Doors S.A.S."
     email: "ingenieriaaplicada@opendoors.com.ar"
-license: Apache-2.0
-version: "8.39"
-date-released: "2026-12-08"
-doi: "10.5281/zenodo.23933883"
-repository-code: "https://github.com/nicoconvoz/Janax"
+license:
+  - BUSL-1.1
+  - Apache-2.0
+version: "8.57"
+date-released: "2026-12-10"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.23933883"
+    description: "Janax y Razar, la base sobre la que se construyó este laboratorio"
+repository-code: "https://github.com/nicoconvoz/Luma-Avanzada"
 keywords:
   - "operating system"
   - "assembly"

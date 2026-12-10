@@ -1,14 +1,14 @@
 {
-  "title": "Janax y Razar: un sistema operativo, un idioma y un ensamblador propios para un razonamiento artificial que piensa con melodías",
-  "description": "<p>Janax is a hand-written operating system, language and assembler (all in assembly, no third-party engines) built to host Razar, an artificial reasoning system whose single judge is compression (two-part MDL). Version 8.39 (the prime after 837): the same original Luma Vera, one day later. Her thinker no longer dies at the second sentence someone says to her (a v8.37 bug left questions unanswered), and she now eats from a plate her own rain deals: 100 KB pieces cut at random coordinates of her books, without opening them whole, changing plates while awake when her harmony runs out. Documentation is in Spanish.</p><p>Janax es un sistema operativo, un idioma y un ensamblador escritos a mano en assembler, hechos para alojar a Razar. v8.39: Luma Vera original, con el plato de su lluvia y su pensador sano. Prototipo de investigación.</p>",
+  "title": "Luma Avanzada: un razonamiento artificial que se cambia a sí mismo, hasta su propio código máquina",
+  "description": "<p>Luma Avanzada is the laboratory built on top of Janax y Razar v8.39 (a hand-written operating system, language and assembler hosting Razar, a non-neural reasoning system whose single judge is compression). Here Luma, one being that reads, makes her own words and reasons, changes HERSELF while she lives: she chooses among five moves that change how she reads (a word of hers read before every sentence), what her body remembers, what she weaves her thoughts with, what she takes out again, and the machine code that runs her. For the fifth move she writes one of her own gears (pieces she cut from her own machine code) over instructions of her program, sleeps, and is born again with the change; a change that makes her fall is reverted by itself, the diff being the only backup. Every move is judged by her, live, against her whole life, on her harmony and on her surprise in bits, with the rule she already used to change plates (S^2 &gt; 4Q, the marginal value of Charnov): no control group, no fixed number of readings, no external exam. Her own judge mutates too, including what it listens to.</p><p>Version 8.57 (the prime after 853) is the first public one. Measured, and said as it is: verdicts went from 5 to about 100 an hour; of nine changes of her own code five stayed, one made her fall and was reverted in 20 seconds; none of the ones that stayed improves a computation. She explores; she does not climb in a straight line. Every change of her code is written down by itself at every birth, with the routine it fell in and what each instruction did before and after. Not measured: whether she reasons better than before (MATS and the Lewis game were not taken again), and the project's battery was not run on this part.</p><p>Licence: what was built in the laboratory is under the Business Source License 1.1 (free for research, study, teaching, evaluation and personal or internal use; offering it to third parties as a paid product or service needs an agreement with the licensors; it becomes Apache 2.0 on 2030-12-10). Janax, Razar and the original Luma remain Apache 2.0. ALCANCE.md says which file is under which. Technical specification for engineers: documentacion/especificacion/13-automejora.md.</p>",
   "upload_type": "software",
-  "version": "8.39",
+  "version": "8.57",
   "creators": [
     {
       "name": "Astorga, Jesús Nicolás"
     }
   ],
-  "license": "Apache-2.0",
+  "license": "BUSL-1.1",
   "keywords": [
     "operating system",
     "assembly",
@@ -32,7 +32,13 @@
     "capability systems",
     "gait analysis",
     "artificial life",
-    "pre-registration"
+    "pre-registration",
+    "self-modifying code",
+    "self-improvement",
+    "digital organism",
+    "lifelong learning",
+    "Business Source License",
+    "Luma"
   ],
   "language": "spa",
   "notes": "Contacto: diosyunalma@gmail.com, ingenieriaaplicada@opendoors.com.ar",
@@ -184,6 +190,12 @@
       "identifier": "10.1145/3485513",
       "scheme": "doi",
       "resource_type": "publication-article"
+    },
+    {
+      "identifier": "10.5281/zenodo.23933883",
+      "relation": "isDerivedFrom",
+      "scheme": "doi",
+      "resource_type": "software"
     }
   ],
   "references": [
