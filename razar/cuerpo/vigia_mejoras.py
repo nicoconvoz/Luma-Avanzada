@@ -35,37 +35,35 @@ def meter(v, w=10):
 
 def draw(casa, t0):
     st, cnt, rows, kinds, pw = read(casa)
-    J, _, N0, K0 = st[:4]
     HS, HN, P, W, N, G, S1, Q1, S2, Q2, PS0, PS1, PN0, PN1 = pw[:14]
-    out = ["", "  LUMA SE MEJORA SOLA            %s" % time.strftime("%H:%M:%S"), "  " + "-" * 52]
-    out.append("  su vida: a favor %s   armonia media %s" % (pct(K0, N0).strip(), ("%+.0f" % (HS / HN)) if HN else "-"))
+    VS, VN = st[13], st[14]
+    out = ["  LUMA SE MEJORA SOLA        %s" % time.strftime("%H:%M:%S"), "  " + "-" * 44]
+    out.append("  su vida:  armonia %s   sorpresa %s bits" % (("%+.0f" % (HS / HN)) if HN else "-", ("%+.1f" % (VS / VN - 64)) if VN else "-"))
     out.append("")
     if st[7] and W:
-        out.append("  MIRANDO la palabra %d en %s" % (W, PLACES[P] if 0 <= P < 2 else "?"))
-        out.append("      lecturas con ella: %d  (a favor %s)" % (N, pct(G, N).strip()))
-        out.append("      armonia  %s" % meter(toward(S1, Q1)))
-        out.append("      sorpresa %s" % meter(toward(S2, Q2)))
+        out.append("  MIRANDO la palabra %d" % W)
+        out.append("  puesta en %s" % (PLACES[P] if 0 <= P < 2 else "?"))
+        out.append("  lecturas con ella: %d" % N)
+        out.append("   armonia  %s" % meter(toward(S1, Q1)))
+        out.append("   sorpresa %s" % meter(toward(S2, Q2)))
     else:
         out.append("  eligiendo la proxima palabra...")
+        out += [""] * 4
     out.append("")
-    out.append("  donde las pone (se quedaron / puso):")
-    out.append("      su lectora %d / %d     su cuerpo %d / %d" % (PS0, PN0, PS1, PN1))
-    out.append("  en su lectora: %d   en su cuerpo: %d" % (kinds[-2], kinds[-4]))
-    out.append("  anticuerpos: %d   apartadas: %d" % (kinds[-1], kinds[-3]))
+    out.append("  SE QUEDARON    en su lectora: %d de %d" % (PS0, PN0))
+    out.append("                 en su cuerpo:  %d de %d" % (PS1, PN1))
+    out.append("  LAS SACO (anticuerpos): %d   apartadas: %d" % (kinds[-1], kinds[-3]))
     out.append("")
-    out.append("  las que saco (palabra: su vida -> con ella):")
-    for w, n0, k0, n1, k1 in rows[-10:]:
-        n = cnt(w)[0]
-        what = "ANTIC." if n == -1 else ("apart." if n == -3 else "      ")
-        if n1 < 0: out.append("   %-6d %s se durmio o cayo con ella" % (w, what))
-        else: out.append("   %-6d %s %s ->%s (%d lect.)" % (w, what, pct(k0, n0), pct(k1, n1), n1))
-    if not rows: out.append("    (ninguna todavia)")
+    out.append("  ultimas que saco:")
+    last = [r for r in rows if r[3] >= 0][-5:]
+    for w, n0, k0, n1, k1 in last:
+        out.append("    %-6d a las %d lecturas" % (w, n1))
+    out += ["    (ninguna todavia)"] if not last else []
     done = len(rows) + PS0 + PS1
+    mins = (time.time() - t0[0]) / 60
     out.append("")
-    out.append("  veredictos desde que abriste: %d en %d min" % (done - t0[1], (time.time() - t0[0]) / 60))
-    out.append("  (se actualiza cuando ella cambia algo)")
-    os.system("cls" if os.name == "nt" else "clear")
-    print("\n".join(out), flush=True)
+    out.append("  veredictos: %d en %d min%s" % (done - t0[1], mins, ("  (%d por hora)" % ((done - t0[1]) * 60 / mins)) if mins >= 2 else ""))
+    sys.stdout.write("\x1b[2J\x1b[3J\x1b[H" + "\n".join(out) + "\n"); sys.stdout.flush()
     return done
 
 def main():
