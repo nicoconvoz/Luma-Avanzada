@@ -98,6 +98,12 @@ fmbits
 fmget
 fminc
 fmkeys
+gjframe
+gjinit
+gjname
+gjpiezas
+gjround
+gjsing
 gubook
 gufind
 gupay
