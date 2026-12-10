@@ -504,7 +504,15 @@ MU_WORDS = ((256 + MU_N ** 3) * MU_N * MU_N + 63) // 64   # the longest answer (
 MU_VEL = 48                   # how hard each note is struck (MIDI velocity, of 127): soft, because her song is now the
                               # music of her room (the Capitan, 2026-12-06: "ambiente con musica suave"). It was 100.
                               # Criterion, not measurement: nobody measured how loud is soft on his speakers
-MU_FRAMES = 4                 # frames per step (a frame is 33 ms): about 130 ms a step, criterion
+MU_FRAMES = 1                 # frames per step: her pulse is one frame, 33 ms, the shortest her window has
+# HER NOTES HAVE THEIR OWN LENGTH (the Capitan, 2026-12-10: "podemos agregar velocidad a la escala pentatonica, por
+# ejemplo fusas, semifusas"; "hacelo asi"). Every step lasted four frames and a note sounded while its piece was
+# awake: all of them the same length, whatever her school sang. Now A NOTE LASTS UNTIL THE NEXT ONE COMES: a step is
+# one frame, and a note that begins is held through the steps where nothing new wakes. Two notes one step apart are
+# semifusas (33 ms), two apart fusas, four semicorcheas (what every note was), up to as long as her school stays
+# silent. Nothing chooses the lengths: they are the rhythm her school's melody already had. What she says and what
+# her school learns is the same; this is only how it sounds, with Tab.
+MU_HELD = D_MU + 120          # 1 once a note began at the step being sounded (the ones before it were let go)
 MU_TXT = MU_LBL + 32          # the line of her living kernel, over her music (128 bytes)
 # HER HEART ANSWERS FIRST (the Capitan, 2026-11-22: "ya tiene el corazon para hacerlo, no esta conectado a su
 # lenguaje"): the labels of her heart's books (24 bytes each), and its state (see r_dlg_heart)
@@ -9430,16 +9438,14 @@ def make(g, ST, free):
         o("                                ; y the octave, from 48 (criterion: the face is the scale, see MU_N)")
         J("jldi j10, %d" % MU_N, "jdiv j4, j2, j10", "jmul j5, j4, j10", "jsub j5, j2, j5", "jldi j10, 12", "jmul j3, j4, j10", "jldi j10, 48", "jadd j3, j3, j10")
         li("j4", 0x97420); J("jldi j10, 2", "jshl j5, j5, j10", "jshr j4, j4, j5", "jldi j10, 15", "jand j4, j4, j10", "jadd j3, j3, j4", "jret")
-        o("r_mus_notes:                    ; the step MU_T against the one before: what woke sounds, what slept is let go")
-        J("jldi j7, 0")
+        o("r_mus_notes:                    ; the step MU_T: if a note begins in it (a top piece awake that was not the step")
+        o("                                ; before), the ones sounding are let go and it sounds; if none does, they go on")
+        ds("j14", MU_HELD); J("jldi j7, 0")
         o("mn_l:")
-        dl("j1", MU_T); J("jadd j2, j7, j14", "jcall r_mus_bit", "jadd j8, j0, j14"); dl("j1", MU_T); J("jldi j10, 1", "jsub j1, j1, j10", "jadd j2, j7, j14", "jcall r_mus_bit", "jadd j9, j0, j14")
-        J("jsub j10, j8, j9", "jjz j10, mn_n", "jadd j2, j7, j14", "jcall r_mus_pitch", "jldi j10, 8", "jshl j3, j3, j10", "jjz j8, mn_off")
-        li("j11", (MU_VEL << 16) | 0x90); J("jor j11, j11, j3", "jjmp mn_say")
-        o("mn_off:")
-        J("jldi j11, 80h", "jor j11, j11, j3")
-        o("mn_say:")
-        J("jldi j10, 44", "jldi j12, 0", "jcall r_tocar")
+        dl("j1", MU_T); J("jadd j2, j7, j14", "jcall r_mus_bit", "jjz j0, mn_n"); dl("j1", MU_T); J("jldi j10, 1", "jsub j1, j1, j10", "jadd j2, j7, j14", "jcall r_mus_bit", "jjnz j0, mn_n")
+        dl("j1", MU_HELD); J("jjnz j1, mn_on", "jldi j10, 44"); li("j11", 0x7BB0); J("jldi j12, 0", "jcall r_tocar", "jldi j1, 1"); ds("j1", MU_HELD)
+        o("mn_on:")
+        J("jadd j2, j7, j14", "jcall r_mus_pitch", "jldi j10, 8", "jshl j3, j3, j10"); li("j11", (MU_VEL << 16) | 0x90); J("jor j11, j11, j3", "jldi j10, 44", "jldi j12, 0", "jcall r_tocar")
         o("mn_n:")
         J("jldi j10, 1", "jadd j7, j7, j10", "jldi j10, %d" % N2, "jsub j10, j7, j10", "jjnz j10, mn_l", "jret")
         o("r_mus_tab:                      ; Tab: her school's music or her world; leaving it, every note is let go")
@@ -9703,6 +9709,7 @@ def make(g, ST, free):
         o("mfr_q:")
         o("  ; (once per answer, the Capitan, 2026-12-06: \"que suene una sola vez la melodia por respuesta\")")
         dl("j1", MU_T); dl("j2", MU_STEPS); J("jsub j10, j1, j2", "jjn j10, mfr_v"); ds("j14", MU_ST)
+        dl("j1", MU_VIEW); J("jjz j1, mfr_v", "jldi j10, 44"); li("j11", 0x7BB0); J("jldi j12, 0", "jcall r_tocar                 ; (her song ended: its last note is let go)")
         o("mfr_v:")
         dl("j1", MU_VIEW); J("jjz j1, mfr_no"); ds("j14", MU_DIRTY); J("jcall v_sala                 ; (HER ROOM, gen_luma.py: drawn every frame while it is shown, because she turns)")
         J("jldi j0, 1", "jret")
