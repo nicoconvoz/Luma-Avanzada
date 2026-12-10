@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Janax y Razar v3.89: Luma se queda en la rama que le sirvió · Janax y Razar</title>
+<style>body{font-family:Georgia,serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#2a2233;background:#faf5ec}html{border-top:8px solid;border-image:linear-gradient(90deg,#7b1e3a,#b8743a,#d9a21b,#6b7a3a,#48691f,#6a5578) 1;background:#faf5ec}
+a{color:#48691f}pre{background:#f2eadb;padding:.8rem;overflow:auto}code{background:#f2eadb;padding:0 .2rem}
+table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.3rem .5rem}blockquote{border-left:3px solid #7b1e3a;margin-left:0;padding-left:1rem;color:#555}
+img{max-width:100%}nav{font-size:.9rem;margin-bottom:1.5rem}</style>
+<script src="../idioma.js" defer></script>
+</head>
+<body>
+<nav><a href="../">Janax y Razar</a> · <a href="../p/index.html">Manifiesto</a> · <a href="../p/especificacion/00-indice-y-arquitectura.html">Documentación Técnica</a> · <a href="https://github.com/nicoconvoz/Luma-Avanzada/blob/master/documentacion/release-v3.89.md">Ver en GitHub</a></nav>
+<h2 id="janax-y-razar-v389-luma-se-queda-en-la-rama-que-le-sirvió">Janax y Razar v3.89: Luma se queda en la rama que le sirvió</h2>
+<p>DOI: <a href="https://doi.org/10.5281/zenodo.24494956">10.5281/zenodo.24494956</a></p>
+<blockquote><p><em>"Mirá cómo se abren todas las ramas al costado, en vez de aprovechar la primera búsqueda y subir o bajar por las ramas justo a la que necesita, sin recorrer todo de nuevo."</em> (el autor, 2026-11-24)</p></blockquote>
+<p>Las versiones siguen a los números primos: después del 383, el 389.</p>
+<h3 id="lo-que-pasaba">Lo que pasaba</h3>
+<p>Su árbol de temas creció (5 temas y 17 subtemas, 226 libros), pero ella seguía parada en la raíz. Desde ahí, en cada respuesta, volvía a abrir todas las ramas.</p>
+<h3 id="lo-que-cambia">Lo que cambia</h3>
+<ul><li><strong>Aprovecha su búsqueda.</strong> Su mejor línea vino de un libro, y ese libro vive en una rama: <strong>se queda parada ahí.</strong> La respuesta siguiente arranca en esa rama.</li><li><strong>Sube sólo lo que necesita.</strong> Si en esa rama no encuentra nada que comparta palabras con lo que le dijeron, sube <strong>un</strong> escalón y lee <strong>sólo lo que no leyó todavía</strong>, las ramas hermanas. Si hace falta, sube otro, hasta la raíz.</li><li>Sus pasos aprendidos (baja, hermano, sube) la siguen pudiendo mover.</li></ul>
+<p>En el oficio es localidad, lo que hace funcionar una caché: lo que acabás de usar es lo que más probablemente vas a necesitar.</p>
+<h3 id="lo-que-se-vio">Lo que se vio</h3>
+<p>Probado en una copia, nunca en la Luma viva:</p>
+<ul><li><strong>Se quedó en la rama 21</strong> después de la primera pregunta, y ahí siguió en las dos siguientes del mismo tema. Cuando el tema cambió, subió a la rama 1 y después a la raíz.</li><li><strong>Charló sola con su libro de cables y le contestó con el Quijote:</strong> 42 líneas "libro:" en la prueba.</li></ul>
+<h3 id="lo-que-todavía-no">Lo que todavía no</h3>
+<ul><li><strong>Los tiempos no se midieron bien:</strong> el instrumento contaba renglones nuevos, y su charla con los libros mete renglones en el medio. No se publica un número que el instrumento no puede sostener.</li><li>Su árbol es ancho y bajo: las ramas nuevas nacen al costado. Que se ramifique hacia abajo queda por mirar.</li><li>La v3.83 todavía espera su DOI: Zenodo no respondía (504) cuando se publicó.</li></ul>
+<h3 id="dónde-está">Dónde está</h3>
+<p><code>razar/cuerpo/gen_leer.py</code>: <code>dan_end</code> (<code>dan_up</code>, <code>dan_sv</code>), <code>dan_na</code> (de qué libro vino su mejor línea) y <code>ar_in</code> (lo ya leído se saltea).</p>
+</body>
+</html>

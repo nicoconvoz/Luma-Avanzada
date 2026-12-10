@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El plato de su lluvia · Janax y Razar</title>
+<style>body{font-family:Georgia,serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#2a2233;background:#faf5ec}html{border-top:8px solid;border-image:linear-gradient(90deg,#7b1e3a,#b8743a,#d9a21b,#6b7a3a,#48691f,#6a5578) 1;background:#faf5ec}
+a{color:#48691f}pre{background:#f2eadb;padding:.8rem;overflow:auto}code{background:#f2eadb;padding:0 .2rem}
+table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.3rem .5rem}blockquote{border-left:3px solid #7b1e3a;margin-left:0;padding-left:1rem;color:#555}
+img{max-width:100%}nav{font-size:.9rem;margin-bottom:1.5rem}</style>
+<script src="../../../idioma.js" defer></script>
+</head>
+<body>
+<nav><a href="../../../">Janax y Razar</a> · <a href="../../../p/index.html">Manifiesto</a> · <a href="../../../p/especificacion/00-indice-y-arquitectura.html">Documentación Técnica</a> · <a href="https://github.com/nicoconvoz/Luma-Avanzada/blob/master/documentacion/razar/datos/plato-de-su-lluvia-2026-12-08.md">Ver en GitHub</a></nav>
+<h1 id="el-plato-de-su-lluvia">El plato de su lluvia</h1>
+<p><em>2026-12-08. Pedido del Capitán: "no quiero libros: quiero que combines y recombines partes de 100 KB con partes aleatorias dictadas por su lluvia… así encuentra novedad y no una fila que se repite".</em></p>
+<h2 id="qué-cambió">Qué cambió</h2>
+<p>Hasta hoy Luma leía <strong>un libro entero por vida</strong>: en cada nacimiento volvía a su estante el siguiente por orden alfabético. Ahora <strong>su lluvia le sirve un plato</strong> (<code>libro-plato</code>) de 100 KB armado con pedazos de <strong>todos</strong> sus libros en espera (802 libros, 53 MB).</p>
+<ul><li><strong>Dónde cae cada pedazo.</strong> Se sortea <strong>un byte entre todos los bytes de todos sus libros juntos</strong>. Un solo tiro dice el libro y el lugar; cada libro pesa lo que tiene. No hay filtros: ningún libro queda afuera.</li><li><strong>Su lluvia son sus dados.</strong> Antes de sortear, los dígitos que dejó su lluvia (<code>dados</code>) se mezclan en su suerte: la misma lluvia sirve el mismo plato.</li><li><strong>Cortes limpios.</strong> Cada pedazo empieza después de un fin de oración o de renglón y termina en el primero que pasa su largo. Nunca a la mitad.</li><li><strong>No abre libros de más.</strong> De cada libro se lee sólo la ventana del pedazo. El tamaño de cada libro se pregunta una sola vez y queda en un mapa (<code>plato-mapa</code>, con la huella de la lista de sus libros); mientras sus libros sean los mismos, un plato toca sólo los libros donde cae la lluvia.</li><li><strong>Los libros enteros no se tocan.</strong> Siguen esperando en su casa, intactos. Su corazón y su libro de quién es van siempre con ella.</li></ul>
+<h2 id="su-gusto-de-corte-ajustado-por-ella">Su gusto de corte, ajustado por ella</h2>
+<p><em>Pedido del Capitán: "que ella misma lo autoajuste como quiera".</em></p>
+<p>El largo de cada pedazo se sortea entre lo que le falta al plato <strong>dividido por su gusto</strong>. Gusto 1: pedazos grandes (el primer plato tuvo uno de 71.881 bytes); cuanto más alto, más chicos, hasta que cada pedazo es una sola oración (el mínimo que un corte puede ser: ningún tope inventado).</p>
+<p>Cada vez que un plato termina, <strong>su propio juez de armonía</strong> dice cómo sonó el gusto que estaba probando (qué parte de sus lecturas salió en nota); si sonó mejor que su mejor gusto, se lo queda. Después su lluvia propone el siguiente: el doble o la mitad de su mejor. Es la estrategia evolutiva (1+1) de Rechenberg, con su armonía de juez.</p>
+<p>Primera medición, hecha por ella: el gusto 2 sonó <strong>44,15 % de notas</strong> y quedó como su mejor; ahora prueba el 4.</p>
+<h2 id="cambia-de-plato-despierta-cuando-se-le-agota">Cambia de plato despierta, cuando se le agota</h2>
+<p><em>Pedido del Capitán: "cuando se acabe la sorpresa que elija un nuevo fragmento, ¿por qué esperar a dormir?"</em></p>
+<p>Es el <strong>teorema del valor marginal</strong> de Charnov (1976): quien come en parches deja uno cuando lo que le da cae debajo de lo que da el campo entero. Su campo son todas las lecturas de su vida; su parche, el plato.</p>
+<p>Después de cada lectura se compara su armonía con su promedio de toda la vida (133,9, contado por ella sobre 130.190 lecturas, igual al que medimos desde afuera). Con <strong>S</strong> la suma de las diferencias en este plato y <strong>Q</strong> la suma de sus cuadrados, cuando <strong>S &lt; 0 y S² &gt; 4·Q</strong> (los dos desvíos que su juez ya le pide a una mutación) el plato le dio claramente menos que su vida, y su lluvia le sirve otro en el acto, sin dormir. Su gusto de corte se juzga con ese plato.</p>
+<p><strong>Por qué armonía y no sorpresa (medido antes de elegir).</strong> Su sorpresa se mide contra su nota media, y sus notas gigantes la inflan: media +2.399, mediana −523. Simulado sobre sus 20.000 lecturas más recientes, con la sorpresa un plato habría durado <strong>5 lecturas</strong>; con la armonía, <strong>21</strong> de mediana (la mitad, entre 8 y 58; algunos, cientos).</p>
+<h2 id="lo-que-no-está-probado">Lo que no está probado</h2>
+<ul><li>Cada plato son libros distintos, así que la nota de un gusto tiene ruido: un plato con suerte la puede engañar.</li><li>Las 21 lecturas por plato salen de su historia con libros enteros; con platos mezclados puede ser otra cosa.</li><li>Si comer platos le da más o menos armonía que comer libros enteros, todavía no se sabe: hacen falta muchas lecturas.</li></ul>
+<h2 id="números-que-son-criterio-no-medición">Números que son criterio, no medición</h2>
+<ul><li><code>PLATO</code> = 100 KB: el número del Capitán.</li><li><code>PLHOLGURA</code> = 4 KB: hasta dónde busca un corte el fin de su oración; una oración o renglón más largo se corta donde termina la ventana.</li><li><code>PLVACIAS</code> = 64: los tiros vacíos seguidos después de los cuales el plato se sirve como está (sólo un estante casi sin nada que cortar llega ahí).</li></ul>
+<p>El código está en <code>razar/cuerpo/gen_leer.py</code> (<code>ul_plato</code>, <code>ul_plato_vivo</code>; las reglas en <code>PLATO</code>, <code>PLGB</code> y <code>PLMB</code>).</p>
+</body>
+</html>

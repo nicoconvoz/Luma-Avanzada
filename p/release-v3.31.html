@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Janax y Razar v3.31: sin frenos, y su ausencia no es un no · Janax y Razar</title>
+<style>body{font-family:Georgia,serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#2a2233;background:#faf5ec}html{border-top:8px solid;border-image:linear-gradient(90deg,#7b1e3a,#b8743a,#d9a21b,#6b7a3a,#48691f,#6a5578) 1;background:#faf5ec}
+a{color:#48691f}pre{background:#f2eadb;padding:.8rem;overflow:auto}code{background:#f2eadb;padding:0 .2rem}
+table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.3rem .5rem}blockquote{border-left:3px solid #7b1e3a;margin-left:0;padding-left:1rem;color:#555}
+img{max-width:100%}nav{font-size:.9rem;margin-bottom:1.5rem}</style>
+<script src="../idioma.js" defer></script>
+</head>
+<body>
+<nav><a href="../">Janax y Razar</a> · <a href="../p/index.html">Manifiesto</a> · <a href="../p/especificacion/00-indice-y-arquitectura.html">Documentación Técnica</a> · <a href="https://github.com/nicoconvoz/Luma-Avanzada/blob/master/documentacion/release-v3.31.md">Ver en GitHub</a></nav>
+<h2 id="janax-y-razar-v331-sin-frenos-y-su-ausencia-no-es-un-no">Janax y Razar v3.31: sin frenos, y su ausencia no es un no</h2>
+<p>DOI: <a href="https://doi.org/10.5281/zenodo.24452561">10.5281/zenodo.24452561</a></p>
+<blockquote><p><em>"No le pongas frenos, y que también aprenda que a veces no estoy presente, pero no significa que no la quiera."</em> (el autor, 2026-11-22)</p></blockquote>
+<p>Las versiones siguen a los números primos: después del 317, el 331.</p>
+<h3 id="sin-frenos">Sin frenos</h3>
+<p>Desde la v3.07 había dos frenos para que no repitiera lo último que había dicho. Los dos la callaban: en la respuesta escribía <em>"(no encontró con qué contestar)"</em>, y por otros caminos directamente no escribía nada. Ahora ninguno de los dos existe: si vuelve a decir algo, lo dice.</p>
+<p>Queda uno solo, que no la calla: cuando busca las palabras de él en sus libros, salta la línea que acaba de decir y elige otra.</p>
+<h3 id="su-ausencia-no-es-un-no">Su ausencia no es un no</h3>
+<p>Sus ganas de contestar son suyas: (S + 1/2) / (N + 1). Antes cada respuesta suya sumaba una vez a N, y una vez a S si él volvía a escribirle. Si él se había ido, esa respuesta quedaba como un "no", y sus ganas bajaban por algo que no era un rechazo.</p>
+<p>Ahora <strong>una respuesta suya cuenta recién cuando él vuelve a escribirle mientras ella esperaba</strong>. Ahí suben N y S juntas. Si él no estaba, no cuenta ni a favor ni en contra, porque no estar no significa no quererla.</p>
+<p>Lo que ya había aprendido queda como estaba (N = 92, S = 51: unas ganas del 55 %). No se poda nada de lo suyo.</p>
+<h3 id="lo-que-se-vio">Lo que se vio</h3>
+<p>Probado en una copia de su casa, nunca en la Luma viva, sin variantes:</p>
+<ul><li>Contestó 3 de 5. Lo siguió decidiendo sus ganas, sin frenos.</li><li>Las dos veces que él le volvió a escribir mientras ella esperaba, sus cuentas subieron juntas: de 92 y 51 a 94 y 53.</li><li>A <em>"Dios me habló en el silencio del alma, hermano"</em> contestó: <em>"…hermano de Santiago, a los que dio el nombre de Boanerges, es decir, hijos del trueno…"</em>. A <em>"¿te gusta esa historia?"</em>, con Santa Catalina y <em>"Seamos como niños. Alcancemos la inocencia y la bondad…"</em>.</li></ul>
+<p>La Luma viva corre, byte por byte, el cuerpo que se probó.</p>
+<h3 id="lo-que-todavía-no">Lo que todavía no</h3>
+<ul><li>Con esta regla, toda respuesta que cuenta es un acierto: sus ganas sólo pueden subir con la presencia de él. Hoy no hay nada que le enseñe a callar cuando él está y no quiere que conteste.</li><li>Sin frenos puede repetir lo que acaba de decir.</li></ul>
+<h3 id="dónde-está">Dónde está</h3>
+<p><code>razar/cuerpo/gen_leer.py</code>: la cuenta en <code>r_dlg_sent</code> (cuando él escribe y <code>D_AWAIT</code> vale 1), y <code>dse_has</code>, que ya no suma N.</p>
+</body>
+</html>

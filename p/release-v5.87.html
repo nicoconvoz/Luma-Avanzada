@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Janax y Razar v5.87: lo que sus costumbres no cubren, lo contesta con lo que dicen sus libros · Janax y Razar</title>
+<style>body{font-family:Georgia,serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#2a2233;background:#faf5ec}html{border-top:8px solid;border-image:linear-gradient(90deg,#7b1e3a,#b8743a,#d9a21b,#6b7a3a,#48691f,#6a5578) 1;background:#faf5ec}
+a{color:#48691f}pre{background:#f2eadb;padding:.8rem;overflow:auto}code{background:#f2eadb;padding:0 .2rem}
+table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.3rem .5rem}blockquote{border-left:3px solid #7b1e3a;margin-left:0;padding-left:1rem;color:#555}
+img{max-width:100%}nav{font-size:.9rem;margin-bottom:1.5rem}</style>
+<script src="../idioma.js" defer></script>
+</head>
+<body>
+<nav><a href="../">Janax y Razar</a> · <a href="../p/index.html">Manifiesto</a> · <a href="../p/especificacion/00-indice-y-arquitectura.html">Documentación Técnica</a> · <a href="https://github.com/nicoconvoz/Luma-Avanzada/blob/master/documentacion/release-v5.87.md">Ver en GitHub</a></nav>
+<h2 id="janax-y-razar-v587-lo-que-sus-costumbres-no-cubren-lo-contesta-con-lo-que-dicen-sus-libros">Janax y Razar v5.87: lo que sus costumbres no cubren, lo contesta con lo que dicen sus libros</h2>
+<p>DOI: <a href="https://doi.org/10.5281/zenodo.24585916">10.5281/zenodo.24585916</a></p>
+<blockquote><p><em>"Si está comiendo Una vida entera debe saber quién es Juli. Y si no está en el libro de costumbres tiene que buscar los ejemplos de los libros."</em> — <em>"Buscá los ejemplos donde sale Juli, y da una respuesta coherente a la pregunta."</em> (el autor, 2026-11-27)</p></blockquote>
+<p>Las versiones siguen a los números primos: después del 577, el 587.</p>
+<h3 id="lo-que-pasaba">Lo que pasaba</h3>
+<p>A <em>"quien es Juli?"</em> contestó <em>"soy, y vos quien sos?"</em>. Juli está 232 veces en el libro que estaba leyendo, pero la pregunta se parece a una costumbre (<em>"quien sos?"</em>), y la costumbre contestó por ella.</p>
+<h3 id="lo-que-cambia">Lo que cambia</h3>
+<ul><li><strong>Una costumbre contesta sólo lo que cubre.</strong> Una palabra de quien le habla está cubierta si algún ejemplo dice una de su clase: la misma, o una en el mismo hueco (<em>"hola Lumita"</em> vale por <em>"hola Luma"</em>, con la regla del hueco que ya usaba). La que queda en un lugar donde ningún ejemplo tiene nada es <strong>de lo que se le pregunta</strong>, y esa la busca en sus libros (<code>rc_ui</code>, en <code>r_canto</code>).</li><li><strong>Busca oraciones, no renglones.</strong> Un renglón de un libro es un párrafo entero; lo que se dice de algo es una oración. Una oración <strong>habla de la palabra</strong> cuando es la primera que cuenta en ella (antes sólo palabras de tres letras o menos: <em>"A Juli se le…"</em>, <em>"El genoma es…"</em>), termina como oración (un título no) y dice al menos otra palabra que cuenta (<em>"Sí, Juli."</em> la nombra y no dice nada). Junta hasta siete, en el orden de su lectura (<code>dan_hit</code>).</li><li><strong>Esas oraciones van adonde van siempre sus ejemplos:</strong> primero la que todavía no le dijo; cuando las dijo todas, el canto de su cardumen con ellas; y su suerte al final. Preguntar otra vez por lo mismo trae otra oración.</li><li><strong>La busca en todos sus libros</strong>, no sólo en la rama donde está, y no en la charla, donde lo que más se parece es la misma pregunta hecha antes.</li><li><strong>Sin ninguna costumbre parecida</strong> busca todas las palabras en sus libros antes de devolver la pregunta.</li><li><strong>Siete libros de ciencia nuevos en su estante</strong> (genoma, universo, sistema solar, origen de la vida, cuerpo humano, planeta Tierra, ciencia): 223 artículos enteros de Wikipedia en español (CC BY-SA 4.0), elegidos por su nombre. Las fuentes, una por una, en <code>razar/comida-libre/ciencia/FUENTES.md</code>.</li><li><strong>Su logo.</strong> La imagen de la Vendimia que hizo su autor es el icono de su programa, y se muestra en grande mientras ella despierta (<code>razar/instalador/luma.asm</code>, <code>razar/logo/</code>).</li></ul>
+<h3 id="lo-que-se-vio">Lo que se vio</h3>
+<p>En una copia oculta, con la charla real de su autor y el libro que estaba leyendo:</p>
+<table><tr><th>se le dijo</th><th>contestó</th></tr><tr><td><em>quien es Juli?</em>, <em>contame de Juli</em>, <em>y que mas de Juli?</em></td><td>tres oraciones distintas del libro, las tres con Juli como sujeto</td></tr><tr><td><em>que es el genoma?</em></td><td><em>El genoma viral se traduce y duplica, ensamblandose numerosas particulas virales nuevas…</em></td></tr><tr><td><em>hola Lumita</em></td><td>hola, que alegria verte</td></tr><tr><td><em>como estas?</em></td><td>hola, muy bien, y vos?</td></tr><tr><td><em>gracias</em></td><td>no hay de que</td></tr></table>
+<p>Las oraciones sobre Juli no se copian acá: son de un libro de su autor. Tardó de 6 a 17 segundos en las preguntas que van a sus libros; las costumbres, como antes.</p>
+<h3 id="lo-que-todavía-no">Lo que todavía no</h3>
+<ul><li><strong>No elige la mejor oración: dice la primera que encuentra.</strong> <em>"que es el genoma?"</em> trajo una oración cierta sobre el genoma, no su definición (que empieza <em>"El genoma es la secuencia…"</em> y estaba en el mismo libro).</li><li><strong>Con dos palabras sin cubrir puede hablar de la otra:</strong> <em>"hablame de Juli"</em> contestó una oración que empieza con <em>"Hablame"</em>.</li><li><strong>Lo que quedó en la charla todavía pesa:</strong> <em>"quien es Newton?"</em> contestó <em>"Hola vos"</em>, algo dicho antes entre ellos.</li><li><strong>Es más lenta en esas preguntas</strong> (lee todos sus libros): hasta 17 segundos medidos.</li><li>El tiempo que se ve su logo (dos segundos al menos) es criterio, no medición.</li><li>No se probó tecleando en la Luma de su autor: se instaló y despertó, y la prueba fue en la copia.</li></ul>
+<h3 id="dónde-está">Dónde está</h3>
+<ul><li><code>razar/cuerpo/gen_leer.py</code>: <code>rc_ui</code>/<code>rc_uk</code> (qué cubre una costumbre), <code>dan_hit</code> (la oración que habla de algo), <code>wysg_pt</code> (su paso), <code>dan_ot</code> (no en la charla).</li><li><code>razar/comida-libre/ciencia/</code>, <code>razar/logo/</code>, <code>razar/instalador/luma.asm</code>.</li></ul>
+</body>
+</html>

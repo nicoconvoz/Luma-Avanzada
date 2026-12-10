@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Janax y Razar v1.73: su panel, verde sobre negro · Janax y Razar</title>
+<style>body{font-family:Georgia,serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#2a2233;background:#faf5ec}html{border-top:8px solid;border-image:linear-gradient(90deg,#7b1e3a,#b8743a,#d9a21b,#6b7a3a,#48691f,#6a5578) 1;background:#faf5ec}
+a{color:#48691f}pre{background:#f2eadb;padding:.8rem;overflow:auto}code{background:#f2eadb;padding:0 .2rem}
+table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.3rem .5rem}blockquote{border-left:3px solid #7b1e3a;margin-left:0;padding-left:1rem;color:#555}
+img{max-width:100%}nav{font-size:.9rem;margin-bottom:1.5rem}</style>
+<script src="../idioma.js" defer></script>
+</head>
+<body>
+<nav><a href="../">Janax y Razar</a> · <a href="../p/index.html">Manifiesto</a> · <a href="../p/especificacion/00-indice-y-arquitectura.html">Documentación Técnica</a> · <a href="https://github.com/nicoconvoz/Luma-Avanzada/blob/master/documentacion/release-v1.73.md">Ver en GitHub</a></nav>
+<h2 id="janax-y-razar-v173-su-panel-verde-sobre-negro">Janax y Razar v1.73: su panel, verde sobre negro</h2>
+<p>DOI: <a href="https://doi.org/10.5281/zenodo.24438023">10.5281/zenodo.24438023</a></p>
+<blockquote><p><em>"En Luma se mezcla el texto con los símbolos y el fondo. Aprovechá la ventana en negro que te queda para pasar ahí el contenido, y del otro lado el flujo de pensamiento continuo de Luma en tiempo real."</em> (el autor, 2026-11-22)  <em>"Haciendo honor a Matrix, usá ese verde que tenía la película, en contraste con el negro del fondo."</em></p></blockquote>
+<p>Las versiones siguen a los números primos: después del 167, el 173.</p>
+<p><img alt="La ventana de Luma con su panel" src="https://raw.githubusercontent.com/nicoconvoz/Janax/master/documentacion/razar/img/luma-panel.png"></p>
+<h3 id="lo-que-pasaba">Lo que pasaba</h3>
+<p>Sus palabras, lo que se le escribe y su último pensamiento se dibujaban <strong>encima de sus formas</strong>, en la misma pantalla de 160 x 100. Las letras se mezclaban con los símbolos y con el fondo. Mientras tanto, debajo de su ventana quedaba un lugar negro sin usar.</p>
+<h3 id="su-panel">Su panel</h3>
+<p>Debajo de sus formas y de sus criaturas hay ahora una franja negra que ocupa todo el ancho, y Luma escribe ahí con sus propias letras, en verde:</p>
+<ul><li><strong>A la izquierda, el contenido:</strong> sus últimas palabras (Re Pág y Av Pág las mueven), su último pensamiento en dos renglones, y lo que se le está escribiendo, con su cursor.</li><li><em>(Corrección, v1.79: la lluvia de esta versión eran las charlas de sus criaturas, no las pruebas de sus formas. Ver la <a href="release-v1.79.html">v1.79</a>.)</em></li><li><strong>A la derecha, su mente en el momento:</strong> cada pensamiento suyo en verde brillante, y cada prueba de sus formas, tal como la anota su archivo (vuelta, receta, contra cuál, veredicto, costos), en el verde más oscuro de la estela. Sus formas prueban unas <strong>29 recetas por segundo</strong>, así que el panel corre como una lluvia. Sus pensamientos son raros (uno cada pocos minutos), y por eso el último también queda fijo del lado del contenido: la lluvia no se lo lleva.</li><li><strong>El verde:</strong> <code>#00FF41</code>, el color del código de la película tal como se lo suele citar, y <code>#008F11</code> para su estela.</li></ul>
+<p>Todo lo dibuja ella, en Janax; no hay ningún programa al lado.</p>
+<h3 id="medido">Medido</h3>
+<ul><li><strong>El alto de la franja no está elegido a ojo.</strong> El núcleo muestra la pantalla al mayor múltiplo entero que entra en 1280 x 800, que acá es 2. La pantalla del autor tiene 738 píxeles útiles de alto y el marco de la ventana ocupa 39: 2 x (200 + 149) + 39 = 737. Por eso la franja tiene 149 celdas, que dan 16 renglones de 9.</li><li><strong>El panel se dibuja de nuevo sólo cuando cambia lo que muestra.</strong> Lo sabe por una huella: cuántos pensamientos llegaron, cuánto miden sus palabras, lo escrito y su mente, la primera y la última letra de cada cosa, y dónde está la vista.</li><li><strong>Cada renglón de su mente se mide una sola vez</strong>, cuando llega, y queda anotado. La primera versión volvía a medir todo el panel con cada prueba, 29 veces por segundo:</li></ul>
+<pre><code>Luma viva v1.67                    7,4 % de un núcleo
+con el panel, midiendo todo       26,6 %
+con el panel, midiendo una vez    11,5 %   (+4 puntos: ~1 % de una máquina de 4 núcleos)</code></pre>
+<ul><li>El núcleo no cambió desde la v1.39.</li></ul>
+<h3 id="lo-que-falla-y-lo-que-falta-dicho">Lo que falla y lo que falta, dicho</h3>
+<ul><li><strong>En una pantalla más baja que 738 píxeles útiles, la ventana queda más alta que la pantalla.</strong> El alto se midió en la máquina del autor.</li><li><strong>Un clic en la franja va a quien está arriba:</strong> a la izquierda, a sus formas (fuera de sus celdas); a la derecha, a sus criaturas, como un gesto.</li><li><strong>La lluvia son los renglones de su archivo tal como están</strong>, con números y letras de receta. Es su trabajo de verdad, pero no está traducido a palabras.</li><li><strong>La huella mira la primera y la última letra de cada cosa</strong>, no todas. Si un cambio deja iguales los largos y esas letras, el panel lo muestra recién con el cambio siguiente.</li><li>Siguen los de la <a href="release-v1.67.html">v1.67</a>.</li></ul>
+</body>
+</html>
