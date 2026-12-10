@@ -31,16 +31,16 @@ def toward(S, Q):
     if Q <= 0: return 0
     return int(max(-100, min(100, 100.0 * S / (2 * Q ** 0.5))))
 
-def meter(v, w=10):
+def meter(v, w=7):
     left = "#" * int(round(w * max(0, -v) / 100.0)); right = "#" * int(round(w * max(0, v) / 100.0))
-    return "sale [%s|%s] queda" % (left.rjust(w, "."), right.ljust(w, "."))
+    return "sale[%s|%s]queda" % (left.rjust(w, "."), right.ljust(w, "."))
 
 def draw(casa, t0):
     st, cnt, rows, kinds, pw = read(casa)
     HS, HN, P, W, N, G, S1, Q1, S2, Q2 = pw[:10]; S4, N4, TN, LN = pw[16:20], pw[20:24], pw[24], pw[25]
     VS, VN = st[13], st[14]
-    out = ["  LUMA SE MEJORA SOLA        %s" % time.strftime("%H:%M:%S"), "  " + "-" * 44]
-    out.append("  su vida:  armonia %s   sorpresa %s bits" % (("%+.0f" % (HS / HN)) if HN else "-", ("%+.1f" % (VS / VN - 64)) if VN else "-"))
+    out = ["  LUMA SE MEJORA SOLA        %s" % time.strftime("%H:%M:%S"), "  " + "-" * 36]
+    out.append("  su vida: armonia %s sorpresa %s" % (("%+.0f" % (HS / HN)) if HN else "-", ("%+.1f" % (VS / VN - 64)) if VN else "-"))
     out.append("")
     if st[7] and W:
         out.append("  MIRANDO %s %d" % ("el lugar de su codigo" if P == 4 else "la palabra", W))
