@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Escalón 0: intérprete y traductores · Janax y Razar</title>
+<title>Escalón 0: intérprete y traductores · Luma Avanzada</title>
 <style>body{font-family:Georgia,serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#2a2233;background:#faf5ec}html{border-top:8px solid;border-image:linear-gradient(90deg,#7b1e3a,#b8743a,#d9a21b,#6b7a3a,#48691f,#6a5578) 1;background:#faf5ec}
 a{color:#48691f}pre{background:#f2eadb;padding:.8rem;overflow:auto}code{background:#f2eadb;padding:0 .2rem}
 table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.3rem .5rem}blockquote{border-left:3px solid #7b1e3a;margin-left:0;padding-left:1rem;color:#555}
@@ -11,7 +11,7 @@ img{max-width:100%}nav{font-size:.9rem;margin-bottom:1.5rem}</style>
 <script src="../../idioma.js" defer></script>
 </head>
 <body>
-<nav><a href="../../">Janax y Razar</a> · <a href="../../p/index.html">Manifiesto</a> · <a href="../../p/especificacion/00-indice-y-arquitectura.html">Documentación Técnica</a> · <a href="https://github.com/nicoconvoz/Luma-Avanzada/blob/master/documentacion/idioma/traductores.md">Ver en GitHub</a></nav>
+<nav><a href="../../">Luma Avanzada</a> · <a href="../../p/index.html">Manifiesto</a> · <a href="../../p/especificacion/00-indice-y-arquitectura.html">Documentación Técnica</a> · <a href="https://github.com/nicoconvoz/Luma-Avanzada/blob/master/documentacion/idioma/traductores.md">Ver en GitHub</a></nav>
 <h1 id="escalón-0-intérprete-y-traductores">Escalón 0: intérprete y traductores</h1>
 <p><strong>Estado al 2026-10-28.</strong> Todo está escrito en assembler (FASM 1.73.35, <code>E:/DevCache/fasm/FASM.EXE</code>) y vive en <code>escalon0/</code>. Es el andamio que después se reemplaza por el traductor escrito en Janax.</p>
 <table><tr><th>Pieza</th><th>Archivo</th><th>Corre en</th><th>Produce</th></tr><tr><td>Intérprete de referencia</td><td><code>janax.asm</code></td><td>PC (x86-64, Windows)</td><td>ejecuta Janax tal cual la especificación</td></tr><tr><td>Traductor x86-64</td><td><code>traductor.asm</code></td><td>PC</td><td>código nativo en memoria y lo corre</td></tr><tr><td>Traductor ARM64 (cruzado)</td><td><code>traductor_arm64.asm</code></td><td>PC</td><td>un ejecutable Linux ARM64 para el teléfono</td></tr><tr><td>Macros del idioma</td><td><code>janax.inc</code></td><td>—</td><td>arma las palabras de 32 bits de cada instrucción</td></tr><tr><td>Pruebas</td><td><code>pruebas/*.jsm</code> + <code>pruebas/correr.sh</code></td><td>PC + teléfono</td><td>—</td></tr><tr><td>Bancos</td><td><code>bancos/*.jsm</code></td><td>—</td><td>—</td></tr></table>
