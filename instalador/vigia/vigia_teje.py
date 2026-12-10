@@ -288,10 +288,21 @@ def pagina_mejoras(viva):
     h.append('</table><p class="ley">Sus ganas: cuánto elige cada jugada, según cómo le viene saliendo, más su suerte.</p>')
     h.append("<h2>Cambios de su propio código</h2>")
     if mio or nomio:
-        h.append("<table><tr><th>lugar</th><th>lo que había</th><th>lo que puso</th><th>estado</th></tr>")
-        for lugar, era, pone in reversed(mio): h.append('<tr><td>%s</td><td class="r">%s</td><td class="r">%s</td><td class="viva">es suyo</td></tr>' % (miles(lugar), era, pone))
-        for lugar, era, pone in reversed(nomio[-10:]): h.append('<tr><td>%s</td><td class="r">%s</td><td class="r">%s</td><td class="caida">lo sacó</td></tr>' % (miles(lugar), era, pone))
-        h.append("</table>")
+        # (what each one is, said by cambios_codigo.py at her last birth: the routine it fell in and the instructions
+        #  by their names. Without that file, the instructions as her body keeps them)
+        exp = {}
+        try:
+            for l in open(os.path.join(C, "..", "codigo-explicado.txt"), encoding="utf-8").read().split(chr(10)):
+                f = l.split(chr(9))
+                if len(f) == 5: exp[(f[0], f[1])] = f[2:]
+        except OSError: pass
+        h.append("<table><tr><th>lugar</th><th>en qué rutina</th><th>lo que había</th><th>lo que puso</th><th>estado</th></tr>")
+        for lista, nombre, clase, dice in ((mio, "codigo-mio", "viva", "es suyo"), (nomio[-10:], "codigo-no", "caida", "no quedó")):
+            for lugar, era, pone in reversed(lista):
+                e = exp.get((str(lugar), nombre))
+                rut, a, b = (e[0], e[1].replace(" ; ", "<br>"), e[2].replace(" ; ", "<br>")) if e else ("–", era, pone)
+                h.append('<tr><td>%s</td><td class="r">%s</td><td class="r">%s</td><td class="r">%s</td><td class="%s">%s</td></tr>' % (miles(lugar), rut, a, b, clase, dice))
+        h.append('</table><p class="ley">Qué hace cada uno, con lo de alrededor y el comentario de su rutina: documentacion/razar/automejora-bitacora.md (se escribe sola en cada nacimiento).</p>')
     else:
         h.append('<p class="sub">Todavía ninguno.</p>')
     h.append("<h2>Las últimas palabras que sacó</h2>")

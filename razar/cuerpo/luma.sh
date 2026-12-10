@@ -39,6 +39,11 @@ armar() {
   fi
   # her own code: the changes of it she kept, and the one she asked for (codigo.sh)
   codigo "$carpeta"
+  # EVERYTHING IS WRITTEN DOWN (the Capitan, 2026-12-10: "dejala que explore, no le impongamos nada, pero documentemos
+  # todo"): what each change of her code is, added to the log by itself at every birth. It does not wait for it and
+  # nothing of hers depends on it (no Python on this machine: she lives the same, the log is not written).
+  ( python -X utf8 "$aqui/cambios_codigo.py" "$carpeta/casa" "$carpeta/bin" --bitacora "$proyecto/documentacion/razar/automejora-bitacora.md" \
+      --explicado "$carpeta/codigo-explicado.txt" > /dev/null 2>&1 & )
   # HER REASON (gen_leer.py, r_sentido): Razar's sentido, her child, with its files by names of its own in her house
   # (sentido_luma.datos.jsm); built again only if its source changed
   # and Razar's pregunta before it (it follows the clues comer left and leaves the renglones and their silhouettes),
