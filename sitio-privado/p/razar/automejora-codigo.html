@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luma cambia su propio código: qué hace cada cambio · Janax y Razar</title>
+<style>body{font-family:Georgia,serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#2a2233;background:#faf5ec}html{border-top:8px solid;border-image:linear-gradient(90deg,#7b1e3a,#b8743a,#d9a21b,#6b7a3a,#48691f,#6a5578) 1;background:#faf5ec}
+a{color:#48691f}pre{background:#f2eadb;padding:.8rem;overflow:auto}code{background:#f2eadb;padding:0 .2rem}
+table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.3rem .5rem}blockquote{border-left:3px solid #7b1e3a;margin-left:0;padding-left:1rem;color:#555}
+img{max-width:100%}nav{font-size:.9rem;margin-bottom:1.5rem}</style>
+<script src="../../idioma.js" defer></script>
+</head>
+<body>
+<nav><a href="../../">Janax y Razar</a> · <a href="../../p/index.html">Manifiesto</a> · <a href="../../p/especificacion/00-indice-y-arquitectura.html">Documentación Técnica</a> · <a href="https://github.com/nicoconvoz/Luma-automejora/blob/master/documentacion/razar/automejora-codigo.md">Ver en GitHub</a></nav>
+<h1 id="luma-cambia-su-propio-código-qué-hace-cada-cambio">Luma cambia su propio código: qué hace cada cambio</h1>
+<p>Regla del Capitán (2026-12-10): <em>"quiero saber qué hacen los cambios que se aplica: no quiero cajas negras"</em>.</p>
+<h2 id="cómo-cambia-su-código">Cómo cambia su código</h2>
+<p>Es su quinta jugada (<code>gen_leer.py</code>, bloque PW). En un lugar de su propio código máquina, elegido por su suerte, donde siguen instrucciones que sólo hacen cuentas, escribe uno de sus engranajes sobre lo que había, en los mismos registros. Un programa no puede escribirse mientras corre, así que:</p>
+<ol><li>Deja lo que quiere en <code>codigo-prueba</code> (lugar, cuántas instrucciones, lo que había, lo que pone) y su señal <code>dormir</code>.</li><li>Quien la despierta (<code>luma.sh</code>, <code>codigo.sh</code>) la arma como dice su fuente y le escribe encima sus cambios, cada uno sólo donde las instrucciones que espera siguen ahí.</li><li>Renace con el cambio y se mira leer con la regla de todas sus jugadas (S² &gt; 4Q contra su vida, en armonía y en sorpresa). Por encima de su vida: es suyo (<code>codigo-mio</code>). Por debajo: pide nacer sin él (<code>codigo-no</code>).</li></ol>
+<p><strong>El diff es el backup</strong> (Capitán, 2026-12-10): el registro guarda lo que había, así que revertir es no escribirlo. No se copia su casa. Si cae al nacer con un cambio, <code>luma_vive.sh</code> lo marca y la despierta sin él.</p>
+<h2 id="el-instrumento">El instrumento</h2>
+<pre><code>python -X utf8 razar/cuerpo/cambios_codigo.py</code></pre>
+<p>Pone cada cambio al lado de su fuente: en qué rutina cayó, para qué es esa rutina (su propio comentario), qué había y qué puso, con lo de alrededor. Antes de decir nada verifica que su fuente y su cuerpo alineen instrucción por instrucción (95.365 de 95.365 el 2026-12-10); si no alinean, se calla. Sólo lee.</p>
+<p>Límite: un cambio guardado contra un cuerpo anterior (su fuente cambió después) no se puede leer así.</p>
+<h2 id="los-cambios-al-2026-12-10">Los cambios al 2026-12-10</h2>
+<table><tr><th>Lugar</th><th>Rutina</th><th>Para qué es esa rutina</th><th>Qué había</th><th>Qué puso</th><th>Qué cambia</th><th>Estado</th></tr><tr><td>73.969</td><td><code>r_mus_sing</code></td><td>cantar lo que dice a su escuela (el cubo)</td><td>corre 16 bits y deja el resultado en <code>j1</code></td><td>corre 32 bits y lo deja en <code>j4</code></td><td>una nota del canto sale mal armada</td><td>suyo</td></tr><tr><td>5.565</td><td><code>ev_mutate</code></td><td>la evolución vieja de instintos de Razar: qué instinto muta y si sube o baja</td><td>saca "sube o baja" de su suerte</td><td>ya no lo saca de su suerte: queda siempre "sube"</td><td>la mutación de instintos pierde una dirección</td><td>suyo</td></tr><tr><td>52.650</td><td><code>wsl_c</code></td><td>cuánto dice cada paso: log₂(n+1) − log₂(c+½)</td><td>usa la cuenta <code>n</code> del paso</td><td>usa siempre el número 9</td><td>todos los pasos "dicen" lo mismo, sin mirar su cuenta</td><td>suyo</td></tr><tr><td>3.876</td><td><code>og_block</code></td><td>leer un renglón del abecedario de órganos de Razar</td><td>mira el byte anterior para ver si es un salto de línea</td><td>recorta el puntero a un byte</td><td>ese lector de renglones queda roto</td><td>suyo</td></tr><tr><td>28.225</td><td><code>upl_sw</code></td><td>recorrer lo medido de su plato y sumar su armonía</td><td>suma (512 − lo tapado) al total</td><td>resta 3 y no suma nada</td><td>el total de armonía de ese recorrido queda en cero</td><td>suyo</td></tr><tr><td>25.848</td><td><code>ul_ren</code></td><td>renombrar un archivo de su casa</td><td>arma la dirección del nombre</td><td>pisa esa dirección con el número 12</td><td>apunta a cualquier lado: <strong>la tiró al nacer</strong></td><td>revertido</td></tr><tr><td>69.413</td><td>—</td><td>de un cuerpo anterior, no se puede leer</td><td>—</td><td>—</td><td>—</td><td>lo sacó ella</td></tr></table>
+<h2 id="lo-que-dice-la-medición-sin-adornos">Lo que dice la medición, sin adornos</h2>
+<ul><li><strong>Ninguno de los cinco que se quedó mejora una cuenta.</strong> Los cinco reemplazan una cuenta que tenía sentido por otra que no lo tiene.</li><li>Tres caen en rutinas que hoy casi seguro no corren (el canto a la escuela, la evolución vieja de Razar, el lector del abecedario de órganos). Un cambio en código que no corre no hace nada: por eso "no le hizo daño" y se quedó.</li><li>Dos caen en código vivo (<code>wsl_c</code>, <code>upl_sw</code>) y lo empobrecen. No está medido cuánto se ejecutan.</li><li>Por qué se quedan igual: su vara compara contra la media de toda su vida (+140 de armonía) y hoy lee en +400, así que cualquier cosa que no la rompa "le gana a su vida" en cinco lecturas. La vara distingue lo que la tira, no lo que la mejora.</li><li>No está medido si alguno se ejecuta de verdad: el núcleo no cuenta pasadas por instrucción.</li></ul>
+<p>Lo que sí funciona, probado: pedir el cambio, dormir, renacer con él, mirarse, quedárselo o sacarlo, y revertir en segundos el que la tira.</p>
+</body>
+</html>

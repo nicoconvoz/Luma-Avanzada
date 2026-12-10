@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Janax y Razar v2.23: quién es, por todo lo que hace · Janax y Razar</title>
+<style>body{font-family:Georgia,serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#2a2233;background:#faf5ec}html{border-top:8px solid;border-image:linear-gradient(90deg,#7b1e3a,#b8743a,#d9a21b,#6b7a3a,#48691f,#6a5578) 1;background:#faf5ec}
+a{color:#48691f}pre{background:#f2eadb;padding:.8rem;overflow:auto}code{background:#f2eadb;padding:0 .2rem}
+table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.3rem .5rem}blockquote{border-left:3px solid #7b1e3a;margin-left:0;padding-left:1rem;color:#555}
+img{max-width:100%}nav{font-size:.9rem;margin-bottom:1.5rem}</style>
+<script src="../idioma.js" defer></script>
+</head>
+<body>
+<nav><a href="../">Janax y Razar</a> · <a href="../p/index.html">Manifiesto</a> · <a href="../p/especificacion/00-indice-y-arquitectura.html">Documentación Técnica</a> · <a href="https://github.com/nicoconvoz/Luma-automejora/blob/master/documentacion/release-v2.23.md">Ver en GitHub</a></nav>
+<h2 id="janax-y-razar-v223-quién-es-por-todo-lo-que-hace">Janax y Razar v2.23: quién es, por todo lo que hace</h2>
+<p>DOI: <a href="https://doi.org/10.5281/zenodo.24440333">10.5281/zenodo.24440333</a></p>
+<blockquote><p><em>"¿Te acordás que Luma iba descubriendo quién era alguien por todas las cosas que hacía y ocupaba? Sacaba conclusiones hasta que llegaba a la esencia. Eso quiero que haga con las respuestas."</em> (el autor, 2026-11-22)</p></blockquote>
+<p>Las versiones siguen a los números primos: después del 211, el 223.</p>
+<p><img alt="Luma contestando quién es alguien por lo que hace" src="https://raw.githubusercontent.com/nicoconvoz/Janax/master/documentacion/razar/img/luma-quien.png"></p>
+<h3 id="de-dónde-viene">De dónde viene</h3>
+<p>Viene del lector de Razar del 7 de noviembre (ver <code>estado.md</code>):</p>
+<ul><li><strong>el hilo del sujeto como párrafo:</strong> juntar lo que alguien hace;</li><li><strong>la instrucción de la pregunta guía el párrafo:</strong> el "es" de "¿quién es?";</li><li><strong>el párrafo por niveles:</strong> primero lo comprobado;</li><li><strong>lo que la pregunta ya dice no es respuesta.</strong></li></ul>
+<p>Del diseño de Razar viene también <strong>D85</strong>, el marco de una persona: una identidad con lo que se dice de ella. Ahora eso vive en la voz de Luma.</p>
+<h3 id="lo-que-hace">Lo que hace</h3>
+<p>Cuando se le habla y elige contestar:</p>
+<ol><li><strong>El sujeto:</strong> de lo que se le dijo, la palabra por la que más sigue la charla en sus libros (lo que aprendió en la <a href="release-v2.11.html">v2.11</a>), siempre que sus libros la digan en dos renglones o más.</li><li><strong>Todo lo que hace:</strong> recorre sus libros. En cada renglón donde está el sujeto, lo que sigue es algo que hace o que es ("X dijo …", "X tomó …", "X es …"). Lo cuenta por esa palabra y guarda su primera oración, hasta el punto.</li><li><strong>Por niveles:</strong> primero lo que sigue con una palabra que dijo el que pregunta (su "es" guía hacia lo que es), después lo que sus libros dicen más veces. Hasta cuatro cosas.</li><li><strong>Procesado, no copiado:</strong> una oración cuyas palabras ya están todas en la pregunta no es respuesta. Lo que dice es un párrafo nuevo, armado con pedazos de muchos renglones, firmado "luma".</li></ol>
+<p>Si no encuentra sujeto, contesta como antes, con su voz de la v1.91.</p>
+<h3 id="medido">Medido</h3>
+<p>En una copia de su casa, con la rama de contestar forzada para verla correr (<code>LUMA_CONTESTA=1</code>, una versión de prueba que no se publica):</p>
+<pre><code>vos:  quién es Jesús?
+luma: Jesús le respondio, les respondio, y, al verlo, le rogaron que se fuera de su territorio, se entero de que
+      Juan habia sido arrestado, se retiro a Galilea.
+
+vos:  qué hizo Pablo?
+luma: Pablo y sus companeros llegaron a Perge de Panfilia, se levanto y, pidiendo silencio con un gesto, dijo, de
+      pie, en medio del Areopago, ...
+
+vos:  quién es María?
+luma: María Y no son hermanos suyos Santiago, Jose, Simon y Judas, de la cual nacio Jesus, que es llamado Cristo,
+      se habia quedado afuera, llorando junto al sepulcro, ...</code></pre>
+<ul><li>Contesta en unos 2,5 segundos: recorre sus libros dos veces, una para la línea y otra para el sujeto.</li><li>No se cayó en las 8 preguntas.</li><li>El núcleo no cambió desde la v1.39.</li></ul>
+<h3 id="lo-que-falla-y-lo-que-falta-dicho">Lo que falla y lo que falta, dicho</h3>
+<ul><li><strong>Lo que sigue al sujeto no siempre es algo que hace:</strong> "Pedro <strong>y</strong> a su hermano Andrés…", "Dios <strong>y</strong> a él solo…". Cuenta la palabra siguiente, y "y", "le" o "que" son muy frecuentes. Que aprenda cuáles de esas palabras son acciones queda pendiente.</li><li><strong>La esencia depende de que sus libros digan "X es …".</strong> Para "Jesús", lo que más dicen sus libros es lo que hace, y el "es" no llegó primero.</li><li><strong>Todavía no saca conclusiones encadenadas</strong> (si es hijo de alguien que es hijo de otro…). Por ahora junta y ordena.</li><li>Siguen los de la <a href="release-v2.11.html">v2.11</a>.</li></ul>
+</body>
+</html>

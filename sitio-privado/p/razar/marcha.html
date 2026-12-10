@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La marcha: el murciélago escucha el esqueleto y el movimiento · Janax y Razar</title>
+<style>body{font-family:Georgia,serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#2a2233;background:#faf5ec}html{border-top:8px solid;border-image:linear-gradient(90deg,#7b1e3a,#b8743a,#d9a21b,#6b7a3a,#48691f,#6a5578) 1;background:#faf5ec}
+a{color:#48691f}pre{background:#f2eadb;padding:.8rem;overflow:auto}code{background:#f2eadb;padding:0 .2rem}
+table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.3rem .5rem}blockquote{border-left:3px solid #7b1e3a;margin-left:0;padding-left:1rem;color:#555}
+img{max-width:100%}nav{font-size:.9rem;margin-bottom:1.5rem}</style>
+<script src="../../idioma.js" defer></script>
+</head>
+<body>
+<nav><a href="../../">Janax y Razar</a> · <a href="../../p/index.html">Manifiesto</a> · <a href="../../p/especificacion/00-indice-y-arquitectura.html">Documentación Técnica</a> · <a href="https://github.com/nicoconvoz/Luma-automejora/blob/master/documentacion/razar/marcha.md">Ver en GitHub</a></nav>
+<h1 id="la-marcha-el-murciélago-escucha-el-esqueleto-y-el-movimiento">La marcha: el murciélago escucha el esqueleto y el movimiento</h1>
+<p>Razar escucha cómo se mueven los bichos de Gotching sin que se lo digan. El instrumento es el murciélago (<code>cielo.EcoDelMurcielago</code>, de Cartografía), el mismo que Gotching ya usaba para encontrar los miembros en el contorno de la silueta. Acá escucha las dos cosas fusionadas: el <strong>esqueleto</strong> (las jorobas del contorno) y el <strong>movimiento</strong> (el ritmo y la fase del hueso raíz de cada miembro).</p>
+<p>Las apuestas se escribieron y se publicaron antes de correr: <a href="https://github.com/nicoconvoz/Luma-automejora/blob/master/documentacion/razar/datos/marcha-preregistro.txt">datos/marcha-preregistro.txt</a> (sha256 <code>5bce485a…</code>, commit <code>3661684</code>). El resultado completo está en <a href="https://github.com/nicoconvoz/Luma-automejora/blob/master/documentacion/razar/datos/marcha-resultado.txt">datos/marcha-resultado.txt</a>.</p>
+<h2 id="cómo-se-midió">Cómo se midió</h2>
+<ul><li><strong>Grabación:</strong> el motor de movimiento de Gotching corre sin ventana y anota el ángulo de cada hueso durante 12 s de reloj, en el modo que el juego le da a cada bicho al moverse (Caminar, Volar o Reptar). Son 944 grabaciones: 236 criaturas en 4 vistas.</li><li><strong>Escucha:</strong> el murciélago oye cada miembro. Dos miembros con el mismo período forman un par, y su desfasaje se lee como JUNTOS (menos de 0,15 vuelta), EN CONTRA (más de 0,35) o ESCALONADO.</li><li><strong>Control:</strong> las mismas series, con los cuadros barajados.</li></ul>
+<h2 id="el-resultado">El resultado</h2>
+<table><tr><th>Apuesta</th><th>Real</th><th>Barajado</th><th>Veredicto</th></tr><tr><td>A1. Oye al menos un ritmo</td><td><strong>944 de 944 (100 %)</strong></td><td>0 (0 %)</td><td>✅ cumplida</td></tr><tr><td>A2. Adivina el modo sin que se lo digan</td><td>211 (22,4 %)</td><td>0 (0 %)</td><td>❌ <strong>falló</strong>: la clase mayoritaria acierta 57,2 %</td></tr><tr><td>A3. Esqueleto y movimiento van juntos</td><td>r = <strong>0,327</strong> (n = 944)</td><td>—</td><td>✅ cumplida</td></tr></table>
+<p>En A3 las cuatro vistas de una criatura no son independientes. Contando sólo 236 criaturas, el mismo r sigue estando muy lejos del azar (t ≈ 5,3).</p>
+<p>Modo del juego contra lo que leyó la fusión:</p>
+<table><tr><th>Modo</th><th>n</th><th>Caminar</th><th>Volar</th><th>Reptar</th><th>sin decir</th></tr><tr><td>Caminar</td><td>540</td><td>61</td><td>67</td><td><strong>379</strong></td><td>33</td></tr><tr><td>Reptar</td><td>128</td><td>2</td><td>0</td><td><strong>124</strong></td><td>2</td></tr><tr><td>Volar</td><td>276</td><td>5</td><td>26</td><td><strong>231</strong></td><td>14</td></tr></table>
+<h2 id="por-qué-falló-a2-análisis-posterior-no-estaba-en-las-apuestas">Por qué falló A2 (análisis posterior, no estaba en las apuestas)</h2>
+<p>La fusión lee casi todo como ESCALONADO. Los 124 aciertos en Reptar no son mérito: dice "escalonado" a casi todos. Mirando un bicho que camina (el ángel, de frente) aparecen dos causas:</p>
+<ol><li><strong>Las patas no van exactamente en contra.</strong> Van a 0,325 de vuelta, no a 0,5: es el látigo del motor de Gotching, donde cada escalón hereda la fase de su madre con un retardo. El murciélago lo oyó bien; el que se equivocó fue el umbral de 0,35, que se fijó sin conocer ese retardo.</li><li><strong>El meneo de fondo tapa a las patas.</strong> Diez miembros que se mueven entre 10 y 50 veces menos que las patas comparten el mismo período, y la fusión cuenta todos los pares igual. El murmullo vota más que las patas.</li></ol>
+<p>Las dos correcciones (pesar cada par por su amplitud y aprender los umbrales en vez de fijarlos) son una apuesta nueva. Para valer, tienen que escribirse antes y medirse sobre datos que no se usaron para elegirlas.</p>
+<h2 id="lo-que-esto-no-prueba">Lo que esto no prueba</h2>
+<p>El movimiento lo diseñó el motor de Gotching. Acertar sería leer ese motor mirándolo, no inventar uno: es aprender por observación.</p>
+<p>El error que se le declara al murciélago es una regla tomada de Gotching (un cuarto del desvío medio de la serie), no una medición. Con un error fijo de 1 radián, en la primera prueba no oyó nada, ni siquiera en los datos reales. Ese fue un instrumento mal usado, y se corrigió antes de la corrida completa.</p>
+<h2 id="marcha-2-la-regla-de-gotching">Marcha 2: la regla de Gotching</h2>
+<p>La respuesta ya estaba en Gotching. Sus commits del 2026-10-14 deducen el modo con geometría, no con ritmo: <em>un ala no toca el piso</em> (<code>ea80a25</code>), <em>lo que apoya en el piso no aletea</em> (<code>c18f82e</code>), <em>al volar las patas cuelgan casi en fase</em> (<code>b62020b</code>), <em>el aleteo es la firma del que vuela</em> (<code>1344ab5</code>). La fusión correcta es que el <strong>esqueleto</strong> decida qué grupo se escucha (lo que pisa o lo que no) y que el <strong>movimiento</strong> de ese grupo diga el modo.</p>
+<p>Se preregistró antes de calcular (<a href="https://github.com/nicoconvoz/Luma-automejora/blob/master/documentacion/razar/datos/marcha-preregistro-2.txt">datos/marcha-preregistro-2.txt</a>, commit <code>4102f4a</code>), declarando que ya se había visto el resultado de la marcha 1. Se calcula sobre los mismos <code>.oido</code>, sin volver a escuchar (<a href="https://github.com/nicoconvoz/Luma-automejora/blob/master/razar/jueces/marcha_regla.py">razar/jueces/marcha_regla.py</a>).</p>
+<table><tr><th>Apuesta</th><th>Resultado</th><th>Veredicto</th></tr><tr><td>B1. Acierta más que la mayoritaria (57,2 %)</td><td><strong>570 de 944 (60,4 %)</strong></td><td>✅ cumplida, por poco</td></tr><tr><td>B2. El barajado sigue en 0</td><td>0: barajado no se oyó ningún ritmo</td><td>✅ cumplida</td></tr></table>
+<table><tr><th>Modo</th><th>n</th><th>Caminar</th><th>Volar</th><th>Reptar</th></tr><tr><td>Caminar</td><td>540</td><td><strong>353</strong></td><td>29</td><td>158</td></tr><tr><td>Reptar</td><td>128</td><td>1</td><td>24</td><td><strong>103</strong></td></tr><tr><td>Volar</td><td>276</td><td>0</td><td><strong>114</strong></td><td>162</td></tr></table>
+<p><strong>Cómo leerlo, sin inflarlo.</strong> El margen sobre la mayoritaria es chico (z ≈ 2), y las cuatro vistas de una criatura no son independientes, así que B1 se cumple pero no sobra. Fuera de lo apostado: la mayoritaria acierta 100 % de un modo y 0 % de los otros dos; la regla acierta 65 % de los que caminan, 80 % de los que reptan y 41 % de los que vuelan (promedio 62 % contra 33 %). Ésa es la diferencia real: ahora distingue los tres modos en vez de decir siempre lo mismo.</p>
+<p>Lo que falla es <strong>volar</strong>: 162 de 276 se leen como reptar. Queda como pregunta abierta, sin arreglo a ojo.</p>
+</body>
+</html>

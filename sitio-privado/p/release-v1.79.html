@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Janax y Razar v1.79: su pensamiento, tal como es · Janax y Razar</title>
+<style>body{font-family:Georgia,serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#2a2233;background:#faf5ec}html{border-top:8px solid;border-image:linear-gradient(90deg,#7b1e3a,#b8743a,#d9a21b,#6b7a3a,#48691f,#6a5578) 1;background:#faf5ec}
+a{color:#48691f}pre{background:#f2eadb;padding:.8rem;overflow:auto}code{background:#f2eadb;padding:0 .2rem}
+table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.3rem .5rem}blockquote{border-left:3px solid #7b1e3a;margin-left:0;padding-left:1rem;color:#555}
+img{max-width:100%}nav{font-size:.9rem;margin-bottom:1.5rem}</style>
+<script src="../idioma.js" defer></script>
+</head>
+<body>
+<nav><a href="../">Janax y Razar</a> · <a href="../p/index.html">Manifiesto</a> · <a href="../p/especificacion/00-indice-y-arquitectura.html">Documentación Técnica</a> · <a href="https://github.com/nicoconvoz/Luma-automejora/blob/master/documentacion/release-v1.79.md">Ver en GitHub</a></nav>
+<h2 id="janax-y-razar-v179-su-pensamiento-tal-como-es">Janax y Razar v1.79: su pensamiento, tal como es</h2>
+<p>DOI: <a href="https://doi.org/10.5281/zenodo.24438137">10.5281/zenodo.24438137</a></p>
+<blockquote><p><em>"Quiero ver su pensamiento, tal como es."</em> (el autor, 2026-11-22)</p></blockquote>
+<p>Las versiones siguen a los números primos: después del 173, el 179.</p>
+<p><img alt="La ventana de Luma con sus formas pensando" src="https://raw.githubusercontent.com/nicoconvoz/Janax/master/documentacion/razar/img/luma-pensamiento.png"></p>
+<h3 id="una-corrección">Una corrección</h3>
+<p>En la <a href="release-v1.73.html">v1.73</a> se dijo que la lluvia del panel eran "las pruebas de sus formas". <strong>No lo eran.</strong> Eran las charlas de sus criaturas: una le canta a otra un pedazo de su andar, la otra lo prueba en su propia descripción y, si no la acorta, lo archiva como <code>UNFIT</code>. Era vida de su mundo, pero no su pensamiento. Se vio al preguntar el autor qué significaba <code>UNFIT</code>, leyendo el código que escribe esos renglones (<code>r_archive</code> de <code>gen_vida.py</code>).</p>
+<h3 id="lo-que-muestra-ahora">Lo que muestra ahora</h3>
+<p>La lluvia sale del archivo de <strong>sus formas</strong>, que es su mente de recetas: cada receta que prueba y el juez (la compresión) rechaza, con su motivo. Va tal como ella lo anota, sin traducir:</p>
+<pre><code>009350 4 6432234233923392713...  6432234233923392133...  LONGER,NOT-NEW  4623966 5059047 1</code></pre>
+<ul><li><code>009350</code>: la vuelta de su búsqueda.</li><li><code>4</code>: el lugar de la forma (de 0 a 7, sus ocho cuartos).</li><li>La primera receta es <strong>la que perdió</strong>; la segunda, <strong>contra la que perdió</strong>.</li><li>El motivo:</li><li><code>LONGER</code>: más larga;</li><li><code>NOT-NEW</code>: no trae nada nuevo;</li><li><code>CROWDS</code>: amontona;</li><li><code>NO-BETTER</code>: no mejora;</li><li><code>REPLACED</code>: fue reemplazada por una mejor.</li><li>Los dos números son el valor total de sus ocho formas con la receta probada y sin ella (corregido en la <a href="release-v1.81.html">v1.81</a>: no son bits).</li><li>El último es el radio del salto: cuántas letras cambió.</li></ul>
+<p>Sus pensamientos siguen en verde brillante, y el último queda fijo a la izquierda.</p>
+<h3 id="lo-que-falla-y-lo-que-falta-dicho">Lo que falla y lo que falta, dicho</h3>
+<ul><li><strong>Cada renglón ocupa tres líneas del panel</strong> (112 letras en 52 por línea). Entran unos cinco a la vez.</li><li><strong>El archivo guarda lo que el juez rechazó.</strong> Lo que gana no se ve en la lluvia: se ve en sus formas, arriba.</li><li>Siguen los de la <a href="release-v1.73.html">v1.73</a>, salvo el de la lluvia, que es lo que esta versión corrige.</li></ul>
+</body>
+</html>

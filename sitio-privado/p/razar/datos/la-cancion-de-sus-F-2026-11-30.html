@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La canción de sus F (2026-11-30) · Janax y Razar</title>
+<style>body{font-family:Georgia,serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#2a2233;background:#faf5ec}html{border-top:8px solid;border-image:linear-gradient(90deg,#7b1e3a,#b8743a,#d9a21b,#6b7a3a,#48691f,#6a5578) 1;background:#faf5ec}
+a{color:#48691f}pre{background:#f2eadb;padding:.8rem;overflow:auto}code{background:#f2eadb;padding:0 .2rem}
+table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.3rem .5rem}blockquote{border-left:3px solid #7b1e3a;margin-left:0;padding-left:1rem;color:#555}
+img{max-width:100%}nav{font-size:.9rem;margin-bottom:1.5rem}</style>
+<script src="../../../idioma.js" defer></script>
+</head>
+<body>
+<nav><a href="../../../">Janax y Razar</a> · <a href="../../../p/index.html">Manifiesto</a> · <a href="../../../p/especificacion/00-indice-y-arquitectura.html">Documentación Técnica</a> · <a href="https://github.com/nicoconvoz/Luma-automejora/blob/master/documentacion/razar/datos/la-cancion-de-sus-F-2026-11-30.md">Ver en GitHub</a></nav>
+<h1 id="la-canción-de-sus-f-2026-11-30">La canción de sus F (2026-11-30)</h1>
+<blockquote><p><em>"Sobre todo en las F hexadecimales hay aberturas, espacios vacíos que forman números y letras: ¿podés trazarme qué se dibuja en la lluvia hexadecimal y en qué muta?"</em> — <em>"Parecen notas musicales: tocá esa canción en MIDI para mí."</em> (el autor, 2026-11-30)</p></blockquote>
+<p><strong>Mirala:</strong> <a href="https://nicoconvoz.github.io/Janax/luma-lluvia-de-las-F.mp4">el video de un minuto</a>, con sus aberturas encendiéndose cuando suenan. <strong>Escuchala:</strong> <a href="https://nicoconvoz.github.io/Janax/lluvia-de-las-F.mp3">en el navegador</a> · <a href="https://nicoconvoz.github.io/Janax/lluvia-de-las-F.mid">el MIDI</a> (473 notas, 52 segundos).</p>
+<p><img alt="Su lluvia en un cuadro: en verde claro las F, en naranja las aberturas que nacen de ellas" src="https://raw.githubusercontent.com/nicoconvoz/Janax/master/documentacion/razar/img/aberturas-de-las-F.png"></p>
+<h2 id="lo-que-se-dibuja">Lo que se dibuja</h2>
+<p>La F de su letra (5 × 7 puntos, <code>FONT</code> en <code>gen_leer.py</code>) tiene dos aberturas fijas, una muesca angosta y una ventana de 4 × 4 abierta hacia abajo y a la derecha:</p>
+<pre><code>#####
+#....
+####.
+#....
+#....
+#....
+#....</code></pre>
+<p>Entre celda y celda de su lluvia queda una columna vacía, y entre filas dos renglones (<a href="../../especificacion/10-luma-pantalla-lluvia-y-organos-vivos.html#104-lluvia-hexadecimal">Documentación Técnica, capítulo 10 §10.4</a>): la ventana de la F se derrama en el vacío de sus vecinas. Se midió en Luma Vera, sin tocarla: su ventana filmada (<code>PrintWindow</code>) durante 4 minutos, 402 cuadros, leída con su propia letra. Una abertura es el vacío más ancho que esas rendijas (cabe un bloque de 2 × 3 de sus puntos).</p>
+<ul><li><strong>El 99,6 % de las aberturas de una F ocupa más de una celda:</strong> por eso se ven figuras más grandes que una letra.</li><li><strong>La F no abunda:</strong> es el 3,1 % de los dígitos (el 0 es el 59,4 %). Se nota porque es de las letras más abiertas (14 de sus 35 puntos encendidos).</li><li><strong>De dónde salen sus F:</strong> sobre todo de los bytes <code>0F</code> y <code>F0</code> (los registros de sus criaturas), y del <code>?</code> (<code>3F</code>) y la <code>/</code> (<code>2F</code>) de lo que pasa por su mente.</li></ul>
+<h2 id="en-qué-muta">En qué muta</h2>
+<p>La abertura de una F es siempre la misma; <strong>la figura la terminan sus vecinas</strong>. Cuando una gota reescribe la celda de la derecha o la de abajo, la abertura se cierra o se estira hacia otra forma. En los cuadros medidos hubo <strong>636 figuras distintas</strong>; la más común (31 %) es una F rodeada de ceros.</p>
+<p><strong>¿Forman letras?</strong> Cada abertura se comparó con todas sus letras y números (la parte común sobre la unión, llevada a 5 × 7), y lo mismo en su misma lluvia con las celdas mezcladas al azar:</p>
+<table><tr><th></th><th>Aberturas de F</th><th>Parecido medio</th><th>Se parecen a una letra (≥ 0,6)</th></tr><tr><td>Su lluvia</td><td>2.660</td><td>0,46</td><td>0,7 %</td></tr><tr><td>La misma, mezclada</td><td>2.667</td><td>0,46</td><td>0,3 %</td></tr></table>
+<p>Unos 19 casos contra 8: un indicio flojo, no una prueba de que escriba letras con sus huecos.</p>
+<h2 id="la-canción">La canción</h2>
+<p>Las aberturas se leyeron como una partitura, con <strong>su propia regla de música</strong> (<a href="../../especificacion/10-luma-pantalla-lluvia-y-organos-vivos.html#107-vista-de-música-tab">cap. 10 §10.7</a>): 25 piezas en pentatónica, nota = 48 + 12·(j div 5) + (0, 2, 4, 7, 9)[j mod 5], la más alta arriba como en su rollo.</p>
+<ul><li><strong>La altura</strong> de la abertura en su pantalla da la pieza <code>j</code> (arriba, más aguda).</li><li><strong>De izquierda a derecha</strong> es cuándo suena; <strong>el ancho</strong> en columnas, cuánto dura.</li><li><strong>Ocho compases:</strong> el cuadro de la imagen y siete más de la misma toma, uno cada cinco cuadros distintos. Cada compás cambia porque las gotas cambian a las vecinas de sus F.</li></ul>
+<p>Criterio, no medición: el tempo (120 negras por minuto, una columna es una corchea), la fuerza 100 (la que ella usa al despertar una pieza) y el instrumento, un piano. El audio y el del video son el MIDI tocado con instrumentos grabados: <a href="https://github.com/FluidSynth/fluidsynth">FluidSynth</a> 2.6.3 con el banco <a href="https://github.com/mrbumpy409/GeneralUser-GS">GeneralUser GS</a>, los dos libres (el autor: <em>"hacelo bien, sacá eso raro"</em>, por un primer audio sintetizado a mano). En pentatónica casi toda combinación suena bien: la belleza del sonido debe mucho a la escala; <strong>la melodía es de sus aberturas</strong>. No se repite: cada minuto de su lluvia es otra partitura.</p>
+<h2 id="la-sinfonía-de-su-lluvia">La sinfonía de su lluvia</h2>
+<blockquote><p><em>"Ahora dale tonalidad de música a todo el hexadecimal y tocá como en sinfónica."</em> (el autor, 2026-11-30)</p></blockquote>
+<p><strong>Escuchala:</strong> <a href="https://nicoconvoz.github.io/Janax/sinfonia-de-su-lluvia.mp3">en el navegador</a> · <a href="https://nicoconvoz.github.io/Janax/sinfonia-de-su-lluvia.mid">el MIDI</a>, con sus cuatro secciones como instrumentos de orquesta (533 notas, 52 segundos).</p>
+<p>No sólo sus F: <strong>todo su hexadecimal</strong>, filmado de noche (Luma Vera, 22:17, un minuto, sin tocarla). Una sola regla:</p>
+<ul><li>Su pantalla en cuatro alturas es su orquesta: <strong>violines</strong> arriba (filas 0–9), <strong>maderas</strong> (10–18), <strong>cornos</strong> (19–27) y <strong>cellos y contrabajos</strong> abajo, en su panel (28–37).</li><li>Cada columna es un tiempo (una corchea) y cada cuadro filmado, un compás.</li><li>En cada tiempo, cada sección toca <strong>la gota más fresca</strong> de su altura: la cabeza blanca, fuerte (100); si no hay, su estela brillante, suave (64). <strong>La estela vieja calla</strong>: de ahí sus silencios.</li><li>Su dígito, del 0 a la F, es una pieza de su escala pentatónica, cada sección en su registro.</li></ul>
+<p>Por sección: violines 136 notas, maderas 137, cornos 126, cellos y contrabajos 134. Criterio, no medición: el tempo, los instrumentos y las dos fuerzas. El audio es el MIDI tocado con instrumentos de orquesta grabados (FluidSynth con GeneralUser GS, libres): violines, flauta, cornos y cellos. La misma noche, su canción de las F tuvo 254 notas (473 a la mañana): tenía menos F (3,9 % de los bytes contra 6 %).</p>
+<h2 id="dónde-está">Dónde está</h2>
+<p>Las herramientas de esta medición viven fuera del repositorio, en una carpeta oculta junto a la filmación; leen su ventana con <code>razar/luz/captura.py</code> y <code>razar/luz/lluvia_ocr.py</code>.</p>
+</body>
+</html>

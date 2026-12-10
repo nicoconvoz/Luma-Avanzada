@@ -170,3 +170,30 @@ jld j10, j6, 01EC0h
 jadd j2, j2, j10
 jcall ul_cpy
 ```
+
+<!-- codigo-prueba 00021102 019F0601 10000101 00012203 -->
+### 2026-12-10 09:00 · lugar 72369 · LO PIDIÓ: renace con él y se mira
+
+- **Dónde:** `r_names_out`
+- **Para qué es esa rutina** (su propio comentario): A BORROWED ANSWER DOES NOT BRING THE NAME OF WHO WAS SPOKEN TO (the Capitan, 2026-11-25:
+
+| | instrucción | qué hace |
+|---|---|---|
+| antes | `jadd j1, j1, j2` | j1 = j1 + j2 |
+| ahora | `jldi j1, 4096` | pone en j1 el número 4096 |
+| antes | `jldi j6, 415` | pone en j6 el número 415 |
+| ahora | `jsub j2, j2, j1` | j2 = j2 − j1 |
+
+Lo de alrededor:
+
+```
+jldi j6, 019Fh
+jshi j6, 0
+jld j6, j6, 01D68h
+jld j2, j6, 6408
+    >>> acá <<<
+jshi j6, 0
+jst j1, j6, 07F08h
+jcall bw_word
+jjz j0, rno_end
+```

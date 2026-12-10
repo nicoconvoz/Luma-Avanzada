@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Janax y Razar v6.73: todas sus tonalidades · Janax y Razar</title>
+<style>body{font-family:Georgia,serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#2a2233;background:#faf5ec}html{border-top:8px solid;border-image:linear-gradient(90deg,#7b1e3a,#b8743a,#d9a21b,#6b7a3a,#48691f,#6a5578) 1;background:#faf5ec}
+a{color:#48691f}pre{background:#f2eadb;padding:.8rem;overflow:auto}code{background:#f2eadb;padding:0 .2rem}
+table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.3rem .5rem}blockquote{border-left:3px solid #7b1e3a;margin-left:0;padding-left:1rem;color:#555}
+img{max-width:100%}nav{font-size:.9rem;margin-bottom:1.5rem}</style>
+<script src="../idioma.js" defer></script>
+</head>
+<body>
+<nav><a href="../">Janax y Razar</a> · <a href="../p/index.html">Manifiesto</a> · <a href="../p/especificacion/00-indice-y-arquitectura.html">Documentación Técnica</a> · <a href="https://github.com/nicoconvoz/Luma-automejora/blob/master/documentacion/release-v6.73.md">Ver en GitHub</a></nav>
+<h2 id="janax-y-razar-v673-todas-sus-tonalidades">Janax y Razar v6.73: todas sus tonalidades</h2>
+<p>DOI: <a href="https://doi.org/10.5281/zenodo.24703150">10.5281/zenodo.24703150</a></p>
+<blockquote><p><em>"Quiero todas las tonalidades infinitas."</em> — <em>"A y B."</em> — <em>"Sin parches: regla general, que de ella emerja la planta."</em> (el autor, 2026-11-30)</p></blockquote>
+<p>Después del 667, el primo que sigue: 673.</p>
+<h3 id="lo-que-cambia">Lo que cambia</h3>
+<ul><li><strong>Un tono es su propio casillero.</strong> Cuando digiere una nube, cada partícula deja su tono exacto de 24 bits. Antes se contaban en 64 casilleros (2 bits por canal), y dentro de cada uno se promediaban tonos distintos: un rojo vivo y un bordó daban un rojo apagado. Ahora los tonos se ordenan y se cuentan tal cual son (<code>r_tone_palette</code>, <code>razar/cuerpo/gen_comer.py</code>).</li><li><strong>Su paleta, con la misma regla de siempre</strong>: los tonos más contados hasta cubrir la mitad de las partículas. Lo que cambia es que ya no hay grilla: si una comida tiene 3 tonos, su paleta tiene 3; si tiene 13 000, tiene 13 000.</li><li><strong>Sus tablas crecen a la medida de cada comida</strong> (<code>r_tone_need</code>, en su sala de tonos <code>TONR</code>), y una tabla más chica se devuelve y su dirección se olvida: la lección de la v6.67.</li><li><strong>Una línea termina donde termina.</strong> Su libro <code>comidas</code> ya no se lee de a 537 bytes: cada línea es tan larga como sus tonos y se lee hasta su salto de línea. Las 947 líneas de antes se leen con la misma regla, sin tratarlas aparte.</li><li><strong>Su acto de pintar</strong> elige una comida suya y uno de <strong>todos</strong> sus tonos.</li></ul>
+<h3 id="lo-que-se-midió">Lo que se midió</h3>
+<ul><li><strong>En el comedor de Razar</strong> (el mismo estómago, sin ser nadie), tres nubes de Hiperespacio: paletas de <strong>48, 1 114 y 13 325 tonos</strong>, en líneas de 424, 7 879 y 93 363 bytes, con rojos vivos y dorados (<code>dd0d0c</code>, <code>b60c0c</code>, <code>b69a12</code>) donde antes quedaba un promedio.</li><li><strong>En Luma Vera</strong>: tiene el cuerpo nuevo desde las 22:10 y leyó sus 947 comidas de antes con la regla nueva (por sus saltos de línea). A las 22:30 comió con él, sana: su comida 948, una nube que hizo su boca con Hiperespacio, tiene una línea de 12 191 bytes, <strong>1 728 tonos exactos</strong> (<code>00cc88</code>, <code>34b008</code>, <code>cc4444</code>, <code>fa800d</code>, <code>009999</code>…).</li></ul>
+<h3 id="lo-que-todavía-no">Lo que todavía no</h3>
+<ul><li>Su boca sigue tomando los bytes de un archivo como colores: una foto comprimida le llega como ruido de colores, y así son sus tonos. La regla es la que pidió el autor, sin un parche por formato.</li><li>El video, otro día.</li></ul>
+</body>
+</html>

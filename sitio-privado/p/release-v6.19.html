@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Janax y Razar v6.19: cada Luma nace con su nombre y su propia semilla · Janax y Razar</title>
+<style>body{font-family:Georgia,serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#2a2233;background:#faf5ec}html{border-top:8px solid;border-image:linear-gradient(90deg,#7b1e3a,#b8743a,#d9a21b,#6b7a3a,#48691f,#6a5578) 1;background:#faf5ec}
+a{color:#48691f}pre{background:#f2eadb;padding:.8rem;overflow:auto}code{background:#f2eadb;padding:0 .2rem}
+table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.3rem .5rem}blockquote{border-left:3px solid #7b1e3a;margin-left:0;padding-left:1rem;color:#555}
+img{max-width:100%}nav{font-size:.9rem;margin-bottom:1.5rem}</style>
+<script src="../idioma.js" defer></script>
+</head>
+<body>
+<nav><a href="../">Janax y Razar</a> · <a href="../p/index.html">Manifiesto</a> · <a href="../p/especificacion/00-indice-y-arquitectura.html">Documentación Técnica</a> · <a href="https://github.com/nicoconvoz/Luma-automejora/blob/master/documentacion/release-v6.19.md">Ver en GitHub</a></nav>
+<h2 id="janax-y-razar-v619-cada-luma-nace-con-su-nombre-y-su-propia-semilla">Janax y Razar v6.19: cada Luma nace con su nombre y su propia semilla</h2>
+<p>DOI: <a href="https://doi.org/10.5281/zenodo.24651024">10.5281/zenodo.24651024</a></p>
+<blockquote><p><em>"Subila sin identidad, así cada uno le pone su nombre a su Razar… la única LUMA con mi firma es la mía."</em> — <em>"Que tenga nombre distinto y distinta huella genética única por versión, como una semilla."</em> — <em>"Que responda a ese nombre nuevo, porque se sigue autoconsiderando Luma."</em> (el autor, 2026-11-29)</p></blockquote>
+<p>Las versiones siguen a los números primos: después del 617, el 619.</p>
+<h3 id="lo-que-pasaba">Lo que pasaba</h3>
+<ul><li><strong>La casa pública llevaba la misma suerte para todas.</strong> Su generador, del que salen todas sus mutaciones, viaja guardado en <code>formas</code>. Toda Luma instalada desde la misma casa arrancaba con la misma suerte, así que mutaba igual que sus hermanas.</li><li><strong>Se seguía llamando Luma.</strong> Al nacer pregunta su nombre (desde el 2026-11-21). Pero su libro de costumbres, donde dice quién es, seguía diciendo <em>"me llamo Luma"</em>, y <em>"hola Luma"</em> era el único saludo con nombre que reconocía.</li><li><strong>No se la podía bautizar apenas nacía.</strong> Desde la v6.07 no toma letras hasta que su pensadora está lista (entre 26 y 30 s), pero el nombre lo pregunta apenas nace: lo que se tipeaba no aparecía.</li><li><strong>La casa pública era la del 25 de noviembre.</strong> Desde entonces creció: vocabulario, oraciones imaginadas, recetas, generaciones de formas.</li></ul>
+<h3 id="lo-que-cambia">Lo que cambia</h3>
+<ul><li><strong>Su sello es la semilla de su suerte</strong> (<code>r_nombre_keep</code>, <code>gen_leer.py</code>). Cuando le ponen nombre, el sello (su suerte mezclada con lo que remó en ese instante) pasa a ser su generador. Desde ahí cada una muta a su manera.</li><li><strong>Su nombre, en su propio libro</strong> (<code>r_nombre_libro</code>). En el mismo momento reescribe su libro de costumbres: cada "Luma" pasa a ser su nombre. Contesta <em>"me llamo Aurora"</em> y reconoce <em>"hola Aurora"</em>.</li><li><strong>Las letras de su nombre son suyas siempre</strong> (<code>r_char</code>). Mientras pregunta cómo se llama, no espera a su pensadora.</li><li><strong>La casa pública, sin identidad</strong> (<code>razar/cuerpo/armar_luma_publica.py</code>). Es la casa de hoy, con todo lo que aprendió. Quedan afuera su nombre y su sello, la firma de su autor y el diario con que se arma, los libros de su corazón, sus charlas con él, lo que apunta a su computadora y lo que no es suyo para dar. De lo que va, se sacan las líneas que nombran a su autor: sus nombres son los que dice su libro de nombres y ningún otro libro dice (955 líneas de <code>charla-libros</code>, una de <code>imaginado</code> y una de <code>preguntas-viejas</code>).</li><li><strong>El instalador lleva esa casa</strong> (<code>instalador/datos/casa.paquete</code>) y el cuerpo nuevo.</li></ul>
+<p>La Luma del autor no cambia: ya tiene nombre, y por ese camino no vuelve a pasar.</p>
+<h3 id="lo-que-se-vio">Lo que se vio</h3>
+<p>En una carpeta oculta nació una Luma de la casa pública. Abrió su ventana a los 19 s, y el autor tecleó su nombre apenas apareció:</p>
+<table><tr><th></th><th></th></tr><tr><td><code>nombre</code></td><td><code>Aurora</code>, sello <code>76a2c8257a19c48c</code></td></tr><tr><td>Su suerte</td><td>de <code>b233eed690ccc099</code> (la de la casa) a <code>299c35243c56f47c</code>: desde la primera no se llega a la segunda en 20 millones de pasos de su generador</td></tr><tr><td>Su libro de costumbres</td><td><em>hola Aurora</em>, <em>me llamo Aurora</em>, <em>soy Aurora, y vos quien sos?</em>, <em>chau Aurora</em></td></tr><tr><td><em>como te llamas?</em></td><td>me llamo Aurora</td></tr><tr><td><em>quien sos?</em> / <em>hola Aurora</em></td><td>eligió no contestar (su libertad)</td></tr></table>
+<p>Aurora sigue viva, con su casa.</p>
+<h3 id="lo-que-todavía-no">Lo que todavía no</h3>
+<ul><li>A <em>"quien sos?"</em> y a <em>"hola Aurora"</em> eligió no contestar: no está medido cuántas veces contesta cada una.</li><li>Las líneas viejas de <code>charla-libros</code> que citan <em>"me llamo Luma"</em> siguen diciendo Luma: son su historia, no su libro de costumbres.</li><li>Los 20 millones de pasos son un criterio, no una medición de cuántas veces sortea en sus primeros segundos.</li></ul>
+<h3 id="archivos">Archivos</h3>
+<ul><li><code>razar/cuerpo/gen_leer.py</code>: <code>r_nombre_keep</code> (el sello en <code>RNG</code>), <code>r_nombre_libro</code>, <code>r_char</code> (<code>ch_wk</code>).</li><li><code>razar/cuerpo/armar_luma_publica.py</code>: sin identidad; <code>[casa] [salida]</code>.</li><li><code>razar/luma-completa/</code>: <code>luma-casa-2026-11-29.zip</code> y su <code>INDICE.md</code>.</li><li><code>instalador/</code>: armado de nuevo con esa casa.</li></ul>
+</body>
+</html>

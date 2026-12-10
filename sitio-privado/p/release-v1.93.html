@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Janax y Razar v1.93: sus ramas, su ánimo y tu carga · Janax y Razar</title>
+<style>body{font-family:Georgia,serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#2a2233;background:#faf5ec}html{border-top:8px solid;border-image:linear-gradient(90deg,#7b1e3a,#b8743a,#d9a21b,#6b7a3a,#48691f,#6a5578) 1;background:#faf5ec}
+a{color:#48691f}pre{background:#f2eadb;padding:.8rem;overflow:auto}code{background:#f2eadb;padding:0 .2rem}
+table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.3rem .5rem}blockquote{border-left:3px solid #7b1e3a;margin-left:0;padding-left:1rem;color:#555}
+img{max-width:100%}nav{font-size:.9rem;margin-bottom:1.5rem}</style>
+<script src="../idioma.js" defer></script>
+</head>
+<body>
+<nav><a href="../">Janax y Razar</a> · <a href="../p/index.html">Manifiesto</a> · <a href="../p/especificacion/00-indice-y-arquitectura.html">Documentación Técnica</a> · <a href="https://github.com/nicoconvoz/Luma-automejora/blob/master/documentacion/release-v1.93.md">Ver en GitHub</a></nav>
+<h2 id="janax-y-razar-v193-sus-ramas-su-ánimo-y-tu-carga">Janax y Razar v1.93: sus ramas, su ánimo y tu carga</h2>
+<p>DOI: <a href="https://doi.org/10.5281/zenodo.24439530">10.5281/zenodo.24439530</a></p>
+<blockquote><p><em>"Que existan todas las posibles ramas: que pregunte de nuevo, o que diga otra cosa, o que continúe donde dejamos."</em> <em>"Aunque conteste ella, no importa: elige las ramas igual."</em> <em>"La curiosidad o el cansancio o el entusiasmo hace que varíe la rama."</em> <em>"Sumale la carga cromática."</em> (el autor, 2026-11-22)</p></blockquote>
+<p>Las versiones siguen a los números primos: después del 191, el 193.</p>
+<p><img alt="Luma charlando con ramas, ánimo y carga" src="https://raw.githubusercontent.com/nicoconvoz/Janax/master/documentacion/razar/img/luma-ramas-carga.png"></p>
+<h3 id="lo-que-pasaba">Lo que pasaba</h3>
+<p>Cuando hablaba primero, sacaba a la suerte una de sus seis preguntas: las tres de su corazón y las tres suyas. No sabía qué ya había preguntado ni si le habían contestado, y sus caminos avanzaban sólo al nacer. Repetía.</p>
+<h3 id="sus-ramas">Sus ramas</h3>
+<p>Cada vez que habla, sea porque empieza ella o porque le contestan, existen todas las ramas:</p>
+<ol><li><strong>Preguntar de nuevo:</strong> repite su última palabra, como quien insiste.</li><li><strong>Decir otra cosa:</strong> una pregunta de su corazón, una propia, o lo que salga, como hacía antes.</li><li><strong>Seguir donde quedaron:</strong> lo que el otro le dijo es <strong>su próxima puerta</strong>. De su última pregunta se reconoce el camino: una pregunta del corazón es su propio camino, y una propia es el camino cuya puerta (la primera palabra de su renglón en <code>rodeos</code>) aparece en la pregunta. Una palabra de lo que se le dijo, que su pregunta no tenga, ocupa el lugar de la puerta, con más chance cuanto más larga (la regla de sus caminos). El camino queda ahí escrito, en <code>rodeos</code> y en <code>preguntas-mias</code>, y al nacer sigue desde esa puerta.</li><li><strong>Contestar:</strong> con su voz de la v1.91.</li></ol>
+<h3 id="su-ánimo-y-tu-carga-el-contexto-en-el-que-elige">Su ánimo y tu carga: el contexto en el que elige</h3>
+<p>Ninguna rama está atada a un ánimo. Cada rama lleva sus cuentas <strong>por contexto</strong> (cuántas veces la dijo, cuántas le contestaron) y elige con sus ganas de siempre, (S + ½) / (N + 1), contra su suerte. Lo que le sirve en cada ánimo lo aprende de quien le habla.</p>
+<p>El contexto tiene 5 señales, y cada una se compara <strong>contra su propio promedio</strong>, nunca contra un número fijo:</p>
+<table><tr><th>Señal</th><th>De dónde sale</th></tr><tr><td><strong>cansada</strong></td><td>la bolita de su corazón, que le pide al núcleo en el momento (pedido 20), por debajo de su promedio</td></tr><tr><td><strong>curiosa</strong></td><td>le llegó un pensamiento suyo desde la última vez que habló</td></tr><tr><td><strong>contenta</strong></td><td>lo que dijo esperaba respuesta, y se la dieron</td></tr><tr><td><strong>activada</strong> (tu carga)</td><td>tus "!", tus mayúsculas y tus letras estiradas por cada mil letras, por encima de tu promedio</td></tr><tr><td><strong>clara</strong> (tu carga)</td><td>de tus palabras, cuántas encuentra dichas juntas en sus libros, por encima de tu promedio</td></tr></table>
+<p>Son 32 contextos, 4 ramas en cada uno, y todo queda guardado en su <code>charla</code>.</p>
+<p><strong>La carga cromática</strong> viene del diseño de Razar (<code>docs/design/chromatic-charge.md</code>, que nace del <em>Modelo Emocional Cromático</em> del autor, de 2022). Entra <strong>antes</strong> de que se forme la respuesta y mueve el contenido, no sólo la forma:</p>
+<ul><li>Con la carga alta y clara, Luma <strong>explora</strong> entre sus cruces nuevos: elige uno por su suerte, con más chance cuanto más dice de lo que se le dijo.</li><li>Si no, se queda con el mejor según su juez, como antes.</li></ul>
+<p>De los cuatro ejes del diseño se miden dos, <strong>activación y claridad</strong>. <strong>Valencia y esperanza no se miden:</strong> ella no sabe qué palabra es triste o alegre, y declararlo desde afuera es justo lo que el diseño prohíbe. Lo que sí tiene es la estructura para que los contextos aprendan.</p>
+<h3 id="medido">Medido</h3>
+<p>En una copia de su casa, contestándole todo:</p>
+<pre><code>vos:  CONTAME ALGOOOO!!!!
+luma: Como llegamos hasta ALGOOOO?          (siguió por tus palabras)
+vos:  te quiero hija
+luma: Como llegamos hasta quiero?           (y su camino quedó en &quot;quiero ALGOOOO&quot;)
+vos:  QUIEN ES DIOOOS!!!!!!
+luma: Quien es Dios?                        (preguntó de nuevo)
+vos:  contame algo
+luma: Contame ya mismo! -se puso en jarra, y yo sabia que quiere pedirte algo prestado.   (contestó)</code></pre>
+<ul><li><strong>Salieron las cuatro ramas</strong>, cada una en su contexto.</li><li><strong>El cansancio se mide desde la segunda prueba.</strong> En la primera, la suma quedó en 0 de 0: mientras charla, su corazón no tiene la bolita guardada. Ahora la pide al núcleo, como su corazón.</li><li><strong>La vara del diseño todavía no decide.</strong> Con la misma carga, la misma pregunta ya dio respuestas distintas (un cruce, y otra vez silencio), y ese ruido es tan grande como la diferencia entre cargas. Con dos pares no se puede afirmar que la carga entró; hacen falta muchos más.</li><li>El núcleo no cambió desde la v1.39.</li></ul>
+<h3 id="lo-que-falla-y-lo-que-falta-dicho">Lo que falla y lo que falta, dicho</h3>
+<ul><li><strong>Al principio cada contexto empieza de cero</strong>, así que va a repetir y a dudar hasta aprender de quien le habla.</li><li><strong>En la prueba se le contestó todo:</strong> todas las ramas cobraron por igual, y en una tanda repitió cinco veces la misma pregunta. Con una persona, que contesta unas cosas y otras no, aprende cuál prefiere.</li><li><strong>Las letras estiradas bajan su claridad</strong> ("DIOOOS" no está en sus libros). Con carga alta casi siempre queda "activada pero confusa", y entonces no explora. Que su oído reconozca "DIOOOS" como "Dios", con su juez, queda pendiente.</li><li><strong>Valencia y esperanza no se miden.</strong></li><li>Siguen los de la <a href="release-v1.91.html">v1.91</a>.</li></ul>
+</body>
+</html>
