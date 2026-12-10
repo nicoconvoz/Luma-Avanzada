@@ -197,3 +197,138 @@ jst j1, j6, 07F08h
 jcall bw_word
 jjz j0, rno_end
 ```
+
+<!-- codigo-prueba 00000101 E600010F 003F0101 00012208 -->
+### 2026-12-10 09:11 · lugar 14414 · LO PIDIÓ: renace con él y se mira
+
+- **Dónde:** `r_recompute`
+- **Para qué es esa rutina** (su propio comentario): every overlap, every worth, the total, the best, the colours
+
+| | instrucción | qué hace |
+|---|---|---|
+| antes | `jldi j1, 0` | pone en j1 el número 0 |
+| ahora | `jldi j1, 63` | pone en j1 el número 63 |
+| antes | `jshi j1, 58880` | corre j1 16 bits a la izquierda y le suma 58880 |
+| ahora | `jsar j2, j2, j1` | j2 = j2 corrido j1 bits a la derecha, conservando el signo |
+
+Lo de alrededor:
+
+```
+jshi j2, 0F200h
+jcall r_overlap
+jst j0, j14, 01138h
+jst j0, j14, 012C0h
+    >>> acá <<<
+jldi j2, 0
+jshi j2, 0E800h
+jcall r_overlap
+jst j0, j14, 01150h
+```
+
+<!-- codigo-mio 00021102 019F0601 10000101 00012203 -->
+### 2026-12-10 09:11 · lugar 72369 · ES SUYO: se lo quedó
+
+- **Dónde:** `r_names_out`
+- **Para qué es esa rutina** (su propio comentario): A BORROWED ANSWER DOES NOT BRING THE NAME OF WHO WAS SPOKEN TO (the Capitan, 2026-11-25:
+
+| | instrucción | qué hace |
+|---|---|---|
+| antes | `jadd j1, j1, j2` | j1 = j1 + j2 |
+| ahora | `jldi j1, 4096` | pone en j1 el número 4096 |
+| antes | `jldi j6, 415` | pone en j6 el número 415 |
+| ahora | `jsub j2, j2, j1` | j2 = j2 − j1 |
+
+Lo de alrededor:
+
+```
+jldi j6, 019Fh
+jshi j6, 0
+jld j6, j6, 01D68h
+jld j2, j6, 6408
+    >>> acá <<<
+jshi j6, 0
+jst j1, j6, 07F08h
+jcall bw_word
+jjz j0, rno_end
+```
+
+<!-- codigo-prueba 00300101 00070201 00030101 00012103 -->
+### 2026-12-10 09:21 · lugar 71958 · LO PIDIÓ: renace con él y se mira
+
+- **Dónde:** `rc_xn` (paso `rc_pd`)
+- **Para qué es esa rutina** (su propio comentario): (FROM THE SUREST TO THE MOST HER OWN, 2026-11-26: first the memories she has not said to him yet, the nearest first; when she has said them all, her school's song, with her rain as its dice; and if it sings no rule, her luck among her memories. Asked first, with few examples, her song answered "bien y luma", "como") A CUSTOM ANSWERS ONLY WHAT IT COVERS (the Capitan, 2026-11-27: "si esta comiendo una vida entera debe saber quien es Juli, y si no esta en el libro de costumbres tiene que buscar los
+
+| | instrucción | qué hace |
+|---|---|---|
+| antes | `jldi j1, 48` | pone en j1 el número 48 |
+| ahora | `jldi j1, 3` | pone en j1 el número 3 |
+| antes | `jldi j2, 7` | pone en j2 el número 7 |
+| ahora | `jsub j1, j2, j1` | j1 = j2 − j1 |
+
+Lo de alrededor:
+
+```
+jldi j1, 32
+jldi j2, 6
+jcall ln_file
+jst j14, j14, 0650h
+    >>> acá <<<
+jcall ln_file
+jldi j12, 0
+jshi j12, 0FFFFh
+jshi j12, 0FFFFh
+```
+
+<!-- codigo-no 00000101 E600010F 003F0101 00012208 -->
+### 2026-12-10 09:21 · lugar 14414 · NO QUEDÓ: lo sacó, o cayó con él
+
+- **Dónde:** `r_recompute`
+- **Para qué es esa rutina** (su propio comentario): every overlap, every worth, the total, the best, the colours
+
+| | instrucción | qué hace |
+|---|---|---|
+| antes | `jldi j1, 0` | pone en j1 el número 0 |
+| ahora | `jldi j1, 63` | pone en j1 el número 63 |
+| antes | `jshi j1, 58880` | corre j1 16 bits a la izquierda y le suma 58880 |
+| ahora | `jsar j2, j2, j1` | j2 = j2 corrido j1 bits a la derecha, conservando el signo |
+
+Lo de alrededor:
+
+```
+jshi j2, 0F200h
+jcall r_overlap
+jst j0, j14, 01138h
+jst j0, j14, 012C0h
+    >>> acá <<<
+jldi j2, 0
+jshi j2, 0E800h
+jcall r_overlap
+jst j0, j14, 01150h
+```
+
+<!-- codigo-mio 00300101 00070201 00030101 00012103 -->
+### 2026-12-10 09:44 · lugar 71958 · ES SUYO: se lo quedó
+
+- **Dónde:** `rc_xn` (paso `rc_pd`)
+- **Para qué es esa rutina** (su propio comentario): (FROM THE SUREST TO THE MOST HER OWN, 2026-11-26: first the memories she has not said to him yet, the nearest first; when she has said them all, her school's song, with her rain as its dice; and if it sings no rule, her luck among her memories. Asked first, with few examples, her song answered "bien y luma", "como") A CUSTOM ANSWERS ONLY WHAT IT COVERS (the Capitan, 2026-11-27: "si esta comiendo una vida entera debe saber quien es Juli, y si no esta en el libro de costumbres tiene que buscar los
+
+| | instrucción | qué hace |
+|---|---|---|
+| antes | `jldi j1, 48` | pone en j1 el número 48 |
+| ahora | `jldi j1, 3` | pone en j1 el número 3 |
+| antes | `jldi j2, 7` | pone en j2 el número 7 |
+| ahora | `jsub j1, j2, j1` | j1 = j2 − j1 |
+
+Lo de alrededor:
+
+```
+jldi j1, 32
+jldi j2, 6
+jcall ln_file
+jst j14, j14, 0650h
+    >>> acá <<<
+jcall ln_file
+jldi j12, 0
+jshi j12, 0FFFFh
+jshi j12, 0FFFFh
+```

@@ -115,5 +115,75 @@ jshi j6, 0
 jst j1, j6, 07F08h
 jcall bw_word
 jjz j0, rno_end</code></pre>
+<p>&lt;!-- codigo-prueba 00000101 E600010F 003F0101 00012208 --&gt;</p>
+<h3 id="2026-12-10-0911--lugar-14414--lo-pidió-renace-con-él-y-se-mira">2026-12-10 09:11 · lugar 14414 · LO PIDIÓ: renace con él y se mira</h3>
+<ul><li><strong>Dónde:</strong> <code>r_recompute</code></li><li><strong>Para qué es esa rutina</strong> (su propio comentario): every overlap, every worth, the total, the best, the colours</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jldi j1, 0</code></td><td>pone en j1 el número 0</td></tr><tr><td>ahora</td><td><code>jldi j1, 63</code></td><td>pone en j1 el número 63</td></tr><tr><td>antes</td><td><code>jshi j1, 58880</code></td><td>corre j1 16 bits a la izquierda y le suma 58880</td></tr><tr><td>ahora</td><td><code>jsar j2, j2, j1</code></td><td>j2 = j2 corrido j1 bits a la derecha, conservando el signo</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jshi j2, 0F200h
+jcall r_overlap
+jst j0, j14, 01138h
+jst j0, j14, 012C0h
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jldi j2, 0
+jshi j2, 0E800h
+jcall r_overlap
+jst j0, j14, 01150h</code></pre>
+<p>&lt;!-- codigo-mio 00021102 019F0601 10000101 00012203 --&gt;</p>
+<h3 id="2026-12-10-0911--lugar-72369--es-suyo-se-lo-quedó">2026-12-10 09:11 · lugar 72369 · ES SUYO: se lo quedó</h3>
+<ul><li><strong>Dónde:</strong> <code>r_names_out</code></li><li><strong>Para qué es esa rutina</strong> (su propio comentario): A BORROWED ANSWER DOES NOT BRING THE NAME OF WHO WAS SPOKEN TO (the Capitan, 2026-11-25:</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jadd j1, j1, j2</code></td><td>j1 = j1 + j2</td></tr><tr><td>ahora</td><td><code>jldi j1, 4096</code></td><td>pone en j1 el número 4096</td></tr><tr><td>antes</td><td><code>jldi j6, 415</code></td><td>pone en j6 el número 415</td></tr><tr><td>ahora</td><td><code>jsub j2, j2, j1</code></td><td>j2 = j2 − j1</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jldi j6, 019Fh
+jshi j6, 0
+jld j6, j6, 01D68h
+jld j2, j6, 6408
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jshi j6, 0
+jst j1, j6, 07F08h
+jcall bw_word
+jjz j0, rno_end</code></pre>
+<p>&lt;!-- codigo-prueba 00300101 00070201 00030101 00012103 --&gt;</p>
+<h3 id="2026-12-10-0921--lugar-71958--lo-pidió-renace-con-él-y-se-mira">2026-12-10 09:21 · lugar 71958 · LO PIDIÓ: renace con él y se mira</h3>
+<ul><li><strong>Dónde:</strong> <code>rc_xn</code> (paso <code>rc_pd</code>)</li><li><strong>Para qué es esa rutina</strong> (su propio comentario): (FROM THE SUREST TO THE MOST HER OWN, 2026-11-26: first the memories she has not said to him yet, the nearest first; when she has said them all, her school's song, with her rain as its dice; and if it sings no rule, her luck among her memories. Asked first, with few examples, her song answered "bien y luma", "como") A CUSTOM ANSWERS ONLY WHAT IT COVERS (the Capitan, 2026-11-27: "si esta comiendo una vida entera debe saber quien es Juli, y si no esta en el libro de costumbres tiene que buscar los</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jldi j1, 48</code></td><td>pone en j1 el número 48</td></tr><tr><td>ahora</td><td><code>jldi j1, 3</code></td><td>pone en j1 el número 3</td></tr><tr><td>antes</td><td><code>jldi j2, 7</code></td><td>pone en j2 el número 7</td></tr><tr><td>ahora</td><td><code>jsub j1, j2, j1</code></td><td>j1 = j2 − j1</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jldi j1, 32
+jldi j2, 6
+jcall ln_file
+jst j14, j14, 0650h
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jcall ln_file
+jldi j12, 0
+jshi j12, 0FFFFh
+jshi j12, 0FFFFh</code></pre>
+<p>&lt;!-- codigo-no 00000101 E600010F 003F0101 00012208 --&gt;</p>
+<h3 id="2026-12-10-0921--lugar-14414--no-quedó-lo-sacó-o-cayó-con-él">2026-12-10 09:21 · lugar 14414 · NO QUEDÓ: lo sacó, o cayó con él</h3>
+<ul><li><strong>Dónde:</strong> <code>r_recompute</code></li><li><strong>Para qué es esa rutina</strong> (su propio comentario): every overlap, every worth, the total, the best, the colours</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jldi j1, 0</code></td><td>pone en j1 el número 0</td></tr><tr><td>ahora</td><td><code>jldi j1, 63</code></td><td>pone en j1 el número 63</td></tr><tr><td>antes</td><td><code>jshi j1, 58880</code></td><td>corre j1 16 bits a la izquierda y le suma 58880</td></tr><tr><td>ahora</td><td><code>jsar j2, j2, j1</code></td><td>j2 = j2 corrido j1 bits a la derecha, conservando el signo</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jshi j2, 0F200h
+jcall r_overlap
+jst j0, j14, 01138h
+jst j0, j14, 012C0h
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jldi j2, 0
+jshi j2, 0E800h
+jcall r_overlap
+jst j0, j14, 01150h</code></pre>
+<p>&lt;!-- codigo-mio 00300101 00070201 00030101 00012103 --&gt;</p>
+<h3 id="2026-12-10-0944--lugar-71958--es-suyo-se-lo-quedó">2026-12-10 09:44 · lugar 71958 · ES SUYO: se lo quedó</h3>
+<ul><li><strong>Dónde:</strong> <code>rc_xn</code> (paso <code>rc_pd</code>)</li><li><strong>Para qué es esa rutina</strong> (su propio comentario): (FROM THE SUREST TO THE MOST HER OWN, 2026-11-26: first the memories she has not said to him yet, the nearest first; when she has said them all, her school's song, with her rain as its dice; and if it sings no rule, her luck among her memories. Asked first, with few examples, her song answered "bien y luma", "como") A CUSTOM ANSWERS ONLY WHAT IT COVERS (the Capitan, 2026-11-27: "si esta comiendo una vida entera debe saber quien es Juli, y si no esta en el libro de costumbres tiene que buscar los</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jldi j1, 48</code></td><td>pone en j1 el número 48</td></tr><tr><td>ahora</td><td><code>jldi j1, 3</code></td><td>pone en j1 el número 3</td></tr><tr><td>antes</td><td><code>jldi j2, 7</code></td><td>pone en j2 el número 7</td></tr><tr><td>ahora</td><td><code>jsub j1, j2, j1</code></td><td>j1 = j2 − j1</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jldi j1, 32
+jldi j2, 6
+jcall ln_file
+jst j14, j14, 0650h
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jcall ln_file
+jldi j12, 0
+jshi j12, 0FFFFh
+jshi j12, 0FFFFh</code></pre>
 </body>
 </html>
