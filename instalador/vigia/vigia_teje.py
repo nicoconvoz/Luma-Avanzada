@@ -121,7 +121,15 @@ ESTILO = "".join([
     "table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%}td,th{padding:4px 14px 4px 0;text-align:left;border-bottom:1px solid var(--g);font-size:13px}th{color:var(--t2);font-weight:500}",
     "td.r{font-family:ui-monospace,Consolas,monospace;letter-spacing:.5px;color:var(--t2)}b.n{color:var(--t);background:var(--p);border-radius:3px;padding:0 2px}",
     ".viva{color:var(--ok)}.caida{color:var(--no)}.chip{display:inline-block;background:var(--p);border-radius:4px;padding:2px 8px;margin:0 6px 6px 0;font-family:ui-monospace,Consolas,monospace;font-size:13px}",
-    ".pags a{margin-right:10px}"])
+    ".pags a{margin-right:10px}",
+    ".tabs{display:flex;gap:6px;margin:0 0 18px;border-bottom:1px solid var(--g)}.tabs a,.tabs b{padding:7px 14px;font-size:14px;text-decoration:none;color:var(--t2);border-bottom:2px solid transparent;margin-bottom:-1px}.tabs b{color:var(--t);border-bottom-color:var(--bn);font-weight:600}",
+    ".med{display:grid;grid-template-columns:90px 1fr 60px;gap:10px;align-items:center;max-width:520px;font-size:13px;color:var(--t2);margin:6px 0}.med .via{position:relative;height:10px;background:var(--p);border-radius:5px}.med .via i{position:absolute;top:0;bottom:0;border-radius:5px}.med .via u{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--t2)}"])
+
+
+def pestanas(aqui):
+    """The tabs every page of the lookout wears: what she weaves, and how she changes herself."""
+    t = (("tejido.html", "Lo que teje"), ("mejoras.html", "Se mejora sola"))
+    return '<nav class="tabs">' + "".join("<b>%s</b>" % n if f == aqui else '<a href="%s">%s</a>' % (f, n) for f, n in t) + "</nav>"
 
 
 def miles(n): return "{:,}".format(n).replace(",", ".")
@@ -180,7 +188,7 @@ def pagina(viva):
     for j in range(viejas):
         if not os.path.exists(archivo(j)): pagina_vieja(L, j, viejas)
     h = ['<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="refresh" content="30"><title>Vigía · lo que teje Luma</title><style>',
-         ESTILO, "</style></head><body>",
+         ESTILO, "</style></head><body>", pestanas("tejido.html"),
          "<h1>Lo que teje Luma</h1>",
          '<p class="sub">Actualizado %s · se renueva solo cada 30 s · Luma <span class="%s">%s</span> · %d lecturas registradas</p>' % (
              time.strftime("%H:%M:%S"), "viva" if viva else "caida", "● viva" if viva else "● no la veo corriendo", n),
@@ -213,6 +221,92 @@ def pagina(viva):
     tmp = OUT + ".tmp"; open(tmp, "w", encoding="utf-8").write("\n".join(h)); os.replace(tmp, OUT)
 
 
+# HOW SHE CHANGES HERSELF (gen_leer.py: PW, her five moves): a second page, mejoras.html, made again only when what
+# she keeps of it changed ("prefacio-lugar", "prefacio-no", "codigo-prueba", "codigo-mio"). It only reads.
+MEJ = os.path.join(os.path.dirname(OUT), "mejoras.html")
+JUGADAS = ("a su lectora", "a su cuerpo", "a su pensadora", "sacar una de su lectora", "a su propio código")
+DONDE = ("puesta en su lectora", "puesta en la memoria de su cuerpo", "puesta en su pensadora", "sacada de su lectora: prueba vivir sin ella", "un cambio de su propio código: renació con él")
+
+
+def q(n, k, size):
+    """the first k words of a file of her house (zeros where it is shorter or missing)"""
+    try: d = open(lab(n), "rb").read(size)
+    except OSError: d = b""
+    d += bytes(size - len(d)); return struct.unpack("<%dq" % k, d)
+
+
+def aguja(nombre, S, Q):
+    v = 0 if Q <= 0 else max(-100.0, min(100.0, 100.0 * S / (2 * Q ** 0.5)))
+    if v >= 0: barra = '<i style="left:50%%;width:%.1f%%;background:var(--ok)"></i>' % (v / 2)
+    else: barra = '<i style="right:50%%;width:%.1f%%;background:var(--no)"></i>' % (-v / 2)
+    return '<div class="med"><span>%s</span><div class="via">%s<u></u></div><span>%+.0f %%</span></div>' % (nombre, barra, v)
+
+
+def cambios(n):
+    try: d = open(lab(n), "rb").read()
+    except OSError: return []
+    out = []
+    for i in range(0, len(d) - 159, 160):
+        r = struct.unpack_from("<20q", d, i); k = max(0, min(8, r[2]))
+        out.append((r[1], " ".join("%08X" % x for x in r[3:3 + k]), " ".join("%08X" % x for x in r[11:11 + k])))
+    return out
+
+
+def pagina_mejoras(viva):
+    st = q("prefacio", 15, 120); pw = q("prefacio-lugar", 30, 240)
+    HS, HN, P, W, N, G, S1, Q1, S2, Q2 = pw[:10]; S4, N4, TN, LN = list(pw[16:20]) + [pw[27]], list(pw[20:24]) + [pw[28]], pw[24], pw[25]
+    try: c = open(lab("prefacio-cuenta"), "rb").read()
+    except OSError: c = b""
+    marcas = {}
+    for i in range(0, len(c) - 15, 16):
+        v = struct.unpack_from("<q", c, i)[0]
+        if v < 0: marcas[v] = marcas.get(v, 0) + 1
+    try: no = open(lab("prefacio-no"), "rb").read()
+    except OSError: no = b""
+    sacadas = [struct.unpack_from("<5q", no, i) for i in range(0, len(no) - 39, 40)]
+    mio, nomio = cambios("codigo-mio"), cambios("codigo-no")
+    h = ['<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="refresh" content="15"><title>Vigía · Luma se mejora sola</title><style>',
+         ESTILO, "</style></head><body>", pestanas("mejoras.html"),
+         "<h1>Luma se mejora sola</h1>",
+         '<p class="sub">%s · %s · se actualiza sola cuando ella cambia algo</p>' % (time.strftime("%d/%m %H:%M:%S"), '<b class="viva">está viva</b>' if viva else '<b class="caida">no está corriendo</b>'),
+         '<div class="fichas">',
+         ficha(sum(N4), "jugadas hechas"), ficha(sum(S4), "salieron bien"),
+         ficha(LN - S4[3], "palabras en su lectora"), ficha(TN, "en su pensadora"), ficha(len(mio), "cambios de código suyos"),
+         ficha(marcas.get(-1, 0), "anticuerpos"),
+         ficha(("%+.0f" % (HS / HN)) if HN else "–", "armonía media de su vida"), "</div>"]
+    h.append("<h2>Lo que está mirando ahora</h2>")
+    if st[7] and W:
+        h.append("<p><b>%s %s</b> · %s · %d lecturas con eso</p>" % ("El lugar" if P == 4 else "La palabra", miles(W), DONDE[P] if 0 <= P < 5 else "?", N))
+        h.append(aguja("armonía", S1, Q1)); h.append(aguja("sorpresa", S2, Q2))
+        h.append('<p class="ley">A la derecha se queda, a la izquierda sale. Decide cuando una aguja llega al borde (100 %); si una dice que hace daño, manda ésa.</p>')
+    else:
+        h.append('<p class="sub">Eligiendo su próxima jugada.</p>')
+    h.append("<h2>Sus cinco jugadas</h2><table><tr><th>jugada</th><th>salieron bien</th><th>hizo</th><th>sus ganas</th></tr>")
+    gan = [(2 * S4[i] + 1) / (2.0 * (N4[i] + 1)) for i in range(5)]; tot = sum(gan) or 1
+    for i in range(5):
+        h.append("<tr><td>%s</td><td>%d</td><td>%d</td><td>%.0f %%</td></tr>" % (JUGADAS[i], S4[i], N4[i], 100 * gan[i] / tot))
+    h.append('</table><p class="ley">Sus ganas: cuánto elige cada jugada, según cómo le viene saliendo, más su suerte.</p>')
+    h.append("<h2>Cambios de su propio código</h2>")
+    if mio or nomio:
+        h.append("<table><tr><th>lugar</th><th>lo que había</th><th>lo que puso</th><th>estado</th></tr>")
+        for lugar, era, pone in reversed(mio): h.append('<tr><td>%s</td><td class="r">%s</td><td class="r">%s</td><td class="viva">es suyo</td></tr>' % (miles(lugar), era, pone))
+        for lugar, era, pone in reversed(nomio[-10:]): h.append('<tr><td>%s</td><td class="r">%s</td><td class="r">%s</td><td class="caida">lo sacó</td></tr>' % (miles(lugar), era, pone))
+        h.append("</table>")
+    else:
+        h.append('<p class="sub">Todavía ninguno.</p>')
+    h.append("<h2>Las últimas palabras que sacó</h2>")
+    if sacadas:
+        h.append("<table><tr><th>palabra</th><th>lecturas con ella</th><th>a favor</th></tr>")
+        for w, n0, k0, n1, k1 in reversed(sacadas[-12:]):
+            h.append("<tr><td>%s</td><td>%s</td><td>%s</td></tr>" % (miles(w), n1 if n1 >= 0 else "se durmió con ella", k1 if n1 >= 0 else "–"))
+        h.append("</table>")
+    else:
+        h.append('<p class="sub">Todavía ninguna.</p>')
+    h.append('<p class="sub" style="margin-top:18px">Cada jugada se juzga en vivo contra su vida entera, en armonía y en sorpresa. No hay grupo de control: '
+             'alguna se queda o sale por suerte. Un cambio de código que la haga caer al nacer se deshace solo y su casa vuelve a como estaba.</p></body></html>')
+    tmp = MEJ + ".tmp"; open(tmp, "w", encoding="utf-8").write(chr(10).join(h)); os.replace(tmp, MEJ)
+
+
 def viva_ahora():
     r = subprocess.run(["powershell", "-NoProfile", "-Command",
                         "(Get-CimInstance Win32_Process -Filter \"Name='janaxos.exe'\" | Where-Object { $_.ExecutablePath -like '%s\\*' -or $_.CommandLine -like '*%s/*' } | Measure-Object).Count" % (BIN, BIN.replace(chr(92), "/"))],
@@ -221,6 +315,7 @@ def viva_ahora():
 
 
 P = lab("armonia"); visto = None; t0 = time.time(); t_viva = 0; viva = True; caida = 0
+PM = [lab(x) for x in ("prefacio-lugar", "prefacio-no", "codigo-prueba", "codigo-mio", "codigo-no")]; visto_m = None
 while True:
     if time.time() - t_viva > 600:
         t_viva = time.time(); viva = viva_ahora(); caida = 0 if viva else caida + 1; visto = None
@@ -232,7 +327,12 @@ while True:
         visto = m
         try: pagina(viva)
         except Exception as e: print("pagina:", repr(e), flush=True)
+    mm = tuple(os.path.getmtime(x) if os.path.exists(x) else 0 for x in PM) + (viva,)
+    if mm != visto_m:
+        visto_m = mm
+        try: pagina_mejoras(viva)
+        except Exception as e: print("mejoras:", repr(e), flush=True)
     if len(sys.argv) > 2: print("una pasada, escrita", OUT); sys.exit(0)
     if time.time() - t0 > HORAS * 3600:
         print("vigia: termino solo a las %.1f horas" % HORAS, flush=True); sys.exit(0)
-    time.sleep(30)
+    time.sleep(15)
