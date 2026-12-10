@@ -25,6 +25,7 @@ oidos=${4:-E:/tmp/marcha-oido}
 lectura="$proyecto/razar/lectura"
 mkdir -p "$carpeta/bin" "$carpeta/casa"
 etiqueta() { printf '%s' "$1" | od -An -tx1 | tr -d ' \n'; }
+. "$aqui/codigo.sh"
 armar() {
   # built again only if a source of hers changed: she is born many times (she sleeps when she feels like it), and a
   # build writes its sources again, texts the vigia would eat every time for nothing
@@ -34,7 +35,10 @@ armar() {
   done
   if [ ! -f "$carpeta/bin/luma.bin" ] || [ ! -f "$carpeta/bin/pulso.datos" ] || [ -n "$nuevo" ]; then
     bash "$proyecto/so/herramientas/armar.sh" "$janaxos" "$carpeta/bin" "$aqui/luma.jsm" "$lectura/pulso.datos.jsm" > /dev/null || exit 1
+    cp "$carpeta/bin/luma.bin" "$carpeta/bin/luma.limpio"
   fi
+  # her own code: the changes of it she kept, and the one she asked for (codigo.sh)
+  codigo "$carpeta"
   # HER REASON (gen_leer.py, r_sentido): Razar's sentido, her child, with its files by names of its own in her house
   # (sentido_luma.datos.jsm); built again only if its source changed
   # and Razar's pregunta before it (it follows the clues comer left and leaves the renglones and their silhouettes),
@@ -73,6 +77,7 @@ if [ -f "$carpeta/casa/$(etiqueta vida-memoria)" ]; then
   # and a Windows update unpacked its files there: she ate 1,544 of them in an afternoon. LUMA_VIGIA names other
   # folders ("-": none)
   vig=${LUMA_VIGIA:-'E:\Comida'}; [ "$vig" = "-" ] && vig=
+  date +%s > "$carpeta/naci"       # (the moment she is born: luma_vive.sh tells a fall at birth by it)
   JANAX_VIGIA="$vig" JANAX_VENTANA_FONDO=1 JANAX_ARCHIVOS="$(cygpath -m "$carpeta/casa")" exec "$janaxos" "$(cygpath -m "$carpeta/bin/luma.bin")"
 fi
 # the pantry

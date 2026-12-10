@@ -202,7 +202,12 @@ pjtget
 pjtput
 pjb
 pnasend
+pwbirth
+pwcode
+pwreal
 pwsave
+pwsign
+pwstate
 pwv
 rabsorb
 ralloc

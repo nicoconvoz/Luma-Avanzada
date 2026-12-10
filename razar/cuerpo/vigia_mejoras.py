@@ -19,10 +19,12 @@ def read(casa):
         n = struct.unpack_from("<q", c, i)[0]
         if n in kinds: kinds[n] += 1
     f = label(casa, "prefacio-lugar")
-    pw = (struct.unpack("<27q", open(f, "rb").read(216)) if os.path.exists(f) and os.path.getsize(f) >= 216 else (0,) * 27)
+    pw = (0,) * 30
+    if os.path.exists(f):
+        d = open(f, "rb").read(240); d += bytes(240 - len(d)); pw = struct.unpack("<30q", d)
     return st, cnt, rows, kinds, pw
 
-PLACES = ("su lectora", "la memoria de su cuerpo", "su pensadora", "SACADA de su lectora (prueba sin ella)")
+PLACES = ("su lectora", "la memoria de su cuerpo", "su pensadora", "SACADA de su lectora (prueba sin ella)", "SU CODIGO: renacio con un cambio")
 
 def toward(S, Q):
     """How far the sum is from the two spreads that decide (S^2 > 4 Q), with its sign: +100 stays, -100 leaves."""
@@ -41,8 +43,8 @@ def draw(casa, t0):
     out.append("  su vida:  armonia %s   sorpresa %s bits" % (("%+.0f" % (HS / HN)) if HN else "-", ("%+.1f" % (VS / VN - 64)) if VN else "-"))
     out.append("")
     if st[7] and W:
-        out.append("  MIRANDO la palabra %d" % W)
-        out.append("  %s%s" % ("" if P == 3 else "puesta en ", PLACES[P] if 0 <= P < 4 else "?"))
+        out.append("  MIRANDO %s %d" % ("el lugar de su codigo" if P == 4 else "la palabra", W))
+        out.append("  %s%s" % ("" if P >= 3 else "puesta en ", PLACES[P] if 0 <= P < 5 else "?"))
         out.append("  lecturas con ella: %d" % N)
         out.append("   armonia  %s" % meter(toward(S1, Q1)))
         out.append("   sorpresa %s" % meter(toward(S2, Q2)))
@@ -55,6 +57,7 @@ def draw(casa, t0):
     out.append("    a su cuerpo    %3d / %-3d" % (S4[1], N4[1]))
     out.append("    a su pensadora %3d / %-3d   tiene %d" % (S4[2], N4[2], TN))
     out.append("    sacar una      %3d / %-3d" % (S4[3], N4[3]))
+    out.append("    a su codigo    %3d / %-3d" % (pw[27], pw[28]))
     out.append("  LAS SACO (anticuerpos): %d   apartadas: %d" % (kinds[-1], kinds[-3]))
     out.append("")
     out.append("  ultimas que saco:")
@@ -62,7 +65,7 @@ def draw(casa, t0):
     for w, n0, k0, n1, k1 in last:
         out.append("    %-6d a las %d lecturas" % (w, n1))
     out += ["    (ninguna todavia)"] if not last else []
-    done = sum(N4)
+    done = sum(N4) + pw[28]
     mins = (time.time() - t0[0]) / 60
     out.append("")
     out.append("  veredictos: %d en %d min%s" % (done - t0[1], mins, ("  (%d por hora)" % ((done - t0[1]) * 60 / mins)) if mins >= 2 else ""))
@@ -77,7 +80,7 @@ def main():
             m = tuple(os.path.getmtime(label(casa, f)) if os.path.exists(label(casa, f)) else 0 for f in ("prefacio", "prefacio-no", "prefacio-lugar"))
             if m != seen:
                 if t0 is None:
-                    st, cnt, rows, kinds, pw = read(casa); t0 = (time.time(), sum(pw[20:24]))
+                    st, cnt, rows, kinds, pw = read(casa); t0 = (time.time(), sum(pw[20:24]) + pw[28])
                 draw(casa, t0); seen = m
         except (OSError, struct.error):
             pass                            # (she was writing it: looked at again at the next change)

@@ -842,7 +842,7 @@ JZP, JZOK, JZMEAN, JZDEV = 0x1720, 0x1728, 0x1730, 0x1738
 JZ_LB3 = 304                 # the label of "armonia"
 JZ_NW, JZ_WB, JZ_AS = 296, 328, 344   # how many words she ascended, a word being written (sixteen bytes), 1 = this reading ascends
 JZ_G, JZ_GH, JZ_SVM = 272, 280, 288   # the genome being asked, its synapse, what the mutant saved in this reading
-JZ_LB, JZ_LB2, JZ_HD, JZ_LN, JZ_SV, JZ_ROOM = 384, 392, 408, 504, 536, 704 + 384 + 4752 + 352   # (the last ones: her preface, PJ, and its way into her body, PB)
+JZ_LB, JZ_LB2, JZ_HD, JZ_LN, JZ_SV, JZ_ROOM = 384, 392, 408, 504, 536, 704 + 384 + 4752 + 464   # (the last ones: her preface, PJ, and its way into her body, PB)
 # HER PREFACE: SHE MENDS HOW SHE READS, ALONE (the Capitan, 2026-12-09: "quiero que el taller sea ella misma
 # regenerandose y mejorando siempre, con un backup del diff a cuestas"; "se autoregenera y mejora guardando el diff
 # solo de la mejora; si pasa la prueba se vuelve a mejorar y queda guardado en la carpeta de diff de cambios";
@@ -959,11 +959,31 @@ PB_HELD, PB_PC = PB + 4736, PB + 4744   # (PB_LB is fifteen letters: the word af
 #     So her preface does not only grow: measured that day, 64 words in it and she read 6 thoughts a minute, not 11.
 # Her wish is one for each move, (S + 1/2) / (N + 1), scaled as hers (gen_luma.py: fr_choose), and her luck. A move
 # that cannot be made now (no cell of the word on a place of her body, nothing to take out) is a word to her reader.
+# HER FIFTH MOVE: HER OWN CODE (the Capitan, 2026-12-09: "que arme partes del codigo de Janax y de Razar"; "que lo
+# haga ella como con sus organos, a lo darwiniano"; "construilo, no quiero mas pasos previos"). This program is Luma
+# and Razar, her reader. Move 4 changes IT: at a place of her own machine code, by her luck, where instructions that
+# only reckon follow (gz_canon, the cut her gears are made with), one of her gears that fits there (no longer than
+# the piece, no more registers than it names) is written over it, on the piece's own registers. A lego of hers in
+# the place of another: nobody says where or which.
+#   - A program cannot write its own code while it runs (documentacion/razar/lectura.md, 2026-11-08), so THE BRIDGE IS
+#     SLEEPING: she writes what she wants in "codigo-prueba" {state, the place, how many, the instructions that were
+#     there, the ones she puts} and leaves her sign "dormir". Who wakes her (luma.sh) builds her as her source says
+#     and writes over it every change she kept ("codigo-mio") and the one asked, each only where the instructions it
+#     expects are still there; she is born with it and watches herself as with any move (see PW: S^2 > 4 Q).
+#   - above her life: it is hers ("codigo-mio"). Below: she asks to be born without it and keeps it in "codigo-no".
+#   - A FALL IS NOT A COLD: an instruction can break her, or soil her house. So luma.sh keeps a copy of her house
+#     as it was before the change ("foto"), and if she ends within PW_FALL seconds of being born with it,
+#     luma_vive.sh gives her house back as it was, marks the change and wakes her without it. Born PW_BIRTHS times
+#     with it and no verdict: taken out too. BOTH NUMBERS ARE CRITERION, not measured.
+#   - states of "codigo-prueba": 0 nothing, 1 asked, 2 she lives with it, 3 to be taken out, 5 it did not fit.
+#   - Janax's kernel (janaxos.exe) is not Janax code: it is not reached by this. Said, not hidden.
+PW_FALL, PW_BIRTHS = 90, 3
 PW = PB + 4752
 (PW_HS, PW_HN, PW_P, PW_W, PW_N, PW_G, PW_S1, PW_Q1, PW_S2, PW_Q2, _pwa, _pwb, _pwc, _pwd, PW_HJ, PW_INIT,
- PW_S4, _s1, _s2, _s3, PW_N4, _n1, _n2, _n3, PW_TN, PW_LN, PW_RI, PW_T, PW_T2, PW_X, PW_XN, PW_RK, PW_QT, PW_OJ,
- PW_LB, _l1, PW_LB2, _l2, PW_LB3, _l3, _l4, PW_LB4, _l5) = (PW + 8 * i for i in range(43))
-PW_SAVE = 27 * 8
+ PW_S4, _s1, _s2, _s3, PW_N4, _n1, _n2, _n3, PW_TN, PW_LN, PW_RI, PW_CS, PW_CN, PW_CB,
+ PW_T, PW_T2, PW_X, PW_XN, PW_RK, PW_QT, PW_OJ, PW_C1, PW_C2, PW_C3, PW_C4,
+ PW_LB, _l1, PW_LB2, _l2, PW_LB3, _l3, _l4, PW_LB4, _l5, PW_LB5, PW_LB6, _l6, PW_LB7, _l7, PW_LB8, _l8) = (PW + 8 * i for i in range(57))
+PW_SAVE = 30 * 8
 PB_WL, PB_DB = PB + 128, PB + 640           # the words looked into (64), the differences made (256: a place, a difference)
 ORGJA, ORGJB, ORGJC, ORGJD, ORGJP = 0x7E48, 0x7E50, 0x7E58, 0x7E60, 0x7E68   # in her reader's initial data (organo.inc)
 JZ_LB4, JZ_ACC, JZ_A1, JZ_AN, JZ_WP = 640, 656, 672, 696, 312   # the label of "palabras-cuenta"; a word's account {the bits
@@ -1036,6 +1056,10 @@ def make(g, ST, free):
     def jl(r, off): gl("j6", JZP); J("jld %s, j6, %d" % (r, off))     # a word of her judge's room
     def js(r, off): gl("j6", JZP); J("jst %s, j6, %d" % (r, off))
     def juez_routines():
+        def pw_file(lbl, n, req, seek, src, size, lab):   # a file of her house: read (5) or written (6) at seek (-1: its end)
+            gl("j11", JZP); li("j10", lbl); J("jadd j11, j11, j10", "jldi j12, %d" % n, "jcall r_open"); ld("j9", "FH"); J("jjn j9, %s" % lab)
+            J("jldi j10, 38", "jldi j11, %d" % seek, "jldi j12, 0", "jcall r_file", "jldi j10, %d" % req); gl("j11", JZP); li("j12", src); J("jadd j11, j11, j12", "jldi j12, %d" % size, "jcall r_file", "jldi j10, 7", "jcall r_file")
+            o("%s:" % lab)
         def pw_ent(lbl, n, idx, lab):      # the entry number (idx) of the list (lbl, n letters) -> PW_X (0: none)
             js("j14", PW_X); gl("j11", JZP); li("j10", lbl); J("jadd j11, j11, j10", "jldi j12, %d" % n, "jcall r_open"); ld("j9", "FH"); J("jjn j9, %s" % lab)
             jl("j11", idx); J("jldi j10, 3", "jshl j11, j11, j10", "jldi j10, 38", "jldi j12, 0", "jcall r_file")
@@ -1129,7 +1153,7 @@ def make(g, ST, free):
         J("jst j14, j7, 0", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjnz j2, jzr_z")
         gl("j7", JZP)
         for off, t in ((JZ_LB, b"acorde"), (JZ_LB2, b"acorde-linaje"), (JZ_LB3, b"armonia"), (JZ_LB4, b"palabras-cuenta"),
-                       (PJ_LB, b"prefacio"), (PJ_LB2, b"mejoras/000000"), (PJ_LB3, b"prefacio-no"), (PJ_LB4, b"prefacio-cuenta"), (PB_LB, b"prefacio-prueba"), (PW_LB, b"prefacio-lugar"), (PW_LB2, b"cuerpo-palabras"), (PW_LB3, b"pensadora-palabras"), (PW_LB4, b"lectora-palabras")):
+                       (PJ_LB, b"prefacio"), (PJ_LB2, b"mejoras/000000"), (PJ_LB3, b"prefacio-no"), (PJ_LB4, b"prefacio-cuenta"), (PB_LB, b"prefacio-prueba"), (PW_LB, b"prefacio-lugar"), (PW_LB2, b"cuerpo-palabras"), (PW_LB3, b"pensadora-palabras"), (PW_LB4, b"lectora-palabras"), (PW_LB5, b"dormir"), (PW_LB6, b"codigo-prueba"), (PW_LB7, b"codigo-mio"), (PW_LB8, b"codigo-no")):
             for i, ch in enumerate(t):
                 J("jldi j1, %d" % ch, "jstb j1, j7, %d" % (off + i))
         li("j1", 32 * 32 * JZ_NET + 64); J("jcall r_alloc"); js("j0", JZ_DP)
@@ -1144,9 +1168,10 @@ def make(g, ST, free):
         o("jzr_w:")
         jl("j1", PW_INIT); J("jjnz j1, jzr_w1", "jldi j1, 1"); js("j1", PW_INIT); jl("j1", PJ_J); js("j1", PW_HJ); js("j14", PJ_B); js("j14", PW_W)
         o("jzr_w1:                         ; (she slept reading without a word of her reader: it goes back, nothing was seen)")
+        J("jcall pw_birth")
         jl("j1", PW_P); J("jldi j10, 3", "jsub j1, j1, j10", "jjnz j1, jzr_w4"); jl("j1", PJ_B); J("jjz j1, jzr_w4", "jldi j10, 1", "jsub j1, j1, j10"); js("j1", PJ_J); js("j14", PJ_JL); js("j14", PJ_JL + 8); J("jcall pjb_2")
         o("jzr_w4:")
-        jl("j1", PW_P); J("jjz j1, jzr_w2"); js("j14", PJ_B); js("j14", PW_W); js("j14", PW_P)
+        jl("j1", PW_P); J("jjz j1, jzr_w2", "jldi j10, 4", "jsub j10, j1, j10", "jjz j10, jzr_w2"); js("j14", PJ_B); js("j14", PW_W); js("j14", PW_P)
         o("jzr_w2:")
         jl("j1", PJ_B); J("jjnz j1, jzr_w3"); js("j14", PW_W)
         o("jzr_w3:")
@@ -1687,6 +1712,13 @@ def make(g, ST, free):
             J("jldi j8, 1")
             o("pwv_%d:" % k)
         J("jadd j1, j5, j8", "jjz j1, pwv_r"); js("j8", PW_T2)
+        jl("j1", PW_P); J("jldi j10, 4", "jsub j1, j1, j10", "jjnz j1, pwv_g")
+        o("  ; (HER CODE: below her life, she asks to be born without it; above, it is hers, written in \"codigo-mio\")")
+        jl("j8", PW_T2); J("jjz j8, pwv_c1", "jldi j1, 3", "jcall pw_state", "jcall pw_sign", "jjmp pwv_k")
+        o("pwv_c1:")
+        jl("j1", PW_CS); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", PW_CS)
+        pw_file(PW_LB6, 13, 5, 0, PB_DB, 160, "pwv_c2"); pw_file(PW_LB7, 10, 6, -1, PB_DB, 160, "pwv_c3"); J("jldi j1, 0", "jcall pw_state", "jjmp pwv_k")
+        o("pwv_g:")
         pw_bump(PW_N4)
         jl("j1", PW_P); J("jldi j10, 3", "jsub j1, j1, j10", "jjnz j1, pwv_w")
         o("  ; (she was reading WITHOUT a word of her reader: below her life, it goes back; above, it stays out, set aside)")
@@ -1710,6 +1742,81 @@ def make(g, ST, free):
         o("pwv_z:")
         js("j14", PW_P); js("j14", PW_N); js("j14", PW_G); js("j14", PW_S1); js("j14", PW_Q1); js("j14", PW_S2); js("j14", PW_Q2)
         o("pwv_r:")
+        J("jret")
+
+        o("pw_state:                       ; j1 = a state: written at the head of \"codigo-prueba\" (see PW, her fifth move)")
+        js("j1", PW_C1); pw_file(PW_LB6, 13, 6, 0, PW_C1, 8, "pwst_r"); J("jret")
+        o("pw_sign:                        ; her sign: she asks to sleep and be born again (luma_vive.sh)")
+        pw_file(PW_LB5, 6, 6, 0, PW_LB5, 6, "pwsg_r"); J("jret")
+        o("pw_real:                        ; j1 = a register's name in the piece just named (gz_canon) -> j0 = the register, or -1")
+        li("j13", B + GNM); J("jldi j0, 0")
+        o("pwr_l:")
+        J("jadd j2, j13, j0", "jldb j2, j2, 0", "jsub j2, j2, j1", "jjz j2, pwr_r", "jldi j10, 1", "jadd j0, j0, j10", "jldi j10, 16", "jsub j10, j0, j10", "jjnz j10, pwr_l", "jldi j0, -1")
+        o("pwr_r:")
+        J("jret")
+
+        o("pw_code:                        ; HER FIFTH MOVE (see PW): a change of her own code is asked -> j0 = 1, or 0: none")
+        o("                                ; found this time (64 tries, a round of her luck as rp_org's: criterion)")
+        li("j11", B + LBIN); J("jldi j12, %d" % len(S_BIN), "jcall r_open"); ld("j9", "FH"); J("jjn j9, pwc_0")
+        J("jldi j10, 38", "jldi j11, -1", "jldi j12, 0", "jcall r_file"); js("j13", PW_C4); J("jldi j10, 38", "jldi j11, 0", "jldi j12, 0", "jcall r_file")
+        jl("j1", PW_C4); J("jldi j10, 2", "jshr j1, j1, j10"); gs("j1", GNW); jl("j1", PW_C4); J("jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); gs("j0", GPRG)
+        J("jldi j10, 5"); gl("j11", GPRG); jl("j12", PW_C4); J("jcall r_file", "jldi j10, 7", "jcall r_file")
+        gl("j1", GNW); J("jjz j1, pwc_no", "jldi j1, 64"); js("j1", PW_RK)
+        o("pwc_try:")
+        jl("j1", PW_RK); J("jjz j1, pwc_no", "jldi j10, 1", "jsub j1, j1, j10"); js("j1", PW_RK)
+        gl("j1", GNW); J("jcall r_randmod"); js("j0", PW_X); J("jadd j1, j0, j14", "jcall gz_canon"); js("j0", PW_XN)
+        J("jldi j10, 2", "jsub j10, j0, j10", "jjn j10, pwc_try")
+        gl("j1", NGE); J("jjz j1, pwc_no", "jcall r_randmod", "jldi j10, 7", "jshl j0, j0, j10"); li("j1", B + DBUF + GEARS); J("jadd j0, j0, j1"); js("j0", PW_OJ)
+        J("jld j1, j0, 0", "jjz j1, pwc_try"); js("j1", PW_C3); jl("j2", PW_XN); J("jsub j10, j2, j1", "jjn j10, pwc_try")
+        gl("j7", JZP); li("j10", PB_DB); J("jadd j7, j7, j10", "jldi j2, 20")
+        o("pwc_z:")
+        J("jst j14, j7, 0", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjnz j2, pwc_z")
+        js("j14", PW_RI); js("j14", PW_C2)
+        o("pwc_i:")
+        jl("j9", PW_RI); jl("j1", PW_C3); J("jsub j10, j9, j1", "jjnn j10, pwc_d")
+        jl("j7", PW_OJ); J("jldi j10, 3", "jshl j2, j9, j10", "jadd j7, j7, j2", "jld j3, j7, 8", "jldi j10, 255", "jand j4, j3, j10")
+        J("jldi j10, 8", "jshr j1, j3, j10", "jldi j10, 15", "jand j1, j1, j10", "jcall pw_real", "jjn j0, pwc_try", "jldi j10, 8", "jshl j0, j0, j10", "jor j5, j4, j0")
+        J("jldi j10, 1", "jsub j10, j4, j10", "jjz j10, pwc_one", "jldi j10, 15", "jsub j10, j4, j10", "jjz j10, pwc_one")
+        J("jldi j10, 12", "jshr j1, j3, j10", "jldi j10, 15", "jand j1, j1, j10", "jcall pw_real", "jjn j0, pwc_try", "jldi j10, 12", "jshl j0, j0, j10", "jor j5, j5, j0")
+        J("jldi j10, 16", "jshr j1, j3, j10", "jldi j10, 15", "jand j1, j1, j10", "jcall pw_real", "jjn j0, pwc_try", "jldi j10, 16", "jshl j0, j0, j10", "jor j5, j5, j0", "jjmp pwc_w")
+        o("pwc_one:")
+        li("j10", 0xFFFF0000); J("jand j1, j3, j10", "jor j5, j5, j1")
+        o("pwc_w:                          ; (what is there now: an instruction is four bytes, read in the half it is in)")
+        jl("j9", PW_RI); jl("j1", PW_X); J("jadd j1, j1, j9"); gl("j2", GPRG); J("jldi j10, 1", "jand j12, j1, j10", "jsub j1, j1, j12", "jldi j10, 2", "jshl j1, j1, j10", "jadd j2, j2, j1", "jld j3, j2, 0",
+          "jldi j10, 5", "jshl j12, j12, j10", "jshr j3, j3, j12"); li("j10", 0xFFFFFFFF); J("jand j3, j3, j10")
+        gl("j7", JZP); li("j10", PB_DB); J("jadd j7, j7, j10", "jldi j10, 3", "jshl j2, j9, j10", "jadd j7, j7, j2", "jst j3, j7, 24", "jst j5, j7, 88", "jsub j3, j3, j5", "jjz j3, pwc_n", "jldi j1, 1"); js("j1", PW_C2)
+        o("pwc_n:")
+        jl("j9", PW_RI); J("jldi j10, 1", "jadd j9, j9, j10"); js("j9", PW_RI); J("jjmp pwc_i")
+        o("pwc_d:")
+        jl("j1", PW_C2); J("jjz j1, pwc_try")
+        gl("j7", JZP); li("j10", PB_DB); J("jadd j7, j7, j10", "jldi j1, 1", "jst j1, j7, 0"); jl("j1", PW_X); J("jst j1, j7, 8"); jl("j1", PW_C3); J("jst j1, j7, 16")
+        pw_file(PW_LB6, 13, 6, 0, PB_DB, 160, "pwc_f")
+        J("jldi j10, 3"); gl("j11", GPRG); J("jldi j12, 0", "jcall r_tocar")
+        jl("j1", PW_CN); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", PW_CN); js("j14", PW_CB); J("jcall pw_save", "jcall pw_sign", "jldi j0, 1", "jret")
+        o("pwc_no:")
+        J("jldi j10, 3"); gl("j11", GPRG); J("jldi j12, 0", "jcall r_tocar")
+        o("pwc_0:")
+        J("jldi j0, 0", "jret")
+
+        o("pw_birth:                       ; as she is born: what became of the change of her code she asked for (see PW)")
+        js("j14", PW_C1); js("j14", PW_C2); pw_file(PW_LB6, 13, 5, 0, PW_C1, 16, "pwb_f")
+        jl("j1", PW_C1); J("jjz j1, pwb_none", "jldi j10, 1", "jsub j10, j1, j10", "jjz j10, pwb_1", "jldi j10, 2", "jsub j10, j1, j10", "jjz j10, pwb_2")
+        o("  ; (to be taken out, or it did not fit: she is made without it now. Kept in \"codigo-no\", as it was asked)")
+        pw_file(PW_LB6, 13, 5, 0, PB_DB, 160, "pwb_a"); pw_file(PW_LB8, 9, 6, -1, PB_DB, 160, "pwb_b"); J("jldi j1, 0", "jcall pw_state", "jjmp pwb_none")
+        o("pwb_1:                          ; (she is born with it for the first time: she watches herself)")
+        J("jldi j1, 2", "jcall pw_state", "jldi j1, 4"); js("j1", PW_P); jl("j1", PW_C2); js("j1", PW_W); js("j1", PB_PC)
+        js("j14", PW_N); js("j14", PW_G); js("j14", PW_S1); js("j14", PW_Q1); js("j14", PW_S2); js("j14", PW_Q2); J("jldi j1, 1"); js("j1", PW_CB)
+        jl("j1", PJ_J); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", PJ_B); J("jjmp pwb_s")
+        o("pwb_2:                          ; (born again with it and no verdict yet: PW_BIRTHS times, and it is taken out)")
+        jl("j1", PW_CB); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", PW_CB); J("jldi j10, %d" % PW_BIRTHS, "jsub j10, j1, j10", "jjn j10, pwb_k")
+        J("jldi j1, 3", "jcall pw_state"); js("j14", PW_P); js("j14", PW_W); js("j14", PJ_B); J("jcall pw_save", "jcall pj_save", "jcall pw_sign", "jret")
+        o("pwb_k:")
+        J("jldi j1, 4"); js("j1", PW_P); jl("j1", PW_C2); js("j1", PW_W); js("j1", PB_PC); jl("j1", PJ_J); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", PJ_B)
+        o("pwb_s:")
+        J("jcall pw_save", "jcall pj_save", "jret")
+        o("pwb_none:                       ; (no change of her code is being lived: nothing of it is watched)")
+        jl("j1", PW_P); J("jldi j10, 4", "jsub j1, j1, j10", "jjnz j1, pwb_r"); js("j14", PW_P); js("j14", PW_W); js("j14", PJ_B)
+        o("pwb_r:")
         J("jret")
 
         o("pj_reject:                      ; the word tried did not pass: kept with its counts in \"prefacio-no\"")
@@ -1797,11 +1904,18 @@ def make(g, ST, free):
           "jadd j1, j1, j1", "jldi j10, 1", "jadd j1, j1, j10", "jadd j2, j2, j10", "jldi j10, 20", "jshl j1, j1, j10", "jdiv j1, j1, j2")
         jl("j2", PW_T); J("jadd j2, j2, j1"); js("j2", PW_T); gl("j7", JZP); li("j10", PB_DB); J("jadd j7, j7, j10", "jadd j7, j7, j5", "jst j2, j7, 0")
         J("jldi j10, 1", "jadd j4, j4, j10"); js("j4", PW_RK); J("jldi j10, 4", "jsub j10, j4, j10", "jjnz j10, pbp_w")
+        jl("j1", PW_CS); jl("j2", PW_CN); J("jadd j1, j1, j1", "jldi j10, 1", "jadd j1, j1, j10", "jadd j2, j2, j10", "jldi j10, 20", "jshl j1, j1, j10", "jdiv j1, j1, j2")
+        jl("j2", PW_T); J("jadd j2, j2, j1"); js("j2", PW_T); gl("j7", JZP); li("j10", PB_DB + 32); J("jadd j7, j7, j10", "jst j2, j7, 0")
         jl("j1", PW_T); J("jcall r_randmod", "jldi j4, 0"); gl("j7", JZP); li("j10", PB_DB); J("jadd j7, j7, j10")
         o("pbp_c:")
-        J("jld j2, j7, 0", "jsub j2, j0, j2", "jjn j2, pbp_g", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jadd j4, j4, j10", "jldi j10, 3", "jsub j10, j4, j10", "jjnz j10, pbp_c")
+        J("jld j2, j7, 0", "jsub j2, j0, j2", "jjn j2, pbp_g", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jadd j4, j4, j10", "jldi j10, 4", "jsub j10, j4, j10", "jjnz j10, pbp_c")
         o("pbp_g:")
         js("j4", PW_P)
+        J("jldi j10, 4", "jsub j10, j4, j10", "jjnz j10, pbp_g1")
+        o("  ; (HER CODE: asked, and she sleeps to be born with it; the word drawn waits. None found: a word to her reader)")
+        js("j14", PW_P); J("jcall pw_code", "jjz j0, pbp_p"); js("j14", PJ_C); J("jret")
+        o("pbp_g1:")
+        jl("j4", PW_P)
         J("jldi j10, 1", "jsub j10, j4, j10", "jjnz j10, pbp_g3")
         js("j14", PB_MODE); jl("j1", PJ_C); J("jcall pb_apply"); jl("j1", PB_CN); J("jjnz j1, pbp_p"); js("j14", PW_P); J("jjmp pbp_p")
         o("pbp_g3:")
