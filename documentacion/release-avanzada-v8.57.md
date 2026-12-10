@@ -1,5 +1,7 @@
 # Luma Avanzada · v8.57: abierta
 
+DOI de esta versión: [10.5281/zenodo.25053720](https://doi.org/10.5281/zenodo.25053720). DOI de todas las versiones: [10.5281/zenodo.25053719](https://doi.org/10.5281/zenodo.25053719).
+
 Primera versión pública del laboratorio, `nicoconvoz/Luma-Avanzada`. Es la v8.53 completa, sin sacarle nada, con su
 historia entera, más lo que hacía falta para abrirla: nombre, licencia y un aviso en la primera pantalla.
 

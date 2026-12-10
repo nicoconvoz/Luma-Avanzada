@@ -16,6 +16,7 @@ license:
   - Apache-2.0
 version: "8.57"
 date-released: "2026-12-10"
+doi: "10.5281/zenodo.25053719"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.23933883"

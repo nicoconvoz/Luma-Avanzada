@@ -11,7 +11,8 @@
 >
 > - Cómo funciona, para ingenieros: [capítulo 13, Automejora](documentacion/especificacion/13-automejora.md)
 > - Qué hace cada cambio que se hizo: [la bitácora](documentacion/razar/automejora-bitacora.md), que se escribe sola
-> - Notas de la versión: [v8.53](documentacion/release-automejora-v8.53.md)
+> - Notas de la versión: [v8.57](documentacion/release-avanzada-v8.57.md), la primera pública · [v8.53](documentacion/release-automejora-v8.53.md)
+> - Para citarla: DOI [10.5281/zenodo.25053719](https://doi.org/10.5281/zenodo.25053719) (todas las versiones); la v8.57 es [10.5281/zenodo.25053720](https://doi.org/10.5281/zenodo.25053720)
 > - Licencia: lo del laboratorio, [BUSL-1.1](LICENSE-BUSL) (pasa a Apache 2.0 el 2030-12-10); Janax y la Luma Original,
 >   [Apache 2.0](LICENSE). Qué cubre cada una: [ALCANCE.md](ALCANCE.md)
 
