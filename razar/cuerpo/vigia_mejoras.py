@@ -63,7 +63,7 @@ def draw(casa, t0):
     mins = (time.time() - t0[0]) / 60
     out.append("")
     out.append("  veredictos: %d en %d min%s" % (done - t0[1], mins, ("  (%d por hora)" % ((done - t0[1]) * 60 / mins)) if mins >= 2 else ""))
-    sys.stdout.write("\x1b[2J\x1b[3J\x1b[H" + "\n".join(out) + "\n"); sys.stdout.flush()
+    sys.stdout.write("\x1b[H" + "".join(l + "\x1b[K\n" for l in out) + "\x1b[J"); sys.stdout.flush()
     return done
 
 def main():
