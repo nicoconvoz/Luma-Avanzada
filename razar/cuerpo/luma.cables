@@ -98,7 +98,11 @@ fmbits
 fmget
 fminc
 fmkeys
+gjfgrow
+gjfind
 gjframe
+gjgrow
+gjinc
 gjinit
 gjname
 gjpiezas
