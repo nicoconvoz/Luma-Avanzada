@@ -39,6 +39,21 @@ SQ    = 278h                    ; 1: this song is only heard (order 6, bit 16)
 CONS  = 280h                    ; 1: each piece keeps the total it says to its neighbors (born, bit 9)
 HW1   = 288h                    ; (how it is: at the ceiling, all)
 HW2   = 290h
+; ONLY WHERE THE MELODY GOES (the Capitan, 2026-12-10: "no alimentes innecesariamente todo el cubo, solo las ramas por
+; donde circule la melodia, profundidad 1"). Every step used to go through all n^3 pieces eight times, whoever was
+; awake. A wave only moves from a piece to its neighbors, so what a step can change is the pieces awake now and the
+; ones they push: those two lists are all a step looks at. What it answers and what it learns is the same, bit by
+; bit; a song costs what it wakes, not what the cube measures.
+AACT  = 298h                    ; the pieces awake now in any wave, a qword each (AUNI says who is in it)
+ANEXT = 2A0h                    ; the ones that wake at this step: the list of the next
+ATOUCH = 2A8h                   ; the ones some wave pushed at this step (their neighbors, depth 1)
+AWOKL = 2B0h                    ; every piece that woke in this song: what the next song has to clean, and who learns
+ACTN  = 2B8h                    ; how many in each
+TOUCHN = 2C0h
+WOKN  = 2C8h
+PSLEN = 2D0h                    ; the greetings of the song before (the waves to clean)
+FRESH = 2D8h                    ; 1 once every table was filled whole (the first song)
+LCNT  = 2E0h                    ; learning: which of AWOKL
 ; Where each table is, in its room (addresses):
 AW    = 200h                    ; weights: piece i, direction d at AW + i*8 + d (one byte each)
 ARATE = 208h                    ; one byte per piece
@@ -202,6 +217,16 @@ born:
   jand j3, j3, j4
   jadd j7, j7, j3
   jst j7, j13, ABORN
+  jadd j7, j7, j9
+  jst j7, j13, AACT             ; (its four lists: a qword per piece each)
+  jadd j7, j7, j9
+  jst j7, j13, ANEXT
+  jadd j7, j7, j9
+  jst j7, j13, ATOUCH
+  jadd j7, j7, j9
+  jst j7, j13, AWOKL
+  jst j13, j13, FRESH
+  jst j13, j13, WOKN
   jadd j11, j7, j9              ; all of it. A child's request for memory waits for its mother's signature, so it
   jldi j1, 0                    ; asks her: it says how much it needs (0: the room it has is enough) and she builds
   jst j11, j1, NEED             ; the room and moves it here (request 23); it takes it (request 25) when she says so
@@ -228,6 +253,17 @@ b_kept:
   jld j13, j1, ROOMB
   jldi j2, AW                   ; every table: its place in the room
   jldi j3, 14
+  jwhile j3
+    jld j4, j2, 0
+    jadd j4, j4, j13
+    jst j4, j2, 0
+    jldi j4, 8
+    jadd j2, j2, j4
+    jldi j4, 1
+    jsub j3, j3, j4
+  jwend
+  jldi j2, AACT                 ; and its four lists
+  jldi j3, 4
   jwhile j3
     jld j4, j2, 0
     jadd j4, j4, j13
@@ -597,6 +633,21 @@ press:
     jstb j14, j13, 0
     jadd j13, j9, j7
     jstb j14, j13, 0
+    jldi j13, 0                 ; (and it is one of the awake now, once)
+    jld j10, j13, AUNI
+    jadd j10, j10, j7
+    jldb j11, j10, 0
+    jjnz j11, p_in
+    jstb j14, j10, 0
+    jld j10, j13, ACTN
+    jld j11, j13, AACT
+    jldi j12, 3
+    jshl j12, j10, j12
+    jadd j11, j11, j12
+    jst j7, j11, 0
+    jadd j10, j10, j14
+    jst j10, j13, ACTN
+  p_in:
     jldi j13, 16
     jshr j5, j5, j13
     jsub j6, j6, j14
@@ -607,99 +658,31 @@ p_done:
 ; One song: its SLEN greetings (SONG) go in, one per step, each a wave; their pushes add up; the top face of each step
 ; is kept (ATOP) and the shape learns from it. Uses j1-j14.
 sing:
-  jldi j13, 0                   ; nobody woke yet
-  jld j1, j13, AFT
+  jldi j13, 0
+  jld j1, j13, FRESH
+  jjnz j1, sg_part
+  jld j1, j13, AFT              ; the first song: every table whole, once
   jld j2, j13, PP
   jldi j3, 0FFFFh
-  jcall0 j13, fillq             ; no wave yet
-  jld j2, j13, PP
-  jld j3, j13, SLEN
-  jmul j2, j2, j3
+  jcall0 j13, fillq
   jld j1, j13, ANOW
-  jldi j3, 0
-  jcall0 j13, fillb
   jld j2, j13, PP
-  jld j3, j13, SLEN
-  jmul j2, j2, j3
-  jld j1, j13, AWOKE
+  jldi j3, 8
+  jshl j2, j2, j3
   jldi j3, 0
   jcall0 j13, fillb
-  jst j13, j13, TCUR
-  jcall press
-s_step:
-  jldi j13, 0                   ; everyone awake now, in any wave
-  jst j13, j13, ANYW
-  jld j1, j13, ANOW             ; wave 0's byte of piece i
-  jld j2, j13, AUNI
-  jld j3, j13, PP
-  jwhile j3
-    jldi j5, 0
-    jadd j6, j1, j13
-    jld j7, j13, SLEN
-    jwhile j7
-      jldb j8, j6, 0
-      jor j5, j5, j8
-      jld j8, j13, PP
-      jadd j6, j6, j8
-      jldi j8, 1
-      jsub j7, j7, j8
-    jwend
-    jstb j5, j2, 0
-    jld j8, j13, ANYW
-    jor j8, j8, j5
-    jst j8, j13, ANYW
-    jldi j8, 1
-    jadd j1, j1, j8
-    jadd j2, j2, j8
-    jsub j3, j3, j8
-  jwend
-  jld j4, j13, ANYW
-  jjnz j4, s_go                 ; someone awake
-  jld j5, j13, TCUR             ; or greetings still to come (t < SLEN - 1)
-  jld j6, j13, SLEN
-  jldi j7, 1
-  jsub j6, j6, j7
-  jsub j5, j5, j6
-  jldi j7, 63
-  jsar j5, j5, j7
-  jjz j5, s_done
-s_go:
-  jld j6, j13, TCUR             ; this step's top face (to answer)
-  jld j7, j13, N2
-  jmul j1, j6, j7
-  jld j2, j13, ATOP
-  jadd j1, j1, j2
-  jld j2, j13, AUNI
-  jld j3, j13, SINK
-  jadd j2, j2, j3
-  jwhile j7
-    jldb j3, j2, 0
-    jstb j3, j1, 0
-    jldi j3, 1
-    jadd j1, j1, j3
-    jadd j2, j2, j3
-    jsub j7, j7, j3
-  jwend
-  jld j1, j13, AUNI             ; who wakes for the first time
-  jld j2, j13, AFT
-  jld j3, j13, PP
-  jwhile j3
-    jldb j5, j1, 0
-    jjz j5, f_next
-    jld j5, j2, 0
-    jldi j7, 1
-    jadd j5, j5, j7
-    jjnz j5, f_next
-    jst j6, j2, 0
-  f_next:
-    jldi j7, 1
-    jadd j1, j1, j7
-    jldi j7, 8
-    jadd j2, j2, j7
-    jldi j7, 1
-    jsub j3, j3, j7
-  jwend
-  jldi j13, 0                   ; nobody told anything yet
+  jld j1, j13, AWOKE
+  jld j2, j13, PP
+  jldi j3, 8
+  jshl j2, j2, j3
+  jldi j3, 0
+  jcall0 j13, fillb
+  jld j1, j13, APUSH
+  jld j2, j13, PP
+  jldi j3, 8
+  jshl j2, j2, j3
+  jldi j3, 0
+  jcall0 j13, fillb
   jld j1, j13, AINP
   jld j2, j13, PP
   jldi j3, 0
@@ -711,189 +694,407 @@ s_go:
   jld j1, j13, AORP
   jld j2, j13, PP
   jldi j3, 0
-  jcall0 j15, fillb             ; each wave pushes: its awake pieces (not the top face) tell their neighbors that did
-jwhile j1
-  jld j1, j13, PP
-  jmul j1, j1, j15
-  jld j2, j13, APUSH
-  jadd j2, j2, j1
-  jst j2, j13, WORD             ; this wave's push row, kept here a moment
-  jld j3, j13, ANOW
-  jadd j3, j3, j1               ; its awake row
-  jld j4, j13, AWOKE
-  jadd j4, j4, j1               ; its woken row
-  jadd j1, j2, j13
+  jcall0 j13, fillb
+  jld j1, j13, AUNI
   jld j2, j13, PP
   jldi j3, 0
-  jcall0 j13, fillb             ; (fillb took j1-j3: again)
-  jld j1, j13, PP
-  jmul j1, j1, j15
-  jld j3, j13, ANOW
-  jadd j3, j3, j1
-  jldi j1, 0                    ; piece i
-  jld j2, j13, SINK
-  jwhile j2
-    jadd j5, j3, j1
-    jldb j5, j5, 0
-    jjz j5, i_next
-    jldi j10, 0                 ; direction d
-    jldi j5, 48
-    jmul j11, j1, j5
-    jld j5, j13, ANB
-    jadd j11, j11, j5           ; its neighbors
-    jldi j5, 3
-    jshl j12, j1, j5
-    jld j5, j13, AW
-    jadd j12, j12, j5           ; what it says to them
-  jwhile j5
-    jld j7, j11, 0              ; the neighbor
-    jldi j5, 63
-    jsar j5, j7, j5
-    jjnz j5, d_next             ; past the edge
-    jadd j5, j4, j7
-    jldb j5, j5, 0
-    jjnz j5, d_next             ; it woke in this wave already
-    jldb j6, j12, 0             ; what it says to it
-    jldi j5, 3
-    jshl j8, j7, j5
-    jld j5, j13, AINP
-    jadd j8, j8, j5
-    jld j5, j8, 0
-    jadd j5, j5, j6
-    jst j5, j8, 0
-    jldi j5, 1                  ; from which side: 1 << (d xor 1)
-    jxor j6, j10, j5
-    jshl j6, j5, j6
-    jld j8, j13, AMASK
-    jadd j8, j8, j7
-    jldb j9, j8, 0
-    jor j9, j9, j6
-    jstb j9, j8, 0
-    jld j8, j13, WORD           ; this wave pushed it
-    jadd j8, j8, j7
-    jstb j5, j8, 0
-    jld j8, j13, AORP
-    jadd j8, j8, j7
-    jstb j5, j8, 0
-  d_next:
-    jldi j5, 1
-    jadd j10, j10, j5
-    jldi j5, 8
-    jadd j11, j11, j5
-    jldi j5, 1
-    jadd j12, j12, j5
-  jwcheck
-    jldi j5, 6
-    jsub j5, j10, j5
-  jwend
-  i_next:
-    jldi j5, 1
-    jadd j1, j1, j5
-    jsub j2, j2, j5
-  jwend
-  jldi j5, 1
-  jadd j15, j15, j5
-jwcheck
+  jcall0 j13, fillb
+  jldi j1, 1
+  jst j1, j13, FRESH
+  jjmp sg_go
+sg_part:                        ; what the song before left: only the pieces that woke in it, in the waves it had
+  jldi j13, 0
+  jld j1, j13, AWOKL
+  jld j2, j13, WOKN
+sg_p:
+  jjz j2, sg_go
+  jld j5, j1, 0                 ; the piece
+  jldi j3, 3
+  jshl j3, j5, j3
+  jld j4, j13, AFT
+  jadd j3, j3, j4
+  jldi j4, 0FFFFh
+  jst j4, j3, 0                 ; it did not wake
+  jld j3, j13, AUNI
+  jadd j3, j3, j5
+  jstb j13, j3, 0
+  jld j6, j13, PSLEN            ; in every wave of that song
+  jld j7, j13, ANOW
+  jadd j7, j7, j5
+  jld j8, j13, AWOKE
+  jadd j8, j8, j5
+  jld j9, j13, PP
+sg_w:
+  jjz j6, sg_n
+  jstb j13, j7, 0
+  jstb j13, j8, 0
+  jadd j7, j7, j9
+  jadd j8, j8, j9
+  jldi j3, 1
+  jsub j6, j6, j3
+  jjmp sg_w
+sg_n:
+  jldi j3, 8
+  jadd j1, j1, j3
+  jldi j3, 1
+  jsub j2, j2, j3
+  jjmp sg_p
+sg_go:
+  jldi j13, 0
+  jst j13, j13, WOKN
+  jst j13, j13, ACTN
+  jst j13, j13, TCUR
+  jld j1, j13, SLEN
+  jst j1, j13, PSLEN
+  jcall press
+s_step:
+  jldi j13, 0                   ; someone awake now, in any wave
+  jld j4, j13, ACTN
+  jst j4, j13, ANYW
+  jjnz j4, s_go
+  jld j5, j13, TCUR             ; or greetings still to come (t < SLEN - 1)
+  jld j6, j13, SLEN
+  jldi j7, 1
+  jsub j6, j6, j7
+  jsub j5, j5, j6
+  jldi j7, 63
+  jsar j5, j5, j7
+  jjz j5, s_done
+s_go:
+  jld j6, j13, TCUR             ; this step's top face (to answer): nobody yet
+  jld j7, j13, N2
+  jmul j1, j6, j7
+  jld j2, j13, ATOP
+  jadd j1, j1, j2
+  jadd j9, j1, j13              ; (its row, kept)
+  jadd j2, j7, j13
+  jldi j3, 0
+  jcall0 j13, fillb
+  jld j1, j13, AACT             ; each one awake now: on the top face it answers; awake for the first time, noted
+  jld j3, j13, ACTN
+sx_a:
+  jjz j3, sx_ad
+  jld j5, j1, 0
+  jld j7, j13, SINK
+  jsub j8, j5, j7
+  jldi j10, 63
+  jsar j10, j8, j10
+  jjnz j10, sx_low
+  jadd j10, j9, j8
+  jldi j11, 1
+  jstb j11, j10, 0
+sx_low:
+  jldi j10, 3
+  jshl j10, j5, j10
+  jld j11, j13, AFT
+  jadd j10, j10, j11
+  jld j11, j10, 0
+  jldi j12, 1
+  jadd j11, j11, j12
+  jjnz j11, sx_seen
+  jst j6, j10, 0                ; the step it first woke at
+  jld j11, j13, WOKN
+  jld j12, j13, AWOKL
+  jldi j10, 3
+  jshl j10, j11, j10
+  jadd j12, j12, j10
+  jst j5, j12, 0
+  jldi j10, 1
+  jadd j11, j11, j10
+  jst j11, j13, WOKN
+sx_seen:
+  jldi j10, 8
+  jadd j1, j1, j10
+  jldi j10, 1
+  jsub j3, j3, j10
+  jjmp sx_a
+sx_ad:
+  jst j13, j13, TOUCHN          ; each wave pushes: its awake pieces (not the top face) tell their neighbors that did
+  jldi j15, 0                   ; not wake in it yet
+sx_w:
   jldi j13, 0
   jld j1, j13, SLEN
   jsub j1, j15, j1
-jwend
+  jjz j1, w_done
+  jld j1, j13, PP
+  jmul j1, j1, j15
+  jst j1, j13, WORD             ; this wave's place in its rows, kept here a moment
+  jld j2, j13, AACT
+  jld j3, j13, ACTN
+sx_i:
+  jjz j3, sx_id
+  jld j5, j2, 0                 ; piece i
+  jld j7, j13, SINK
+  jsub j7, j5, j7
+  jldi j8, 63
+  jsar j7, j7, j8
+  jjz j7, sx_in                 ; the top face does not push
+  jld j7, j13, ANOW
+  jld j8, j13, WORD
+  jadd j7, j7, j8
+  jadd j7, j7, j5
+  jldb j7, j7, 0
+  jjz j7, sx_in                 ; not awake in this wave
+  jldi j10, 0                   ; direction d
+  jldi j7, 48
+  jmul j11, j5, j7
+  jld j7, j13, ANB
+  jadd j11, j11, j7             ; its neighbors
+  jldi j7, 3
+  jshl j12, j5, j7
+  jld j7, j13, AW
+  jadd j12, j12, j7             ; what it says to them
+sx_d:
+  jld j7, j11, 0                ; the neighbor
+  jldi j8, 63
+  jsar j8, j7, j8
+  jjnz j8, sx_dn                ; past the edge
+  jld j8, j13, AWOKE
+  jld j9, j13, WORD
+  jadd j8, j8, j9
+  jadd j8, j8, j7
+  jldb j8, j8, 0
+  jjnz j8, sx_dn                ; it woke in this wave already
+  jldb j6, j12, 0               ; what it says to it
+  jldi j8, 3
+  jshl j8, j7, j8
+  jld j9, j13, AINP
+  jadd j8, j8, j9
+  jld j9, j8, 0
+  jadd j9, j9, j6
+  jst j9, j8, 0
+  jldi j8, 1                    ; from which side: 1 << (d xor 1)
+  jxor j6, j10, j8
+  jshl j6, j8, j6
+  jld j9, j13, AMASK
+  jadd j9, j9, j7
+  jldb j4, j9, 0
+  jor j4, j4, j6
+  jstb j4, j9, 0
+  jld j9, j13, APUSH            ; this wave pushed it
+  jld j4, j13, WORD
+  jadd j9, j9, j4
+  jadd j9, j9, j7
+  jstb j8, j9, 0
+  jld j9, j13, AORP             ; pushed by some wave: one of the touched, once
+  jadd j9, j9, j7
+  jldb j4, j9, 0
+  jjnz j4, sx_dn
+  jstb j8, j9, 0
+  jld j4, j13, TOUCHN
+  jld j9, j13, ATOUCH
+  jldi j6, 3
+  jshl j6, j4, j6
+  jadd j9, j9, j6
+  jst j7, j9, 0
+  jadd j4, j4, j8
+  jst j4, j13, TOUCHN
+sx_dn:
+  jldi j8, 1
+  jadd j10, j10, j8
+  jldi j8, 8
+  jadd j11, j11, j8
+  jldi j8, 1
+  jadd j12, j12, j8
+  jldi j8, 6
+  jsub j8, j10, j8
+  jjnz j8, sx_d
+sx_in:
+  jldi j8, 8
+  jadd j2, j2, j8
+  jldi j8, 1
+  jsub j3, j3, j8
+  jjmp sx_i
+sx_id:
+  jldi j8, 1
+  jadd j15, j15, j8
+  jjmp sx_w
 w_done:
-  jldi j13, 0                   ; who wakes: pushed by some wave, told 100 in all, and in harmony
-  jldi j1, 0
-  jld j2, j13, PP
-  jwhile j2
-    jldi j9, 0
-    jld j5, j13, AORP
-    jadd j5, j5, j1
-    jldb j5, j5, 0
-    jjz j5, u_store
-    jld j6, j13, AINP
-    jldx j7, j6, j1
-    jldi j8, 100
-    jsub j7, j7, j8
-    jldi j8, 63
-    jsar j7, j7, j8
-    jjnz j7, u_store            ; told less than 100
-    jld j5, j13, AMASK          ; harmony: 2 * (neighbors that pushed it) <= its neighbors
-    jadd j5, j5, j1
-    jldb j7, j5, 0
-    jldi j8, 0
-    jldi j10, 6
-    jwhile j10
-      jldi j11, 1
-      jand j12, j7, j11
-      jadd j8, j8, j12
-      jshr j7, j7, j11
-      jsub j10, j10, j11
-    jwend
-    jadd j8, j8, j8
-    jld j5, j13, ANCNT
-    jadd j5, j5, j1
-    jldb j7, j5, 0
-    jsub j7, j7, j8
-    jldi j8, 63
-    jsar j7, j7, j8
-    jjnz j7, u_store            ; drowned out
-    jldi j9, 1
-  u_store:
-    jld j5, j13, AUNI
-    jadd j5, j5, j1
-    jstb j9, j5, 0
-    jldi j8, 1
-    jadd j1, j1, j8
-    jsub j2, j2, j8
-  jwend
-  jldi j13, 0                   ; each wave: the ones it pushed that woke are its awake ones now, and woken in it
-  jld j3, j13, SLEN
-  jld j3, j13, PP
-  jld j9, j13, SLEN
-  jmul j3, j3, j9               ; every wave's byte, all in a row
+  jldi j13, 0                   ; the ones awake now are not awake at the next step, unless they wake again below
+  jld j1, j13, AACT
+  jld j3, j13, ACTN
+  jld j2, j13, AUNI
+sx_c:
+  jjz j3, sx_cd
+  jld j5, j1, 0
+  jadd j5, j5, j2
+  jstb j13, j5, 0
+  jldi j8, 8
+  jadd j1, j1, j8
+  jldi j8, 1
+  jsub j3, j3, j8
+  jjmp sx_c
+sx_cd:
+  jld j1, j13, ATOUCH           ; who wakes: pushed by some wave, told 100 in all, and in harmony
+  jld j2, j13, TOUCHN
+sx_u:
+  jjz j2, sx_ud
+  jld j4, j1, 0                 ; the piece
+  jldi j9, 0
+  jld j6, j13, AINP
+  jldx j7, j6, j4
+  jldi j8, 100
+  jsub j7, j7, j8
+  jldi j8, 63
+  jsar j7, j7, j8
+  jjnz j7, sx_us                ; told less than 100
+  jld j5, j13, AMASK            ; harmony: 2 * (neighbors that pushed it) <= its neighbors
+  jadd j5, j5, j4
+  jldb j7, j5, 0
+  jldi j8, 0
+  jldi j10, 6
+sx_h:
+  jldi j11, 1
+  jand j12, j7, j11
+  jadd j8, j8, j12
+  jshr j7, j7, j11
+  jsub j10, j10, j11
+  jjnz j10, sx_h
+  jadd j8, j8, j8
+  jld j5, j13, ANCNT
+  jadd j5, j5, j4
+  jldb j7, j5, 0
+  jsub j7, j7, j8
+  jldi j8, 63
+  jsar j7, j7, j8
+  jjnz j7, sx_us                ; drowned out
+  jldi j9, 1
+sx_us:
+  jld j5, j13, AUNI
+  jadd j5, j5, j4
+  jstb j9, j5, 0
+  jldi j8, 8
+  jadd j1, j1, j8
+  jldi j8, 1
+  jsub j2, j2, j8
+  jjmp sx_u
+sx_ud:
+  jldi j15, 0                   ; each wave: the ones awake in it are not any more; the ones it pushed that woke are
+sx_v:                           ; its awake ones now, and woken in it
+  jldi j13, 0
+  jld j1, j13, SLEN
+  jsub j1, j15, j1
+  jjz j1, sx_vd
+  jld j9, j13, PP
+  jmul j9, j9, j15              ; this wave's place in its rows
+  jld j1, j13, AACT
+  jld j3, j13, ACTN
+  jld j2, j13, ANOW
+  jadd j2, j2, j9
+sx_va:
+  jjz j3, sx_vt
+  jld j5, j1, 0
+  jadd j5, j5, j2
+  jstb j13, j5, 0
+  jldi j8, 8
+  jadd j1, j1, j8
+  jldi j8, 1
+  jsub j3, j3, j8
+  jjmp sx_va
+sx_vt:
+  jld j1, j13, ATOUCH
+  jld j3, j13, TOUCHN
   jld j4, j13, APUSH
-  jld j5, j13, ANOW
+  jadd j4, j4, j9
   jld j6, j13, AWOKE
-  jldi j1, 0                    ; piece i of the wave
-  jwhile j3
-    jld j7, j13, AUNI
-    jadd j7, j7, j1
-    jldb j7, j7, 0
-    jldb j8, j4, 0
-    jand j8, j8, j7
-    jstb j8, j5, 0
-    jldb j9, j6, 0
-    jor j9, j9, j8
-    jstb j9, j6, 0
-    jldi j8, 1
-    jadd j4, j4, j8
-    jadd j5, j5, j8
-    jadd j6, j6, j8
-    jadd j1, j1, j8
-    jld j8, j13, PP
-    jsub j8, j1, j8
-    jjnz j8, a_same
-    jldi j1, 0
-  a_same:
-    jldi j8, 1
-    jsub j3, j3, j8
-  jwend
-  jldi j13, 0                   ; the next step, and its greeting
-  jld j6, j13, TCUR
+  jadd j6, j6, j9
+sx_vl:
+  jjz j3, sx_vn
+  jld j5, j1, 0                 ; the piece
+  jld j7, j13, AUNI
+  jadd j7, j7, j5
+  jldb j7, j7, 0
+  jadd j10, j4, j5
+  jldb j8, j10, 0
+  jstb j13, j10, 0              ; (its push, used)
+  jand j8, j8, j7
+  jadd j10, j2, j5
+  jstb j8, j10, 0
+  jadd j10, j6, j5
+  jldb j11, j10, 0
+  jor j11, j11, j8
+  jstb j11, j10, 0
+  jldi j8, 8
+  jadd j1, j1, j8
+  jldi j8, 1
+  jsub j3, j3, j8
+  jjmp sx_vl
+sx_vn:
+  jldi j8, 1
+  jadd j15, j15, j8
+  jjmp sx_v
+sx_vd:
+  jldi j13, 0                   ; the touched that woke are the awake ones of the next step; what they were told is
+  jld j1, j13, ATOUCH           ; forgotten
+  jld j3, j13, TOUCHN
+  jld j2, j13, ANEXT
+  jldi j4, 0
+sx_n:
+  jjz j3, sx_nd
+  jld j5, j1, 0
+  jld j7, j13, AUNI
+  jadd j7, j7, j5
+  jldb j7, j7, 0
+  jjz j7, sx_nk
+  jldi j8, 3
+  jshl j8, j4, j8
+  jadd j8, j8, j2
+  jst j5, j8, 0
+  jldi j8, 1
+  jadd j4, j4, j8
+sx_nk:
+  jldi j8, 3
+  jshl j8, j5, j8
+  jld j7, j13, AINP
+  jadd j8, j8, j7
+  jst j13, j8, 0
+  jld j7, j13, AMASK
+  jadd j7, j7, j5
+  jstb j13, j7, 0
+  jld j7, j13, AORP
+  jadd j7, j7, j5
+  jstb j13, j7, 0
+  jldi j8, 8
+  jadd j1, j1, j8
+  jldi j8, 1
+  jsub j3, j3, j8
+  jjmp sx_n
+sx_nd:
+  jst j4, j13, ACTN
+  jld j1, j13, AACT             ; (the two lists change places)
+  jst j2, j13, AACT
+  jst j1, j13, ANEXT
+  jld j6, j13, TCUR             ; the next step, and its greeting
   jldi j7, 1
   jadd j6, j6, j7
   jst j6, j13, TCUR
   jcall press
   jjmp s_step
+
 s_done:
+  jldi j15, 1                   ; (who listens goes on listening: j15 is its while)
   jldi j13, 0                   ; unless it is quiet
   jld j13, j13, WHISP
   jjnz j13, l_skip
   jldi j13, 0                   ; nor if this song is only heard
   jld j13, j13, SQ
   jjnz j13, l_skip
-  jldi j1, 0                    ; the shape learns
+  jldi j13, 0                   ; the shape learns: every piece that woke in this song (AWOKL), no other
+  jst j13, j13, LCNT
+ln_top:
   jldi j13, 0
-  jld j2, j13, PP
-  jwhile j2
+  jld j2, j13, LCNT
+  jld j1, j13, WOKN
+  jsub j1, j2, j1
+  jjz j1, l_skip
+  jld j1, j13, AWOKL
+  jldi j3, 3
+  jshl j3, j2, j3
+  jadd j1, j1, j3
+  jld j1, j1, 0                 ; the piece
+  jldi j3, 1
+  jadd j2, j2, j3
+  jst j2, j13, LCNT
     jldi j13, 3
     jshl j3, j1, j13
     jldi j13, 0
@@ -974,10 +1175,7 @@ s_done:
     jjz j13, ln_next
     jcall conserve
   ln_next:
-    jldi j13, 1
-    jadd j1, j1, j13
-    jsub j2, j2, j13
-  jwend
+  jjmp ln_top
 l_skip:
   jret
 
