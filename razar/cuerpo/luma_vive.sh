@@ -48,14 +48,14 @@ while :; do
   wait "$cuida"; como=$?
   wait
   # A FALL WITH A CHANGE OF HER CODE (gen_leer.py: HER FIFTH MOVE): she ended, not by her sign, within 90 seconds
-  # (PW_FALL: criterion) of being born with a change of her code being tried. Her house is given back as it was
-  # before it ("foto", luma.sh), the change is marked to be taken out (state 3), and she is woken without it.
+  # (PW_FALL: criterion) of being born with a change of her code being tried. THE DIFF IS THE BACKUP (the Capitan,
+  # 2026-12-10): the change is marked to be taken out (state 3) and she is woken without it. Her house is not copied
+  # nor given back: what she lived stays.
   prueba="$carpeta/casa/$(etiqueta codigo-prueba)"
   e=$(od -An -tu8 -N 8 "$prueba" 2>/dev/null | tr -d ' \n'); naci=$(cat "$carpeta/naci" 2>/dev/null || echo 0)
-  if [ "$como" -eq 0 ] && { [ "$e" = 1 ] || [ "$e" = 2 ]; } && [ -d "$carpeta/foto" ] && [ $(( $(date +%s) - naci )) -lt 90 ]; then
-    robocopy "$(cygpath -w "$carpeta/foto")" "$(cygpath -w "$carpeta/casa")" //MIR //R:1 //W:1 //NFL //NDL //NJH //NJS //NP > /dev/null
+  if [ "$como" -eq 0 ] && { [ "$e" = 1 ] || [ "$e" = 2 ]; } && [ $(( $(date +%s) - naci )) -lt 90 ]; then
     { printf '\003'; printf '\0\0\0\0\0\0\0'; } | dd of="$prueba" bs=1 conv=notrunc 2>/dev/null
-    echo "$(date '+%F %T') cayo con un cambio de su codigo: su casa vuelve a la foto y renace sin el" >> "$carpeta/codigo.estado"
+    echo "$(date '+%F %T') cayo con un cambio de su codigo: se revierte y renace sin el" >> "$carpeta/codigo.estado"
     continue
   fi
   if [ "$como" -ne 3 ]; then

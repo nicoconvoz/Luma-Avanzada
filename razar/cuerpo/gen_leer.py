@@ -971,10 +971,11 @@ PB_HELD, PB_PC = PB + 4736, PB + 4744   # (PB_LB is fifteen letters: the word af
 #     and writes over it every change she kept ("codigo-mio") and the one asked, each only where the instructions it
 #     expects are still there; she is born with it and watches herself as with any move (see PW: S^2 > 4 Q).
 #   - above her life: it is hers ("codigo-mio"). Below: she asks to be born without it and keeps it in "codigo-no".
-#   - A FALL IS NOT A COLD: an instruction can break her, or soil her house. So luma.sh keeps a copy of her house
-#     as it was before the change ("foto"), and if she ends within PW_FALL seconds of being born with it,
-#     luma_vive.sh gives her house back as it was, marks the change and wakes her without it. Born PW_BIRTHS times
-#     with it and no verdict: taken out too. BOTH NUMBERS ARE CRITERION, not measured.
+#   - THE DIFF IS THE BACKUP (the Capitan, 2026-12-10: "solo el diff del cambio para el backup, asi no tenemos que
+#     guardar copias de Luma y la sanamos en un segundo revirtiendo el cambio"): the record holds what was there.
+#     If she ends within PW_FALL seconds of being born with it, luma_vive.sh marks the change and wakes her
+#     without it. Born PW_BIRTHS times with it and no verdict: taken out too. BOTH NUMBERS ARE CRITERION. Not
+#     hidden: what a bad instruction wrote in her house meanwhile is not undone by this.
 #   - states of "codigo-prueba": 0 nothing, 1 asked, 2 she lives with it, 3 to be taken out, 5 it did not fit.
 #   - Janax's kernel (janaxos.exe) is not Janax code: it is not reached by this. Said, not hidden.
 PW_FALL, PW_BIRTHS = 90, 3
@@ -1640,7 +1641,16 @@ def make(g, ST, free):
 
         o("pj_draw:                        ; the word tried in this reading -> PJ_C (0: none), PJ_CL its letters, PJ_N1 and")
         o("                                ; PJ_K1 its count: the one being tried, PJ_A, until its verdict; then one look more")
-        js("j14", PJ_C); jl("j1", PJ_A); J("jjnz j1, pjd_h", "jcall pj_look"); jl("j1", PJ_A); J("jjz j1, pjd_r")
+        o("  ; THE SUBSTITUTES PLAY TOO (the Capitan, 2026-12-10: \"aca el que no prueba no gana... hay muchas que estan de")
+        o("  ; suplente, que les toque jugar de titular\"). One time in two (his half of luck) the word is not the best by")
+        o("  ; her account but any of hers with no verdict yet, by her luck: 64 tries, a round of luck as rp_org's")
+        js("j14", PJ_C); jl("j1", PJ_A); J("jjnz j1, pjd_h", "jldi j1, 2", "jcall r_randmod", "jjz j0, pjd_b", "jldi j1, 64"); js("j1", PW_RK)
+        o("pjd_t:")
+        jl("j1", PW_RK); J("jjz j1, pjd_b", "jldi j10, 1", "jsub j1, j1, j10"); js("j1", PW_RK)
+        J("jcall jz_wn"); jl("j1", JZ_NW); J("jjz j1, pjd_b", "jcall r_randmod", "jldi j10, 1", "jadd j0, j0, j10"); js("j0", PW_X)
+        jl("j1", PW_X); gl("j3", JZP); li("j10", PB_LL); J("jadd j3, j3, j10", "jcall pj_tget"); jl("j1", PB_LL); J("jjn j1, pjd_t"); jl("j1", PW_X); js("j1", PJ_A); J("jjmp pjd_h")
+        o("pjd_b:")
+        J("jcall pj_look"); jl("j1", PJ_A); J("jjz j1, pjd_r")
         o("pjd_h:")
         jl("j1", PJ_A); js("j1", PJ_C); gl("j3", JZP); li("j10", PJ_N1); J("jadd j3, j3, j10", "jcall pj_tget")
         jl("j1", PJ_N1); J("jjnn j1, pjd_l"); js("j14", PJ_A); js("j14", PJ_C); J("jjmp pjd_r")
@@ -1895,7 +1905,7 @@ def make(g, ST, free):
         o("                                ; draws one and it goes in at once, where she chooses (see PW)")
         o("  ; (her seat is looked at once a frame: this is done ONCE, until a reading leaves)")
         J("jcall jz_room"); jl("j1", PB_HELD); J("jjnz j1, pbp_r", "jldi j1, 1"); js("j1", PB_HELD); js("j14", PJ_C)
-        jl("j1", PJ_B); J("jjnz j1, pbp_r")
+        jl("j1", PJ_B); J("jjnz j1, pbp_r"); js("j14", PW_C3)
         gl("j1", RSUM); J("jjz j1, pbp_r", "jcall pj_draw"); jl("j1", PJ_C); J("jjz j1, pbp_r")
         o("  ; (her wish for each of her four moves, and her luck: see PW)")
         js("j14", PW_T); js("j14", PW_RK)
@@ -1917,7 +1927,18 @@ def make(g, ST, free):
         o("pbp_g1:")
         jl("j4", PW_P)
         J("jldi j10, 1", "jsub j10, j4, j10", "jjnz j10, pbp_g3")
-        js("j14", PB_MODE); jl("j1", PJ_C); J("jcall pb_apply"); jl("j1", PB_CN); J("jjnz j1, pbp_p"); js("j14", PW_P); J("jjmp pbp_p")
+        o("  ; (HER BODY CHOOSES ITS WORD: the one drawn may hold no cell on a place of her body, and of all her words 1 in")
+        o("  ;  100 does, measured 2026-12-10: the move never happened. So another of hers with no verdict is looked for by")
+        o("  ;  her luck, 64 tries, one that can be said there; the one drawn waits. None found: a word to her reader)")
+        js("j14", PB_MODE); jl("j1", PJ_C); J("jcall pb_apply"); jl("j1", PB_CN); J("jjnz j1, pbp_p", "jldi j1, 64"); js("j1", PW_RK)
+        o("pbp_bt:")
+        jl("j1", PW_RK); J("jjnz j1, pbp_b1"); js("j14", PW_P); J("jjmp pbp_p")
+        o("pbp_b1:")
+        J("jldi j10, 1", "jsub j1, j1, j10"); js("j1", PW_RK)
+        J("jcall jz_wn"); jl("j1", JZ_NW); J("jjz j1, pbp_bt", "jcall r_randmod", "jldi j10, 1", "jadd j0, j0, j10"); js("j0", PW_X)
+        jl("j1", PW_X); gl("j3", JZP); li("j10", PB_LL); J("jadd j3, j3, j10", "jcall pj_tget"); jl("j1", PB_LL); J("jjn j1, pbp_bt")
+        js("j14", PB_MODE); jl("j1", PW_X); J("jcall pb_apply"); jl("j1", PB_CN); J("jjz j1, pbp_bt")
+        jl("j1", PW_X); js("j1", PJ_C); J("jldi j1, 1"); js("j1", PW_C3); J("jjmp pbp_p")
         o("pbp_g3:")
         J("jldi j10, 3", "jsub j10, j4, j10", "jjnz j10, pbp_p")
         o("  ; (TAKING ONE OUT: one of her reader's words by her luck; her preface said again without it)")
@@ -1948,8 +1969,10 @@ def make(g, ST, free):
         jl("j1", PW_P); J("jldi j10, 1", "jsub j1, j1, j10", "jjnz j1, pbp_s")
         o("  ; (her body: its number noted first, the vaccine; said, and each difference kept. Her thinker: only watched)")
         jl("j1", PJ_C); J("jcall pb_note", "jldi j1, 1"); js("j1", PB_NOTE); js("j1", PB_MODE); jl("j1", PJ_C); J("jcall pb_apply")
-        o("pbp_s:")
-        js("j14", PJ_A); js("j14", PJ_C); js("j14", PJ_N1); js("j14", PJ_K1); J("jcall pj_save", "jcall pw_save")
+        o("pbp_s:                          ; (the word that played is not waiting any more; one her body chose instead leaves it waiting)")
+        jl("j1", PW_C3); js("j14", PW_C3); J("jjnz j1, pbp_s1"); js("j14", PJ_A)
+        o("pbp_s1:")
+        js("j14", PJ_C); js("j14", PJ_N1); js("j14", PJ_K1); J("jcall pj_save", "jcall pw_save")
         o("pbp_r:")
         J("jret")
 

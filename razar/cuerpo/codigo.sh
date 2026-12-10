@@ -2,9 +2,11 @@
 # codigo.sh, read by luma.sh: HER OWN CODE (gen_leer.py: HER FIFTH MOVE). She is built as her source says
 # ("luma.limpio"), and over it is written every change of her code she kept ("codigo-mio") and the one she asked for
 # ("codigo-prueba", states 1 and 2): each only where the instructions it expects are still there (her source may have
-# changed since: then it waits, it is not forced). Before a change is tried for the first time her house is copied as
-# it is ("foto"): a fall gives it back (luma_vive.sh). A record is 160 bytes: state, place (an instruction is four
-# bytes), how many, the eight instructions that were there, the eight she puts.
+# changed since: then it waits, it is not forced). THE DIFF IS THE BACKUP (the Capitan, 2026-12-10: "solo el diff del
+# cambio para el backup, asi no tenemos que guardar copias de Luma y la sanamos en un segundo revirtiendo el
+# cambio"): the record holds what was there, so taking it back is not writing it. No copy of her house is made.
+# A record is 160 bytes: state, place (an instruction is four bytes), how many, the eight instructions that were
+# there, the eight she puts.
 q8() { od -An -tu8 -j "$2" -N 8 "$1" 2>/dev/null | tr -d ' \n'; }
 byte() { printf "\x$(printf '%02x' "$1")"; }
 estado() { { byte "$2"; byte 0; byte 0; byte 0; byte 0; byte 0; byte 0; byte 0; } | dd of="$1" bs=1 conv=notrunc 2>/dev/null; }
@@ -35,9 +37,6 @@ codigo() {                          # codigo <folder>: her bin as she is to be b
   fi
   e=$(q8 "$prueba" 0)
   if [ "$e" = 1 ] || [ "$e" = 2 ]; then
-    if [ "$e" = 1 ]; then
-      robocopy "$(cygpath -w "$carpeta/casa")" "$(cygpath -w "$carpeta/foto")" //MIR //R:1 //W:1 //NFL //NDL //NJH //NJS //NP > /dev/null
-    fi
     aplica "$t" "$prueba" 0 || estado "$prueba" 5
   fi
   cmp -s "$t" "$carpeta/bin/luma.bin" || cp "$t" "$carpeta/bin/luma.bin"
