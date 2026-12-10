@@ -938,6 +938,13 @@ PB_HELD, PB_PC = PB + 4736, PB + 4744   # (PB_LB is fifteen letters: the word af
 #   - NOT HIDDEN: with no word her readings also wander, so one word in some stays or leaves by luck (a walk crosses
 #     two spreads sooner or later); and her books change under it. It is his choice: a cold, not a hospital.
 #   - she sleeps with a word in her body not judged yet: it is set aside (-3), not her antibody (nothing was seen).
+#   - HER SURPRISE IS SEEN WITH ITS PEAKS (the Capitan, 2026-12-09: "la estas promediando y no viendo los picos").
+#     Measured that day on her own readings: with her words in, her median surprise did not move (-416, -421) while
+#     her readings above +4096 went from 2,7 % to 7,3 %: "in her favour or not" is blind to that. What a reading
+#     gives is now HOW MANY BITS its surprise takes, with its sign (+9000 is 14, +1 is 1, -500 is -9; a reading that
+#     broke is the floor, -63), kept as that plus 64 so it is never below zero, in sixteenths, less her life's mean
+#     of the same (PJ_TA: its sum and count). Each doubling counts one more: a peak weighs, and a giant (she has had
+#     +46 million) cannot drown all the rest as its raw value would.
 # Kept in "prefacio-lugar": {her harmony's sum and count, the place and the word being watched, its readings and the
 # ones in her favour, S and Q of each, each place's words that stayed, each place's words put, what was said in her
 # body before this (her preface then: it is said there at every birth, as it was), that this was begun}.
@@ -1379,7 +1386,7 @@ def make(g, ST, free):
         gl("j1", RKIND); J("jldi j10, 1", "jsub j1, j1, j10", "jjnz j1, jzn_r")
         o("  ; (a reading that broke has no surprise, and it is counted all the same for her preface, as one that was not in")
         o("  ;  her favour: or a word that breaks nine readings of ten would be known by the tenth alone)")
-        gl("j1", RSC); li("j2", BAD); J("jsub j1, j1, j2", "jjnz j1, jzn_ok", "jcall jz_room", "jldi j1, -1"); js("j1", JZ_D); J("jcall pj_count", "jjmp jzn_r")
+        gl("j1", RSC); li("j2", BAD); J("jsub j1, j1, j2", "jjnz j1, jzn_ok", "jcall jz_room"); li("j1", -(1 << 62)); js("j1", JZ_D); J("jcall pj_count", "jjmp jzn_r")
         o("jzn_ok:")
         gl("j1", JZOK); J("jjz j1, jzn_r"); gl("j1", JZDEV); J("jjn j1, jzn_r", "jjz j1, jzn_r")
         J("jcall jz_room"); jl("j1", JZ_DEAD); J("jjnz j1, jzn_r", "jcall jz_grow")
@@ -1591,14 +1598,28 @@ def make(g, ST, free):
         o("                                ; watching in herself, if one is (see PW), and counted in her life")
         jl("j2", JZ_D); J("jldi j4, 0", "jjn j2, pjc_a", "jjz j2, pjc_a", "jldi j4, 1")
         o("pjc_a:")
-        js("j4", PW_T); jl("j1", PJ_B); J("jjz j1, pjc_l")
+        js("j4", PW_T)
+        o("  ; (the bits its surprise takes, with its sign, plus 64: see PW)")
+        jl("j1", JZ_D); J("jldi j3, 0", "jjnn j1, pjc_b0", "jsub j1, j14, j1", "jldi j3, 1")
+        o("pjc_b0:")
+        J("jldi j2, 0", "jldi j10, 1")
+        o("pjc_b1:")
+        J("jjz j1, pjc_b2", "jshr j1, j1, j10", "jadd j2, j2, j10", "jjmp pjc_b1")
+        o("pjc_b2:")
+        J("jjz j3, pjc_b3", "jsub j2, j14, j2")
+        o("pjc_b3:")
+        J("jldi j10, 64", "jadd j2, j2, j10"); js("j2", PW_X)
+        jl("j1", PJ_B); J("jjz j1, pjc_l")
         jl("j1", PW_N); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", PW_N); jl("j1", PW_G); jl("j4", PW_T); J("jadd j1, j1, j4"); js("j1", PW_G)
-        jl("j3", PJ_N0); J("jjz j3, pjc_l"); jl("j2", PJ_K0); J("jldi j10, 10", "jshl j2, j2, j10", "jdiv j2, j2, j3"); jl("j1", PW_T); J("jshl j1, j1, j10", "jsub j1, j1, j2")
+        jl("j3", PJ_TA + 8); J("jjz j3, pjc_l"); jl("j2", PJ_TA); J("jldi j10, 4", "jshl j2, j2, j10", "jdiv j2, j2, j3"); jl("j1", PW_X); J("jshl j1, j1, j10", "jsub j1, j1, j2")
         jl("j2", PW_S2); J("jadd j2, j2, j1"); js("j2", PW_S2); J("jmul j1, j1, j1"); jl("j2", PW_Q2); J("jadd j2, j2, j1"); js("j2", PW_Q2)
         o("pjc_l:                          ; (her life is kept short: past 65,536 readings both counts are halved)")
         jl("j1", PJ_N0); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", PJ_N0); jl("j2", PJ_K0); jl("j4", PW_T); J("jadd j2, j2, j4"); js("j2", PJ_K0)
         J("jldi j10, 16", "jshr j3, j1, j10", "jjz j3, pjc_v", "jldi j10, 1", "jshr j1, j1, j10", "jshr j2, j2, j10"); js("j1", PJ_N0); js("j2", PJ_K0)
         o("pjc_v:")
+        jl("j1", PJ_TA); jl("j2", PW_X); J("jadd j1, j1, j2"); js("j1", PJ_TA); jl("j2", PJ_TA + 8); J("jldi j10, 1", "jadd j2, j2, j10"); js("j2", PJ_TA + 8)
+        J("jldi j10, 16", "jshr j3, j2, j10", "jjz j3, pjc_w", "jldi j10, 1", "jshr j1, j1, j10", "jshr j2, j2, j10"); js("j1", PJ_TA); js("j2", PJ_TA + 8)
+        o("pjc_w:")
         J("jcall pw_v", "jcall pj_save", "jcall pw_save", "jret")
 
         o("pj_harm:                        ; her harmony in the thought just read (JZ_DE, if JZ_HASE): the same, see PW")
