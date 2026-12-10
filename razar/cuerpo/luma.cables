@@ -193,6 +193,7 @@ pjaccept
 pjback
 pjcount
 pjdraw
+pjharm
 pjlook
 pjreject
 pjsave
@@ -200,6 +201,8 @@ pjsay
 pjtget
 pjtput
 pnasend
+pwsave
+pwv
 rabsorb
 ralloc
 ranchor
