@@ -54,6 +54,17 @@ WOKN  = 2C8h
 PSLEN = 2D0h                    ; the greetings of the song before (the waves to clean)
 FRESH = 2D8h                    ; 1 once every table was filled whole (the first song)
 LCNT  = 2E0h                    ; learning: which of AWOKL
+; RUSSIAN DOLLS (the Capitan, 2026-12-10: "dale un tamano maximo y mete un cubo mas pequeno dentro y otro mas pequeno
+; dentro, como las munecas rusas: si con una capacidad no alcanza se abre una frontera mas, hasta que alcance"). It is
+; born the largest it can be, and only an inner cube of it is open: the pieces whose x, y and z are all below LIM. The
+; dolls share the floor (z = 0: where a thing is said stays where it was when one more opens) and one corner; the top
+; face that answers is the layer z = LIM - 1. A closed piece is as one past the edge: nobody tells it anything, nobody
+; counts it as a neighbor, nothing is learned towards it. Order 8 opens it to the side in its bits 16..23: nothing is
+; born again, and what the inner cube learned stays. Born, it is whole (LIM = n): the school it always was.
+LIM   = 2E8h                    ; the side that is open
+ASHELL = 2F0h                   ; the doll each piece belongs to: the largest of its x, y, z (a byte each)
+AZ    = 2F8h                    ; its layer, z (a byte each)
+PTOPW = 300h                    ; the words the answer before took (the ones to clean)
 ; Where each table is, in its room (addresses):
 AW    = 200h                    ; weights: piece i, direction d at AW + i*8 + d (one byte each)
 ARATE = 208h                    ; one byte per piece
@@ -95,6 +106,9 @@ jwhile j15
   jldi j3, 7
   jsub j3, j1, j3
   jjz j3, c_how
+  jldi j3, 8
+  jsub j3, j1, j3
+  jjz j3, c_open
   jldi j3, 6
   jsub j3, j1, j3
   jjnz j3, c_end
@@ -125,6 +139,24 @@ jwhile j15
   jjmp c_next
 c_born:
   jcall born
+  jjmp c_next
+c_open:                         ; order 8: open to the side in bits 16..23 (2 at least, its whole side at most)
+  jldi j3, 16
+  jshr j4, j2, j3
+  jldi j3, 0FFh
+  jand j4, j4, j3
+  jldi j13, 0
+  jldi j3, 2
+  jsub j5, j4, j3
+  jjnn j5, co_1
+  jadd j4, j3, j13
+co_1:
+  jld j3, j13, NN
+  jsub j5, j3, j4
+  jjnn j5, co_2
+  jadd j4, j3, j13
+co_2:
+  jst j4, j13, LIM
   jjmp c_next
 c_how:
   jcall how
@@ -207,14 +239,16 @@ born:
   jadd j7, j7, j3
   jst j7, j13, APUSH
   jadd j7, j7, j3
-  jst j7, j13, ATOP
+  jst j7, j13, ATOP             ; (the top faces, a bit each: step t, top piece j at bit t * n^2 + j, as it answers)
   jld j3, j13, TMAX
   jld j4, j13, N2
   jmul j3, j3, j4
-  jldi j4, 7
+  jldi j4, 63
   jadd j3, j3, j4
-  jldi j4, 0FFF8h
-  jand j3, j3, j4
+  jldi j4, 6
+  jshr j3, j3, j4
+  jldi j4, 3
+  jshl j3, j3, j4
   jadd j7, j7, j3
   jst j7, j13, ABORN
   jadd j7, j7, j9
@@ -225,9 +259,16 @@ born:
   jst j7, j13, ATOUCH
   jadd j7, j7, j9
   jst j7, j13, AWOKL
+  jadd j7, j7, j9
+  jst j7, j13, ASHELL           ; (its dolls: a byte per piece each)
+  jadd j7, j7, j8
+  jst j7, j13, AZ
   jst j13, j13, FRESH
   jst j13, j13, WOKN
-  jadd j11, j7, j9              ; all of it. A child's request for memory waits for its mother's signature, so it
+  jst j13, j13, PTOPW
+  jld j3, j13, NN
+  jst j3, j13, LIM              ; born whole
+  jadd j11, j7, j8              ; all of it. A child's request for memory waits for its mother's signature, so it
   jldi j1, 0                    ; asks her: it says how much it needs (0: the room it has is enough) and she builds
   jst j11, j1, NEED             ; the room and moves it here (request 23); it takes it (request 25) when she says so
   jld j2, j1, HAVE
@@ -264,6 +305,17 @@ b_kept:
   jwend
   jldi j2, AACT                 ; and its four lists
   jldi j3, 4
+  jwhile j3
+    jld j4, j2, 0
+    jadd j4, j4, j13
+    jst j4, j2, 0
+    jldi j4, 8
+    jadd j2, j2, j4
+    jldi j4, 1
+    jsub j3, j3, j4
+  jwend
+  jldi j2, ASHELL               ; and its dolls
+  jldi j3, 2
   jwhile j3
     jld j4, j2, 0
     jadd j4, j4, j13
@@ -323,6 +375,21 @@ b_kept:
     jld j9, j13, ANCNT
     jadd j9, j9, j1
     jstb j10, j9, 0
+    jadd j9, j5, j13            ; its doll: the largest of x, y, z; and its layer
+    jsub j10, j9, j6
+    jjnn j10, nb_s1
+    jadd j9, j6, j13
+  nb_s1:
+    jsub j10, j9, j7
+    jjnn j10, nb_s2
+    jadd j9, j7, j13
+  nb_s2:
+    jld j10, j13, ASHELL
+    jadd j10, j10, j1
+    jstb j9, j10, 0
+    jld j10, j13, AZ
+    jadd j10, j10, j1
+    jstb j7, j10, 0
     jldi j9, 1
     jadd j1, j1, j9
     jsub j2, j2, j9
@@ -699,6 +766,17 @@ sing:
   jld j2, j13, PP
   jldi j3, 0
   jcall0 j13, fillb
+  jld j1, j13, ATOP             ; (and its answers)
+  jld j2, j13, TMAX
+  jld j3, j13, N2
+  jmul j2, j2, j3
+  jldi j3, 63
+  jadd j2, j2, j3
+  jldi j3, 6
+  jshr j2, j2, j3
+  jldi j3, 0
+  jcall0 j13, fillq
+  jst j13, j13, PTOPW
   jldi j1, 1
   jst j1, j13, FRESH
   jjmp sg_go
@@ -741,6 +819,10 @@ sg_n:
   jjmp sg_p
 sg_go:
   jldi j13, 0
+  jld j1, j13, ATOP             ; (the answer before, cleaned: only the words it took)
+  jld j2, j13, PTOPW
+  jldi j3, 0
+  jcall0 j13, fillq
   jst j13, j13, WOKN
   jst j13, j13, ACTN
   jst j13, j13, TCUR
@@ -761,28 +843,38 @@ s_step:
   jsar j5, j5, j7
   jjz j5, s_done
 s_go:
-  jld j6, j13, TCUR             ; this step's top face (to answer): nobody yet
+  jld j6, j13, TCUR             ; this step's top face (to answer): the layer z = LIM - 1 of the open doll
   jld j7, j13, N2
-  jmul j1, j6, j7
-  jld j2, j13, ATOP
-  jadd j1, j1, j2
-  jadd j9, j1, j13              ; (its row, kept)
-  jadd j2, j7, j13
-  jldi j3, 0
-  jcall0 j13, fillb
+  jmul j9, j6, j7
+  jld j4, j13, LIM
+  jldi j10, 1
+  jsub j4, j4, j10              ; (j4 = that layer)
+  jmul j2, j4, j7
+  jsub j9, j9, j2               ; (a piece i of it is the bit j9 + i)
   jld j1, j13, AACT             ; each one awake now: on the top face it answers; awake for the first time, noted
   jld j3, j13, ACTN
 sx_a:
   jjz j3, sx_ad
   jld j5, j1, 0
-  jld j7, j13, SINK
-  jsub j8, j5, j7
+  jld j7, j13, AZ
+  jadd j7, j7, j5
+  jldb j7, j7, 0
+  jsub j7, j7, j4
+  jjnz j7, sx_low
+  jadd j8, j9, j5               ; on the top face: its bit
+  jldi j10, 6
+  jshr j11, j8, j10
+  jldi j10, 3
+  jshl j11, j11, j10
+  jld j12, j13, ATOP
+  jadd j11, j11, j12
   jldi j10, 63
-  jsar j10, j8, j10
-  jjnz j10, sx_low
-  jadd j10, j9, j8
-  jldi j11, 1
-  jstb j11, j10, 0
+  jand j8, j8, j10
+  jldi j10, 1
+  jshl j10, j10, j8
+  jld j12, j11, 0
+  jor j12, j12, j10
+  jst j12, j11, 0
 sx_low:
   jldi j10, 3
   jshl j10, j5, j10
@@ -824,10 +916,13 @@ sx_w:
 sx_i:
   jjz j3, sx_id
   jld j5, j2, 0                 ; piece i
-  jld j7, j13, SINK
-  jsub j7, j5, j7
-  jldi j8, 63
-  jsar j7, j7, j8
+  jld j7, j13, AZ
+  jadd j7, j7, j5
+  jldb j7, j7, 0
+  jld j8, j13, LIM
+  jsub j7, j8, j7
+  jldi j8, 1
+  jsub j7, j7, j8
   jjz j7, sx_in                 ; the top face does not push
   jld j7, j13, ANOW
   jld j8, j13, WORD
@@ -849,6 +944,14 @@ sx_d:
   jldi j8, 63
   jsar j8, j7, j8
   jjnz j8, sx_dn                ; past the edge
+  jld j8, j13, ASHELL
+  jadd j8, j8, j7
+  jldb j8, j8, 0
+  jld j9, j13, LIM
+  jsub j8, j8, j9
+  jldi j9, 63
+  jsar j8, j8, j9
+  jjz j8, sx_dn                 ; in a doll that is not open yet
   jld j8, j13, AWOKE
   jld j9, j13, WORD
   jadd j8, j8, j9
@@ -951,9 +1054,33 @@ sx_h:
   jsub j10, j10, j11
   jjnz j10, sx_h
   jadd j8, j8, j8
-  jld j5, j13, ANCNT
-  jadd j5, j5, j4
-  jldb j7, j5, 0
+  jldi j7, 0                    ; its neighbors: the ones in the open doll
+  jldi j5, 48
+  jmul j5, j4, j5
+  jld j10, j13, ANB
+  jadd j5, j5, j10
+  jldi j10, 6
+sx_k:
+  jld j11, j5, 0
+  jldi j12, 63
+  jsar j12, j11, j12
+  jjnz j12, sx_kn
+  jld j12, j13, ASHELL
+  jadd j12, j12, j11
+  jldb j12, j12, 0
+  jld j11, j13, LIM
+  jsub j12, j12, j11
+  jldi j11, 63
+  jsar j12, j12, j11
+  jjz j12, sx_kn
+  jldi j11, 1
+  jadd j7, j7, j11
+sx_kn:
+  jldi j11, 8
+  jadd j5, j5, j11
+  jldi j11, 1
+  jsub j10, j10, j11
+  jjnz j10, sx_k
   jsub j7, j7, j8
   jldi j8, 63
   jsar j7, j7, j8
@@ -1121,6 +1248,15 @@ ln_top:
       jldi j14, 63
       jsar j14, j8, j14
       jjnz j14, l_next          ; past the edge
+      jldi j13, 0
+      jld j14, j13, ASHELL
+      jadd j14, j14, j8
+      jldb j14, j14, 0
+      jld j12, j13, LIM
+      jsub j14, j14, j12
+      jldi j12, 63
+      jsar j14, j14, j12
+      jjz j14, l_next           ; in a doll that is not open yet
       jldi j14, 3
       jshl j8, j8, j14
       jldi j13, 0
@@ -1189,30 +1325,23 @@ answer:
   jld j3, j13, TCUR
   jld j4, j13, N2
   jmul j3, j3, j4               ; how many bits
+  jldi j4, 63
+  jadd j3, j3, j4
+  jldi j4, 6
+  jshr j3, j3, j4               ; the words they are in
+  jst j3, j13, PTOPW
   jld j2, j13, ATOP
-  jldi j5, 0                    ; the word being filled
-  jldi j6, 0                    ; its next bit
-  jwhile j3
-    jldb j7, j2, 0
-    jshl j7, j7, j6
-    jor j5, j5, j7
-    jldi j7, 1
-    jadd j6, j6, j7
-    jadd j2, j2, j7
-    jsub j3, j3, j7
-    jldi j7, 64
-    jsub j7, j6, j7
-    jjnz j7, a_bit
-    jldi j13, 0
-    jst j5, j13, WORD
-    jcall0 j5, say
-    jldi j6, 0
-  a_bit:
-  jwend
-  jjz j6, a_done
+an_l:
+  jjz j3, a_done
+  jld j5, j2, 0
   jldi j13, 0
   jst j5, j13, WORD
-  jcall say
+  jcall0 j13, say
+  jldi j4, 8
+  jadd j2, j2, j4
+  jldi j4, 1
+  jsub j3, j3, j4
+  jjmp an_l
 a_done:
   jret
 
