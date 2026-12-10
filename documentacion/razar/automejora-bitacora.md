@@ -332,3 +332,84 @@ jldi j12, 0
 jshi j12, 0FFFFh
 jshi j12, 0FFFFh
 ```
+
+<!-- codigo-prueba 00000B01 00000C01 001A0B01 000BCC03 -->
+### 2026-12-10 10:02 · lugar 6018 · LO PIDIÓ: renace con él y se mira
+
+- **Dónde:** `kind_report`
+- **Para qué es esa rutina** (su propio comentario): sin comentario
+
+| | instrucción | qué hace |
+|---|---|---|
+| antes | `jldi j11, 0` | pone en j11 el número 0 |
+| ahora | `jldi j11, 26` | pone en j11 el número 26 |
+| antes | `jldi j12, 0` | pone en j12 el número 0 |
+| ahora | `jsub j12, j12, j11` | j12 = j12 − j11 |
+
+Lo de alrededor:
+
+```
+jldi j2, 10
+jst j2, j1, TOPN
+jwhile j2
+jldi j1, 0                  ; the piece that saves the most bits left in this kind
+    >>> acá <<<
+jldi j9, 0
+jld j10, j1, ROOMD             ; (every place of the differences' table)
+jld j10, j10, 8
+jldi j2, 1
+```
+
+<!-- codigo-prueba 00021103 019F0601 10000101 00012203 -->
+### 2026-12-10 10:11 · lugar 76821 · LO PIDIÓ: renace con él y se mira
+
+- **Dónde:** `bu_wkeep` (paso `bzk_n`)
+- **Para qué es esa rutina** (su propio comentario): the line that ends at BP (from BLS) is kept as the place of the walk W_Q
+
+| | instrucción | qué hace |
+|---|---|---|
+| antes | `jsub j1, j1, j2` | j1 = j1 − j2 |
+| ahora | `jldi j1, 4096` | pone en j1 el número 4096 |
+| antes | `jldi j6, 415` | pone en j6 el número 415 |
+| ahora | `jsub j2, j2, j1` | j2 = j2 − j1 |
+
+Lo de alrededor:
+
+```
+jld j1, j6, 07F00h
+jldi j6, 019Fh
+jshi j6, 0
+jld j2, j6, 07F28h
+    >>> acá <<<
+jshi j6, 0
+jld j6, j6, 07FF8h
+jst j1, j6, 16
+jldi j10, 16
+```
+
+<!-- codigo-mio 00000B01 00000C01 001A0B01 000BCC03 -->
+### 2026-12-10 10:11 · lugar 6018 · ES SUYO: se lo quedó
+
+- **Dónde:** `kind_report`
+- **Para qué es esa rutina** (su propio comentario): sin comentario
+
+| | instrucción | qué hace |
+|---|---|---|
+| antes | `jldi j11, 0` | pone en j11 el número 0 |
+| ahora | `jldi j11, 26` | pone en j11 el número 26 |
+| antes | `jldi j12, 0` | pone en j12 el número 0 |
+| ahora | `jsub j12, j12, j11` | j12 = j12 − j11 |
+
+Lo de alrededor:
+
+```
+jldi j2, 10
+jst j2, j1, TOPN
+jwhile j2
+jldi j1, 0                  ; the piece that saves the most bits left in this kind
+    >>> acá <<<
+jldi j9, 0
+jld j10, j1, ROOMD             ; (every place of the differences' table)
+jld j10, j10, 8
+jldi j2, 1
+```
