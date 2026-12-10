@@ -1,7 +1,7 @@
-# Qué cubre cada licencia (borrador)
+# Qué cubre cada licencia
 
 Este repositorio es **Janax y Razar v8.39**, que es y sigue siendo **Apache 2.0**, más lo que se construyó encima en
-el laboratorio. La BUSL-1.1 propuesta cubre **sólo lo de encima**. Punto de partida: el commit `3e6d047`.
+el laboratorio. La [BUSL-1.1](LICENSE-BUSL) cubre **sólo lo de encima**. Punto de partida: el commit `3e6d047`.
 
 ## Sigue siendo Apache 2.0
 
@@ -10,7 +10,7 @@ lo ya publicado, y el manifiesto del proyecto lo dice.
 
 También lo que se publicó después en el Janax público: `documentacion/idioma/tabla-de-instrucciones.md`.
 
-## Quedaría bajo BUSL-1.1
+## Está bajo BUSL-1.1
 
 **Archivos nuevos, enteros:**
 

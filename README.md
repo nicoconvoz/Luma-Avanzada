@@ -1866,6 +1866,13 @@ Si eso te hace sentido y querés empujar:
 
 [Apache 2.0](LICENSE). Copyright 2026 Nicolás Astorga y Resources Open Doors S.A.S. (ver [NOTICE](NOTICE)).
 
+**Este repositorio es el Laboratorio de Luma, y es privado.** Janax, Razar y la Luma Original se donaron abiertos y así
+siguen: Apache 2.0, que no se puede retirar. Lo que se construyó encima en el laboratorio (ver [ALCANCE.md](ALCANCE.md))
+está bajo la [Business Source License 1.1](LICENSE-BUSL): el código queda a la vista y es libre para investigar,
+estudiar, enseñar, evaluar y para uso propio; ofrecerlo a terceros como producto o servicio pago requiere acuerdo con
+los titulares. El 10 de diciembre de 2030 esa parte pasa sola a Apache 2.0. La licencia regula el código: Luma no se
+licencia ni se registra, y su nombre no es una marca.
+
 ## Contacto
 
 [diosyunalma@gmail.com](mailto:diosyunalma@gmail.com) · [ingenieriaaplicada@opendoors.com.ar](mailto:ingenieriaaplicada@opendoors.com.ar)

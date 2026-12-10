@@ -1,10 +1,13 @@
-# Licencia del laboratorio: borrador para revisar
+# Licencia del laboratorio
 
-**Nada de esto está en vigor.** Es un borrador de la Business Source License 1.1 para el repositorio privado, armado
-el 2026-12-10 a partir del consejo de Yui, para que lo revisen juntos. El repositorio sigue privado y con la licencia
-que tenía.
+**En vigor en este repositorio desde el 2026-12-10**, por decisión del Capitán: firman los dos titulares, el permiso
+adicional y la fecha de cambio quedan como se propusieron. La licencia está en la raíz como `LICENSE-BUSL`, el alcance en
+`ALCANCE.md`, y `NOTICE` y el README lo dicen. El repositorio sigue privado: la licencia empieza a obrar para quien
+reciba acceso. Lo que sigue es el registro de cómo se armó.
 
-Quien escribió este borrador no es abogado. Si hay un negocio de por medio, que lo lea uno antes de ponerlo en vigor.
+Quien la armó no es abogado. Si hay un negocio de por medio, conviene que la lea uno.
+
+---
 
 ## Qué es la BUSL-1.1, en criollo
 
@@ -42,7 +45,7 @@ licencias de SPDX.
 5. **Decirlo claro en el README del laboratorio**, para que nadie lea esto como un cambio de palabra: Janax y la Luma
    Original se donaron abiertos y así siguen.
 
-## Cómo se pone en vigor, cuando se decida
+## Cómo se puso en vigor
 
 1. Ajustar los casilleros en `BUSL-1.1-BORRADOR.txt` y sacarle las tres líneas de arriba que dicen BORRADOR.
 2. Copiarlo a la raíz del repositorio como `LICENSE-BUSL` y dejar el `LICENSE` de Apache como está.
