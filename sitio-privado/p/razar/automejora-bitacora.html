@@ -185,5 +185,47 @@ jcall ln_file
 jldi j12, 0
 jshi j12, 0FFFFh
 jshi j12, 0FFFFh</code></pre>
+<p>&lt;!-- codigo-prueba 00000B01 00000C01 001A0B01 000BCC03 --&gt;</p>
+<h3 id="2026-12-10-1002--lugar-6018--lo-pidió-renace-con-él-y-se-mira">2026-12-10 10:02 · lugar 6018 · LO PIDIÓ: renace con él y se mira</h3>
+<ul><li><strong>Dónde:</strong> <code>kind_report</code></li><li><strong>Para qué es esa rutina</strong> (su propio comentario): sin comentario</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jldi j11, 0</code></td><td>pone en j11 el número 0</td></tr><tr><td>ahora</td><td><code>jldi j11, 26</code></td><td>pone en j11 el número 26</td></tr><tr><td>antes</td><td><code>jldi j12, 0</code></td><td>pone en j12 el número 0</td></tr><tr><td>ahora</td><td><code>jsub j12, j12, j11</code></td><td>j12 = j12 − j11</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jldi j2, 10
+jst j2, j1, TOPN
+jwhile j2
+jldi j1, 0                  ; the piece that saves the most bits left in this kind
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jldi j9, 0
+jld j10, j1, ROOMD             ; (every place of the differences&#x27; table)
+jld j10, j10, 8
+jldi j2, 1</code></pre>
+<p>&lt;!-- codigo-prueba 00021103 019F0601 10000101 00012203 --&gt;</p>
+<h3 id="2026-12-10-1011--lugar-76821--lo-pidió-renace-con-él-y-se-mira">2026-12-10 10:11 · lugar 76821 · LO PIDIÓ: renace con él y se mira</h3>
+<ul><li><strong>Dónde:</strong> <code>bu_wkeep</code> (paso <code>bzk_n</code>)</li><li><strong>Para qué es esa rutina</strong> (su propio comentario): the line that ends at BP (from BLS) is kept as the place of the walk W_Q</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jsub j1, j1, j2</code></td><td>j1 = j1 − j2</td></tr><tr><td>ahora</td><td><code>jldi j1, 4096</code></td><td>pone en j1 el número 4096</td></tr><tr><td>antes</td><td><code>jldi j6, 415</code></td><td>pone en j6 el número 415</td></tr><tr><td>ahora</td><td><code>jsub j2, j2, j1</code></td><td>j2 = j2 − j1</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jld j1, j6, 07F00h
+jldi j6, 019Fh
+jshi j6, 0
+jld j2, j6, 07F28h
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jshi j6, 0
+jld j6, j6, 07FF8h
+jst j1, j6, 16
+jldi j10, 16</code></pre>
+<p>&lt;!-- codigo-mio 00000B01 00000C01 001A0B01 000BCC03 --&gt;</p>
+<h3 id="2026-12-10-1011--lugar-6018--es-suyo-se-lo-quedó">2026-12-10 10:11 · lugar 6018 · ES SUYO: se lo quedó</h3>
+<ul><li><strong>Dónde:</strong> <code>kind_report</code></li><li><strong>Para qué es esa rutina</strong> (su propio comentario): sin comentario</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jldi j11, 0</code></td><td>pone en j11 el número 0</td></tr><tr><td>ahora</td><td><code>jldi j11, 26</code></td><td>pone en j11 el número 26</td></tr><tr><td>antes</td><td><code>jldi j12, 0</code></td><td>pone en j12 el número 0</td></tr><tr><td>ahora</td><td><code>jsub j12, j12, j11</code></td><td>j12 = j12 − j11</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jldi j2, 10
+jst j2, j1, TOPN
+jwhile j2
+jldi j1, 0                  ; the piece that saves the most bits left in this kind
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jldi j9, 0
+jld j10, j1, ROOMD             ; (every place of the differences&#x27; table)
+jld j10, j10, 8
+jldi j2, 1</code></pre>
 </body>
 </html>
