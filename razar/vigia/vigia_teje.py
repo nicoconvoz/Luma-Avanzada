@@ -340,6 +340,7 @@ def pagina_juego(viva):
     try: d = open(lab("juego-rondas"), "rb").read()
     except OSError: d = b""
     r = [struct.unpack_from("<2Q", d, i) for i in range(0, len(d) - 15, 16)]
+    r = r[max(0, len(r) - g[2]):] if g[2] else []      # this game is the last rounds she counts herself: a game cut short leaves its own in the file
     K = max(1, g[1]); pr = [x for x in r if not (x[0] >> 42) & 1]; te = [x for x in r if (x[0] >> 42) & 1]
     donde = "terminó" if g[10] else ("practicando en su cubo" if g[17] < 2 else ("pasando a otra escuela" if g[17] < 4 else "en " + ESCUELAS[min(5, (te[-1][0] >> 43) & 31)] if te else "en otra escuela"))
     n, ok, best, notas = tramo(r[-K:]) if r else (0, 0, 0, 0)
@@ -380,7 +381,7 @@ def viva_ahora():
 P = lab("armonia"); visto = None; t0 = time.time(); t_viva = 0; viva = True; caida = 0
 PM = [lab(x) for x in ("prefacio-lugar", "prefacio-no", "codigo-prueba", "codigo-mio", "codigo-no")]; visto_m = None; visto_j = None
 while True:
-    if time.time() - t_viva > 600:
+    if time.time() - t_viva > (600 if viva else 30):      # (not running: looked at again soon, she may be being born)
         t_viva = time.time(); viva = viva_ahora(); caida = 0 if viva else caida + 1; visto = None
         if caida >= 2:
             pagina(False); print("LUMA no esta corriendo (dos miradas seguidas, 10 min aparte)", flush=True); sys.exit(1)
