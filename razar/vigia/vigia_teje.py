@@ -128,7 +128,7 @@ ESTILO = "".join([
 
 def pestanas(aqui):
     """The tabs every page of the lookout wears: what she weaves, and how she changes herself."""
-    t = (("tejido.html", "Lo que teje"), ("mejoras.html", "Se mejora sola"))
+    t = (("tejido.html", "Lo que teje"), ("mejoras.html", "Se mejora sola"), ("juego.html", "El juego"))
     return '<nav class="tabs">' + "".join("<b>%s</b>" % n if f == aqui else '<a href="%s">%s</a>' % (f, n) for f, n in t) + "</nav>"
 
 
@@ -318,6 +318,58 @@ def pagina_mejoras(viva):
     tmp = MEJ + ".tmp"; open(tmp, "w", encoding="utf-8").write(chr(10).join(h)); os.replace(tmp, MEJ)
 
 
+# HER GAME WITH HER SCHOOL (gen_leer.py: GJ): a third page, juego.html, made again only when "juego" changed. It
+# only reads "juego" (its state) and "juego-rondas" (sixteen bytes a round).
+JUE = os.path.join(os.path.dirname(OUT), "juego.html")
+ESCUELAS = ("su cubo, otra semilla", "su cubo disperso", "su cubo jerárquico", "su cubo circular", "su cubo modular", "su cubo caótico")
+MODOS = {1: "cosas sin nombre", 2: "sus ocho formas", 3: "cosas que nunca practicó", 4: "señas que ve"}
+
+
+def tramo(rs):
+    """a stretch of rounds -> (how many, right, best run, notes a melody)"""
+    best = cur = 0
+    for a, w in rs:
+        cur = cur + 1 if (a >> 16) & 1 else 0; best = max(best, cur)
+    n = len(rs); return n, sum((a >> 16) & 1 for a, w in rs), best, (sum((a >> 24) & 0xFFFF for a, w in rs) / n if n else 0)
+
+
+def pagina_juego(viva):
+    try: b = open(lab("juego"), "rb").read()
+    except OSError: b = b""
+    b += bytes(192 - len(b)) if len(b) < 192 else b""; g = struct.unpack("<24q", b[:192])
+    try: d = open(lab("juego-rondas"), "rb").read()
+    except OSError: d = b""
+    r = [struct.unpack_from("<2Q", d, i) for i in range(0, len(d) - 15, 16)]
+    K = max(1, g[1]); pr = [x for x in r if not (x[0] >> 42) & 1]; te = [x for x in r if (x[0] >> 42) & 1]
+    donde = "terminó" if g[10] else ("practicando en su cubo" if g[17] < 2 else ("pasando a otra escuela" if g[17] < 4 else "en " + ESCUELAS[min(5, (te[-1][0] >> 43) & 31)] if te else "en otra escuela"))
+    n, ok, best, notas = tramo(r[-K:]) if r else (0, 0, 0, 0)
+    h = ['<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="refresh" content="15"><title>Vigía · el juego de Luma</title><style>',
+         ESTILO, "</style></head><body>", pestanas("juego.html"), "<h1>El juego de Luma con su escuela</h1>",
+         '<p class="sub">%s · %s · %s</p>' % (time.strftime("%d/%m %H:%M:%S"), '<b class="viva">está viva</b>' if viva else '<b class="caida">no está corriendo</b>', donde),
+         '<div class="fichas">', ficha(g[1], MODOS.get(g[0], "cosas")), ficha(g[12] or "5", "lado de su cubo"), ficha(miles(g[2]), "rondas jugadas"),
+         ficha(g[6], "aciertos seguidos", "necesita %d" % (4 * K)), ficha("%d %%" % (100 * ok // n) if n else "–", "aciertos, última vuelta"),
+         ficha(miles(int(notas)), "notas por melodía"), ficha(g[7] or "–", "ronda en que llegó"), "</div>"]
+    h.append("<h2>Por dónde va</h2><table><tr><th>etapa</th><th>rondas</th><th>aciertos</th><th>mejor racha</th><th>notas por melodía</th><th></th></tr>")
+    etapas = [("aprendiendo en su cubo", pr)] + [(ESCUELAS[i], [x for x in te if (x[0] >> 43) & 31 == i]) for i in range(6)]
+    for nombre, rs in etapas:
+        if not rs: continue
+        n, ok, best, notas = tramo(rs)
+        est = '<span class="viva">llegó</span>' if best >= 4 * K else ""
+        h.append("<tr><td>%s</td><td>%s</td><td>%d de %d (%d %%)</td><td>%d de %d</td><td>%s</td><td>%s</td></tr>" % (nombre, miles(n), ok, n, 100 * ok // n, best, 4 * K, miles(int(notas)), est))
+    h.append("</table>")
+    if r:
+        B = max(K, 1); bl = [r[i:i + B] for i in range(0, len(r), B)][-60:]
+        h.append("<h2>Aciertos por vuelta (cada %d rondas, las últimas %d vueltas)</h2>" % (B, len(bl)))
+        h.append('<div style="display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid var(--g)">')
+        for x in bl:
+            p = 100 * sum((a >> 16) & 1 for a, w in x) // len(x); otra = (x[-1][0] >> 42) & 1
+            h.append('<div title="%d %%" style="flex:1;height:%d%%;min-height:1px;background:var(--%s);border-radius:2px 2px 0 0"></div>' % (p, p, "bn" if otra else "bv"))
+        h.append('</div><p class="ley"><i style="background:var(--bv);margin-left:0"></i>aprendiendo en su cubo<i style="background:var(--bn)"></i>en otra escuela · pasá el mouse por una barra para ver el número</p>')
+    h.append('<p class="sub" style="margin-top:18px">Llega cuando acierta cada cosa cuatro veces seguidas. En las otras escuelas puede estar siendo preguntada sin '
+             'dejarla aprender, o jugando libre: lo dice la partida que se le pidió.</p></body></html>')
+    tmp = JUE + ".tmp"; open(tmp, "w", encoding="utf-8").write(chr(10).join(h)); os.replace(tmp, JUE)
+
+
 def viva_ahora():
     r = subprocess.run(["powershell", "-NoProfile", "-Command",
                         "(Get-CimInstance Win32_Process -Filter \"Name='janaxos.exe'\" | Where-Object { $_.ExecutablePath -like '%s\\*' -or $_.CommandLine -like '*%s/*' } | Measure-Object).Count" % (BIN, BIN.replace(chr(92), "/"))],
@@ -326,7 +378,7 @@ def viva_ahora():
 
 
 P = lab("armonia"); visto = None; t0 = time.time(); t_viva = 0; viva = True; caida = 0
-PM = [lab(x) for x in ("prefacio-lugar", "prefacio-no", "codigo-prueba", "codigo-mio", "codigo-no")]; visto_m = None
+PM = [lab(x) for x in ("prefacio-lugar", "prefacio-no", "codigo-prueba", "codigo-mio", "codigo-no")]; visto_m = None; visto_j = None
 while True:
     if time.time() - t_viva > 600:
         t_viva = time.time(); viva = viva_ahora(); caida = 0 if viva else caida + 1; visto = None
@@ -343,6 +395,12 @@ while True:
         visto_m = mm
         try: pagina_mejoras(viva)
         except Exception as e: print("mejoras:", repr(e), flush=True)
+    try: mj = os.path.getmtime(lab("juego"))
+    except OSError: mj = 0
+    if (mj, viva) != visto_j:
+        visto_j = (mj, viva)
+        try: pagina_juego(viva)
+        except Exception as e: print("juego:", repr(e), flush=True)
     if len(sys.argv) > 2: print("una pasada, escrita", OUT); sys.exit(0)
     if time.time() - t0 > HORAS * 3600:
         print("vigia: termino solo a las %.1f horas" % HORAS, flush=True); sys.exit(0)
