@@ -1141,6 +1141,16 @@ PW_PZL, PW_PZ = GJ + 536, GJ + 552
 # adapter.
 G5 = GJ + 576
 (G5_SI, G5_NI, G5_BUF, G5_C, G5_OFF, G5_SH, G5_LB, _g5a, G5_T, G5_HS) = (G5 + 8 * i for i in range(10))
+# SHE GOES ON FROM WHERE SHE WAS (the Capitan, 2026-12-11, after a game of a cube of side 100 was cut twice: "por que
+# tiene que empezar de 0 y no desde donde se quedo? arreglalo"). Her house kept the score of a game ("juego") and not
+# what she had learned: the names she gave and what each thing sounds like lived in her memory, so a game that was
+# cut began again. Now "juego-memoria" keeps them {K, the size of her table, its bits, how many it holds, the school
+# she is in, where its shape begins; her four rows; her table}, written at the end of every lap while she learns
+# and at the beginning of every school. Born with a game not finished and that file of the same K, she goes on: her
+# rounds, her hits, her run, her names, what she heard. Her school is born new, as always: measured the day before,
+# a school of another seed understood her 216 times of 216 with nothing learned again, so it is not kept. A school
+# she was in the middle of is begun again.
+G5_RES, G5_OFF0, G5_MLB = G5 + 80, G5 + 88, G5 + 96
 GJ_SIZE, GJ_SAVE = 576, 112                                   # (the Capitan, 2026-12-10: "ahora 32 cosas". It was made for 16,
                                                               #  the bench's largest: now her rows and her table are made
                                                               #  as she is born, the size K asks. A round's line keeps the
@@ -1323,7 +1333,7 @@ def make(g, ST, free):
         J("jst j14, j7, 0", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjnz j2, jzr_z")
         gl("j7", JZP)
         for off, t in ((JZ_LB, b"acorde"), (JZ_LB2, b"acorde-linaje"), (JZ_LB3, b"armonia"), (JZ_LB4, b"palabras-cuenta"),
-                       (PJ_LB, b"prefacio"), (PJ_LB2, b"mejoras/000000"), (PJ_LB3, b"prefacio-no"), (PJ_LB4, b"prefacio-cuenta"), (PB_LB, b"prefacio-prueba"), (PW_LB, b"prefacio-lugar"), (PW_LB2, b"cuerpo-palabras"), (PW_LB3, b"pensadora-palabras"), (PW_LB4, b"lectora-palabras"), (PW_LB5, b"dormir"), (PW_LB6, b"codigo-prueba"), (PW_LB7, b"codigo-mio"), (PW_LB8, b"codigo-no"), (GJ_LB, b"juego"), (GJ_LB2, b"juego-rondas"), (PW_PZL, b"codigo-pausa"), (G5_LB, b"estructuras")):
+                       (PJ_LB, b"prefacio"), (PJ_LB2, b"mejoras/000000"), (PJ_LB3, b"prefacio-no"), (PJ_LB4, b"prefacio-cuenta"), (PB_LB, b"prefacio-prueba"), (PW_LB, b"prefacio-lugar"), (PW_LB2, b"cuerpo-palabras"), (PW_LB3, b"pensadora-palabras"), (PW_LB4, b"lectora-palabras"), (PW_LB5, b"dormir"), (PW_LB6, b"codigo-prueba"), (PW_LB7, b"codigo-mio"), (PW_LB8, b"codigo-no"), (GJ_LB, b"juego"), (GJ_LB2, b"juego-rondas"), (PW_PZL, b"codigo-pausa"), (G5_LB, b"estructuras"), (G5_MLB, b"juego-memoria")):
             for i, ch in enumerate(t):
                 J("jldi j1, %d" % ch, "jstb j1, j7, %d" % (off + i))
         li("j1", 32 * 32 * JZ_NET + 64); J("jcall r_alloc"); js("j0", JZ_DP)
@@ -9646,8 +9656,16 @@ def make(g, ST, free):
         gl("j11", JZP); li("j10", GJ_LB); J("jadd j11, j11, j10", "jldi j12, 5", "jcall r_open"); ld("j9", "FH"); J("jjn j9, gji_off")
         J("jldi j10, 5"); gl("j11", JZP); li("j12", GJ); J("jadd j11, j11, j12", "jldi j12, %d" % GJ_SAVE, "jcall r_file", "jldi j10, 5"); gl("j11", JZP); li("j12", G3); J("jadd j11, j11, j12", "jldi j12, 80", "jcall r_file", "jldi j10, 7", "jcall r_file")
         jl("j1", GJ_DONE); J("jjnz j1, gji_off"); jl("j1", GJ_ON); J("jjz j1, gji_off"); jl("j1", GJ_K); J("jjz j1, gji_off", "jldi j10, 256", "jsub j10, j1, j10", "jjnn j10, gji_off")
+        js("j14", G5_RES); jl("j1", GJ_R); J("jjz j1, gji_new"); jl("j1", GJ_ON); J("jldi j10, 3", "jsub j1, j1, j10", "jjz j1, gji_new")
+        o("  ; (a game that was cut: she goes on, see G5_RES; a school she was in the middle of is begun again)")
+        J("jldi j1, 1"); js("j1", G5_RES)
+        for f in (GJ_ST, GJ_M, GJ_BEST, G3_TR, G5_NI, G5_BUF):
+            js("j14", f)
+        jl("j1", G3_PH); J("jjz j1, gji_z2", "jldi j1, 2"); js("j1", G3_PH); J("jjmp gji_z2")
+        o("gji_new:")
         for f in (GJ_R, GJ_ST, GJ_M, GJ_HITS, GJ_STREAK, GJ_ARR, GJ_MSG, GJ_BEST, G3_PH, G3_TR, G3_TH, G5_SI, G5_NI, G5_OFF, G5_BUF):
             js("j14", f)
+        o("gji_z2:")
         jl("j1", GJ_ON); J("jldi j10, 3", "jsub j1, j1, j10", "jjnz j1, gji_m")
         o("  ; (test 3: the things she practises and the ones she is asked, counted)")
         for f in (G3_PH, G3_TR, G3_TH, G3_TA, G3_TB, G3_I):
@@ -9697,7 +9715,37 @@ def make(g, ST, free):
         li("j1", 16 * 1024 + 64); J("jcall r_alloc"); js("j0", GJ_READ); J("jadd j7, j0, j14"); li("j2", 2 * 1024)
         o("gji_zt:")
         J("jst j14, j7, 0", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjnz j2, gji_zt")
-        li("j1", 8 * 1024 + 64); J("jcall r_alloc"); js("j0", GJ_FEAT); J("jret")
+        li("j1", 8 * 1024 + 64); J("jcall r_alloc"); js("j0", GJ_FEAT)
+        jl("j1", G5_RES); J("jjz j1, gro_r")
+        o("  ; (SHE GOES ON, see G5_RES: her rows and her table, from \"juego-memoria\")")
+        gl("j11", JZP); li("j10", G5_MLB); J("jadd j11, j11, j10", "jldi j12, 13", "jcall r_open"); ld("j9", "FH"); J("jjn j9, gro_bad")
+        js("j14", GJ_T1); J("jldi j10, 5"); gl("j11", JZP); li("j12", GJ_T1); J("jadd j11, j11, j12", "jldi j12, 8", "jcall r_file")
+        jl("j1", GJ_T1); jl("j2", GJ_K); J("jsub j1, j1, j2", "jjz j1, gro_ok", "jldi j10, 7", "jcall r_file", "jjmp gro_bad")
+        o("gro_ok:")
+        J("jldi j10, 3"); jl("j11", GJ_READ); J("jldi j12, 0", "jcall r_tocar")
+        J("jldi j10, 5"); gl("j11", JZP); li("j12", GJ_HCAP); J("jadd j11, j11, j12", "jldi j12, 24", "jcall r_file")
+        J("jldi j10, 5"); gl("j11", JZP); li("j12", G5_SI); J("jadd j11, j11, j12", "jldi j12, 8", "jcall r_file")
+        J("jldi j10, 5"); gl("j11", JZP); li("j12", G5_OFF0); J("jadd j11, j11, j12", "jldi j12, 8", "jcall r_file"); jl("j1", G5_OFF0); js("j1", G5_OFF)
+        for row in (GJ_SAY, GJ_WORD, GJ_HEARD, GJ_MISS):
+            jl("j11", row); jl("j12", GJ_K); J("jldi j10, 3", "jshl j12, j12, j10", "jldi j10, 5", "jcall r_file")
+        jl("j1", GJ_HCAP); J("jldi j10, 4", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", GJ_READ)
+        jl("j11", GJ_READ); jl("j12", GJ_HCAP); J("jldi j10, 4", "jshl j12, j12, j10", "jldi j10, 5", "jcall r_file", "jldi j10, 7", "jcall r_file", "jret")
+        o("gro_bad:                        ; (nothing kept of it, or of another game: it begins)")
+        for f in (GJ_R, GJ_HITS, GJ_STREAK, GJ_ARR, GJ_MSG, G3_PH, G3_TH, G5_SI, G5_OFF, G5_RES):
+            js("j14", f)
+        o("gro_r:")
+        J("jret")
+
+        o("gj_mem:                         ; what she learned, kept in \"juego-memoria\" (see G5_RES)")
+        gl("j11", JZP); li("j10", G5_MLB); J("jadd j11, j11, j10", "jldi j12, 13", "jcall r_open"); ld("j9", "FH"); J("jjn j9, gjm_r")
+        J("jldi j10, 38", "jldi j11, 0", "jldi j12, 0", "jcall r_file")
+        for src, size in ((GJ_K, 8), (GJ_HCAP, 24), (G5_SI, 8), (G5_OFF0, 8)):
+            J("jldi j10, 6"); gl("j11", JZP); li("j12", src); J("jadd j11, j11, j12", "jldi j12, %d" % size, "jcall r_file")
+        for row in (GJ_SAY, GJ_WORD, GJ_HEARD, GJ_MISS):
+            jl("j11", row); jl("j12", GJ_K); J("jldi j10, 3", "jshl j12, j12, j10", "jldi j10, 6", "jcall r_file")
+        jl("j11", GJ_READ); jl("j12", GJ_HCAP); J("jldi j10, 4", "jshl j12, j12, j10", "jldi j10, 6", "jcall r_file", "jldi j10, 7", "jcall r_file")
+        o("gjm_r:")
+        J("jret")
 
         o("gj_find:                        ; j1 = a thing and a note (never 0) -> j7 = its entry, or the empty one it would take;")
         o("                                ; j2 = what that entry holds (0: empty). Uses j3-j5, j8-j10")
@@ -9757,7 +9805,8 @@ def make(g, ST, free):
         jl("j1", GJ_ON); J("jldi j10, 3", "jsub j1, j1, j10", "jjnz j1, gjf_t1", "jcall g3_go", "jret")
         o("gjf_t1:")
         jl("j1", G3_PH); J("jldi j10, 2", "jsub j1, j1, j10", "jjnz j1, gjf_p3")
-        o("  ; (she arrived: a new school, from another seed, the same side)")
+        o("  ; (she arrived: a new school, from another seed, the same side; what she learned is kept first)")
+        jl("j1", G5_OFF); js("j1", G5_OFF0); J("jcall gj_mem")
         ld("j1", "RNG"); li("j2", 0xFFFF); J("jand j1, j1, j2", "jldi j10, 1", "jadd j1, j1, j10"); jl("j2", G5_SI); J("jadd j1, j1, j2", "jldi j2, 24", "jshl j1, j1, j2"); dl("j2", MU_SIDE); J("jldi j10, 16", "jshl j2, j2, j10", "jldi j10, 5", "jor j2, j2, j10",
           "jor j1, j1, j2", "jcall mu_gx", "jcall r_mus_say", "jldi j1, 1"); ds("j1", MU_ST); J("jldi j1, 3"); js("j1", G3_PH); js("j14", G3_TR); js("j14", GJ_STREAK); jl("j1", GJ_K); J("jcall r_randmod"); js("j0", G5_SH); J("jret")
         o("gjf_p3:")
@@ -9973,6 +10022,8 @@ def make(g, ST, free):
         o("gjr_e:")
         jl("j1", GJ_R); jl("j2", GJ_CEIL); J("jsub j1, j1, j2", "jjn j1, gjr_v", "jldi j1, 1"); js("j1", GJ_DONE)
         o("gjr_v:")
+        jl("j1", G3_PH); J("jjnz j1, gjr_vs"); jl("j1", GJ_R); jl("j2", GJ_K); J("jdiv j3, j1, j2", "jmul j3, j3, j2", "jsub j1, j1, j3", "jjnz j1, gjr_vs", "jcall gj_mem")
+        o("gjr_vs:")
         J("jcall gj_save")
         jl("j1", GJ_DONE); J("jjz j1, gjr_r"); js("j14", GJ_ON)
         o("gjr_r:")
