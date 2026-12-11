@@ -1085,6 +1085,13 @@ GJ_HCAP, GJ_HBITS, GJ_HUSED, GJ_FCAP, GJ_T6, GJ_T7, GJ_T8, GJ_T9, GJ_G1, GJ_G2, 
 G3 = GJ + 344
 (G3_A, G3_B, G3_H, G3_PH, G3_TR, G3_TH, G3_TA, G3_TB, G3_KT, G3_KH,
  G3_THING, G3_GA, G3_GB, G3_LO, G3_HI, G3_I, G3_WA, G3_WB, G3_OKA, G3_OKB) = (G3 + 8 * i for i in range(20))
+# TEST 4, THINGS THAT ARE SEEN (the Capitan, 2026-12-10: "hay un archivo que se llama senas, podemos usar ese?"; a
+# sheet of 54 signs Yui gave him). The things are pictures: "senas" of her house holds K of them, 64 bytes each, the
+# brightness of the picture in eight by eight (the sheet is cut outside her: razar/cuerpo/senas.py). A sign is said
+# BY WHAT SHE SEES OF IT: its print is one bit a point, brighter or not than that same picture's mean (a threshold of
+# its own, no number of this file); its three pieces are of that print, and a miss takes one again from the print
+# turned eight bits, as her living forms are said (test 2). The rest is test 1's round.
+(G4_ROW, G4_BUF, G4_LB, G4_I) = (G3 + 160 + 8 * i for i in range(4))
 GJ_SIZE, GJ_SAVE = 576, 112                                   # (the Capitan, 2026-12-10: "ahora 32 cosas". It was made for 16,
                                                               #  the bench's largest: now her rows and her table are made
                                                               #  as she is born, the size K asks. A round's line keeps the
@@ -9613,6 +9620,25 @@ def make(g, ST, free):
             jl("j1", GJ_K); J("jldi j10, 3", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", row); J("jadd j7, j0, j14"); jl("j2", GJ_K)
             o("gji_z%d:" % row)
             J("jst j14, j7, 0", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjnz j2, gji_z%d" % row)
+        jl("j1", GJ_ON); J("jldi j10, 4", "jsub j1, j1, j10", "jjnz j1, g4_no")
+        o("  ; (test 4: the print of each sign, from what is seen of it)")
+        jl("j1", GJ_K); J("jldi j10, 3", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G4_ROW); J("jldi j1, 128", "jcall r_alloc"); js("j0", G4_BUF)
+        li("j1", int.from_bytes(b"senas", "little")); js("j1", G4_LB); js("j14", G4_I)
+        gl("j11", JZP); li("j10", G4_LB); J("jadd j11, j11, j10", "jldi j12, 5", "jcall r_open"); ld("j9", "FH"); J("jjn j9, g4_no")
+        o("g4_l:")
+        jl("j1", G4_I); jl("j2", GJ_K); J("jsub j10, j1, j2", "jjnn j10, g4_c"); jl("j11", G4_BUF); J("jst j14, j11, 0", "jldi j10, 5", "jldi j12, 64", "jcall r_file")
+        jl("j7", G4_BUF); J("jldi j3, 0", "jldi j2, 64")
+        o("g4_s:")
+        J("jldb j4, j7, 0", "jadd j3, j3, j4", "jldi j10, 1", "jadd j7, j7, j10", "jsub j2, j2, j10", "jjnz j2, g4_s")
+        jl("j7", G4_BUF); J("jldi j5, 0", "jldi j2, 0")
+        o("g4_b:")
+        J("jldb j4, j7, 0", "jldi j10, 6", "jshl j4, j4, j10", "jsub j4, j4, j3", "jjn j4, g4_bn", "jjz j4, g4_bn", "jldi j10, 1", "jshl j10, j10, j2", "jor j5, j5, j10")
+        o("g4_bn:")
+        J("jldi j10, 1", "jadd j7, j7, j10", "jadd j2, j2, j10", "jldi j10, 64", "jsub j10, j2, j10", "jjnz j10, g4_b")
+        jl("j1", G4_I); gj_at("j7", G4_ROW, "j1"); J("jst j5, j7, 0"); jl("j1", G4_I); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", G4_I); J("jjmp g4_l")
+        o("g4_c:")
+        J("jldi j10, 7", "jcall r_file")
+        o("g4_no:")
         J("jldi j1, 10"); js("j1", GJ_HBITS); J("jldi j1, 1024"); js("j1", GJ_HCAP); js("j1", GJ_FCAP); js("j14", GJ_HUSED)
         li("j1", 16 * 1024 + 64); J("jcall r_alloc"); js("j0", GJ_READ); J("jadd j7, j0, j14"); li("j2", 2 * 1024)
         o("gji_zt:")
@@ -9704,7 +9730,7 @@ def make(g, ST, free):
         J("jadd j0, j9, j14", "jret")
 
         o("gj_name:                        ; the thing GJ_M is named (again): see GJ, test 1 and test 2")
-        jl("j1", GJ_ON); J("jldi j10, 2", "jsub j1, j1, j10", "jjz j1, gjn_b")
+        jl("j1", GJ_ON); J("jldi j10, 1", "jand j1, j1, j10", "jjz j1, gjn_b                ; (tests 2 and 4: said by what it is)")
         o("  ; (a word of hers: two by her luck, the one whose sentences saved more bits for their work)")
         J("jcall jz_wn"); jl("j1", JZ_NW); J("jjz j1, gjn_d", "jcall r_randmod", "jldi j10, 1", "jadd j0, j0, j10"); js("j0", GJ_T1)
         J("jadd j1, j0, j14", "jcall jz_acc_get"); jl("j1", JZ_ACC); js("j1", GJ_T2); jl("j1", JZ_ACC + 8); js("j1", GJ_T3)
@@ -9724,7 +9750,10 @@ def make(g, ST, free):
         o("gjn_d:                          ; (she has no word yet: her dice alone, as the will's)")
         li("j1", 0x7FFFFFFF); J("jcall r_randmod"); li("j10", GOLD); J("jmul j1, j0, j10"); js("j1", GJ_T5); J("jldi j2, 1", "jjmp gjn_set")
         o("gjn_b:                          ; (her living form of that number: its own print, turned eight bits a miss)")
+        jl("j1", GJ_ON); J("jldi j10, 4", "jsub j1, j1, j10", "jjnz j1, gjn_bf"); jl("j1", GJ_M); gj_at("j7", G4_ROW, "j1"); J("jld j1, j7, 0"); js("j1", GJ_T5); J("jjmp gjn_bp")
+        o("gjn_bf:")
         jl("j1", GJ_M); form_addr("j9", "j1"); J("jldi j10, %d" % F_REC, "jadd j9, j9, j10", "jcall r_rec_key", "jxor j1, j1, j2"); js("j1", GJ_T5)
+        o("gjn_bp:")
         jl("j1", GJ_M); gj_at("j7", GJ_WORD, "j1"); J("jld j2, j7, 0", "jldi j10, 3", "jshl j3, j2, j10", "jldi j10, 63", "jand j3, j3, j10", "jjz j3, gjn_5")
         jl("j1", GJ_T5); J("jshr j4, j1, j3", "jldi j10, 64", "jsub j5, j10, j3", "jshl j1, j1, j5", "jor j1, j1, j4"); js("j1", GJ_T5)
         o("gjn_5:")
@@ -9736,7 +9765,7 @@ def make(g, ST, free):
         jl("j1", GJ_T5); J("jcall gj_piezas"); js("j0", GJ_T5); jl("j1", GJ_M); gj_at("j7", GJ_SAY, "j1"); jl("j2", GJ_T5); J("jst j2, j7, 0", "jret")
         o("gjn_one:")
         jl("j1", GJ_T5); li("j10", 0xFFFF); J("jand j1, j1, j10"); jl("j10", GJ_OPEN); J("jmul j11, j10, j10", "jdiv j3, j1, j11", "jmul j3, j3, j11", "jsub j1, j1, j3", "jdiv j3, j1, j10", "jmul j11, j3, j10", "jsub j1, j1, j11"); dl("j10", MU_SIDE); J("jmul j3, j3, j10", "jadd j1, j1, j3"); js("j1", GJ_T2)
-        jl("j1", GJ_ON); J("jldi j10, 2", "jsub j1, j1, j10", "jjz j1, gjn_t", "jldi j1, 3", "jcall r_randmod", "jjmp gjn_w")
+        jl("j1", GJ_ON); J("jldi j10, 1", "jand j1, j1, j10", "jjz j1, gjn_t", "jldi j1, 3", "jcall r_randmod", "jjmp gjn_w")
         o("gjn_t:")
         jl("j1", GJ_T1); J("jldi j10, 3", "jdiv j2, j1, j10", "jmul j2, j2, j10", "jsub j0, j1, j2")
         o("gjn_w:                          ; (j0 = which of the three)")
