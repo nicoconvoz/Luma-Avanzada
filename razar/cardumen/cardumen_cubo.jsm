@@ -71,6 +71,17 @@ PTOPW = 300h                    ; the words the answer before took (the ones to 
 ; neighbors 3, 4, 5 (FFFFh: none). Every other piece is closed; the open side is 2, so the organs on the layer z = 1
 ; are the ones that answer (and do not push) and the ones on the layer z = 0 are the rest. Its weights are the ones
 ; it was born with. At most six neighbors an organ: the engine's, not the shape's.
+; THE CUBE, WIRED ANOTHER WAY (the Capitan, 2026-12-10: "con su cubo aplicarle la dispersa, la jerarquica y las demas,
+; pero siempre con el cubo: sin cubo no hay Luma"). Order 11 changes only who each piece is next to: how many pieces
+; in its bits 8..31 (all of them, in their order from 0), then two words a piece, its six neighbors in 21 bits each
+; (three a word; 1FFFFFh: none). The cube stays as it is: its side, its floor, the face that answers, its weights.
+; ITS TABLES, THE SIZE OF WHAT IS SUNG (the Capitan, 2026-12-11, asking for a cube of side 100: "no necesitamos todo
+; el cubo sino las ramificaciones de la melodia"). Its time already was of what wakes; its memory was not: it kept
+; room for 256 waves in every piece (768 bytes a piece) and for the longest song there could be (256 + n^3 steps of
+; its top face). Order 5 now says how much is sung: in its bits 10..15, the most greetings a song has (0: 256, as it
+; was), and in its bits 40..55, the most steps a song lasts (0: 256 + n^3, as it was). A song with more greetings
+; is sung with the first ones; one that lasts longer is cut there: said, not hidden. Its seed is its bits 24..39.
+WCAP  = 308h                    ; the most waves (greetings) a song has
 ; Where each table is, in its room (addresses):
 AW    = 200h                    ; weights: piece i, direction d at AW + i*8 + d (one byte each)
 ARATE = 208h                    ; one byte per piece
@@ -118,6 +129,9 @@ jwhile j15
   jldi j3, 9
   jsub j3, j1, j3
   jjz j3, c_shape
+  jldi j3, 11
+  jsub j3, j1, j3
+  jjz j3, c_wire
   jldi j3, 6
   jsub j3, j1, j3
   jjnz j3, c_end
@@ -143,12 +157,83 @@ jwhile j15
     jldi j3, 1
     jsub j4, j4, j3
   jwend
+  jldi j13, 0                   ; (more greetings than it has waves for: the first ones)
+  jld j4, j13, SLEN
+  jld j5, j13, WCAP
+  jsub j6, j5, j4
+  jldi j7, 63
+  jsar j6, j6, j7
+  jjz j6, c_fit
+  jst j5, j13, SLEN
+c_fit:
   jcall sing
   jcall answer
   jjmp c_next
 c_born:
   jcall born
   jjmp c_next
+c_wire:                         ; order 11: its cube wired another way (see THE CUBE, WIRED ANOTHER WAY)
+  jldi j3, 8
+  jshr j4, j2, j3
+  jldi j13, 0
+  jst j4, j13, HW2              ; how many pieces are left
+  jst j13, j13, ANYW            ; the piece
+cw_l:
+  jldi j13, 0
+  jld j4, j13, HW2
+  jjz j4, c_next
+  jldi j3, 1
+  jsub j4, j4, j3
+  jst j4, j13, HW2
+  jcall0 j13, hear
+  jld j2, j13, MAIL + 8
+  jst j2, j13, HW1
+  jcall0 j13, hear
+  jld j5, j13, MAIL + 8
+  jld j2, j13, HW1
+  jldi j6, 1                    ; (twenty-one ones)
+  jldi j7, 21
+  jshl j6, j6, j7
+  jldi j7, 1
+  jsub j6, j6, j7
+  jld j1, j13, ANYW
+  jldi j8, 48
+  jmul j8, j1, j8
+  jld j9, j13, ANB
+  jadd j8, j8, j9
+  jldi j10, 0
+  jldi j11, 21
+  jldi j12, 6
+cw_n:
+  jand j9, j2, j6
+  jsub j14, j9, j6
+  jjnz j14, cw_has
+  jldi j9, 0FFFFh
+  jjmp cw_put
+cw_has:
+  jldi j14, 1
+  jadd j10, j10, j14
+cw_put:
+  jst j9, j8, 0
+  jldi j14, 8
+  jadd j8, j8, j14
+  jshr j2, j2, j11
+  jldi j14, 1
+  jsub j12, j12, j14
+  jldi j14, 3
+  jsub j14, j12, j14
+  jjnz j14, cw_k
+  jadd j2, j5, j13
+cw_k:
+  jjnz j12, cw_n
+  jldi j14, 0
+  jld j9, j13, ANCNT
+  jadd j9, j9, j1
+  jstb j10, j9, 0
+  jldi j9, 1
+  jadd j1, j1, j9
+  jst j1, j13, ANYW
+  jjmp cw_l
 c_shape:                        ; order 9: its connections (see ANY SHAPE)
   jldi j3, 8
   jshr j4, j2, j3
@@ -278,7 +363,27 @@ born:
   jst j6, j13, TMAX
   jldi j3, 24
   jshr j3, j2, j3
+  jldi j1, 1                    ; (sixteen ones)
+  jldi j6, 16
+  jshl j1, j1, j6
+  jldi j6, 1
+  jsub j1, j1, j6
+  jand j3, j3, j1
   jst j3, j13, SEEDV
+  jldi j3, 40                   ; the most steps of a song, if it is said
+  jshr j3, j2, j3
+  jand j3, j3, j1
+  jjz j3, b_t
+  jst j3, j13, TMAX
+b_t:
+  jldi j3, 10                   ; the most waves, if it is said
+  jshr j3, j2, j3
+  jldi j1, 3Fh
+  jand j3, j3, j1
+  jjnz j3, b_w
+  jldi j3, 256
+b_w:
+  jst j3, j13, WCAP
   jldi j13, 0                   ; where each table goes (j7 = the size so far); a byte per piece rounded to 8
   jld j5, j13, PP
   jldi j3, 7
@@ -309,8 +414,8 @@ born:
   jst j7, j13, AUNI
   jadd j7, j7, j8
   jst j7, j13, ANOW
-  jldi j3, 8
-  jshl j3, j8, j3               ; 256 waves
+  jld j3, j13, WCAP
+  jmul j3, j8, j3               ; its waves
   jadd j7, j7, j3
   jst j7, j13, AWOKE
   jadd j7, j7, j3
@@ -811,20 +916,20 @@ sing:
   jcall0 j13, fillq
   jld j1, j13, ANOW
   jld j2, j13, PP
-  jldi j3, 8
-  jshl j2, j2, j3
+  jld j3, j13, WCAP
+  jmul j2, j2, j3
   jldi j3, 0
   jcall0 j13, fillb
   jld j1, j13, AWOKE
   jld j2, j13, PP
-  jldi j3, 8
-  jshl j2, j2, j3
+  jld j3, j13, WCAP
+  jmul j2, j2, j3
   jldi j3, 0
   jcall0 j13, fillb
   jld j1, j13, APUSH
   jld j2, j13, PP
-  jldi j3, 8
-  jshl j2, j2, j3
+  jld j3, j13, WCAP
+  jmul j2, j2, j3
   jldi j3, 0
   jcall0 j13, fillb
   jld j1, j13, AINP
@@ -920,6 +1025,12 @@ s_step:
   jsar j5, j5, j7
   jjz j5, s_done
 s_go:
+  jld j6, j13, TCUR             ; (a song that lasts longer than it has room for is cut here)
+  jld j7, j13, TMAX
+  jsub j7, j6, j7
+  jldi j8, 63
+  jsar j7, j7, j8
+  jjz j7, s_done
   jld j6, j13, TCUR             ; this step's top face (to answer): the layer z = LIM - 1 of the open doll
   jld j7, j13, N2
   jmul j9, j6, j7

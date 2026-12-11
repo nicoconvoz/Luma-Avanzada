@@ -1,105 +1,90 @@
-"""estructuras.py [side] [her house]: Yui's five schools (2026-12-10), as shapes her school can take (cardumen_cubo.jsm,
-order 9; gen_leer.py: G5). Each is made by a fixed recipe from a fixed seed, so it is the same every time. Written
-into "estructuras" of her house, and described in estructuras.json beside this file.
-  1 dispersa    37 organs, few and irregular connections
-  2 jerarquica  19 organs in three levels, connected up and down
-  3 circular    54 organs in a ring, local links and some crossed ones
-  4 modular     6 groups of 9, dense inside and few links between groups
-  5 caotica     31 organs, irregular, uneven
-THE ENGINE'S LIMITS, said (Yui: "si una estructura requiere conversiones o adaptadores, hay que registrarlos"):
-  - an organ has six neighbors at most;
-  - an organ wakes only if it is told enough and no more than half of its neighbors push it at once (her school's
-    harmony), so an organ with one neighbor never wakes: every organ here has two at least;
-  - the organs that answer do not push; they sit on the layer z = 1 of her cube's numbering and the rest on z = 0,
-    the input organs first. Her names reach a shape through the adapter of gen_leer.py (a place of her floor modulo
-    the input organs)."""
+"""estructuras.py [side] [her house]: HER CUBE, WIRED FIVE WAYS (the Capitan, 2026-12-10: "con su cubo de 48 aplicarle
+la dispersa, la jerarquica y las demas, pero siempre con el cubo"; "sin cubo no hay Luma"). The five names are Yui's;
+each is applied TO her cube: its pieces, its floor and the face that answers stay, and only who is next to whom
+changes. Written into "estructuras" of her house as her school's order 11 takes them (every piece in its order, its six
+neighbors in 21 bits each, 1FFFFFh none; the input organs given as 0: her cube, no adapter). Fixed recipes from fixed
+seeds: the same every time. The numbers of each recipe are CRITERION, not measured; said in estructuras.json.
+  1 dispersa    each link between two pieces is kept one time in two
+  2 jerarquica  the links up and down are all kept; the links sideways, one in three: levels. (It was one in eight:
+                measured 2026-12-10 with side 48, no note reached the face that answers in 3,851 rounds. A note that
+                goes out on its way up needs a way round, and sideways is where it is.)
+  3 circular    the borders are joined (x with x, y with y: a ring both ways), and one piece in fifty has one sideways
+                link changed for a piece anywhere on its layer (crossed links, one way only)
+  4 modular     six blocks (three along x, two along y, the whole height): inside a block every link; between blocks,
+                one in sixteen
+  5 caotica     every piece has its own share of links it keeps (from a fifth to all, by its luck; a link is kept by
+                the stingier of its two pieces), and one piece in twenty has a link changed for a piece anywhere
+Its weights are not touched: they are the ones the cube is born with, already uneven (0 to 255 by its seed)."""
 import json, os, random, struct, sys
 
-SIDE = int(sys.argv[1]) if len(sys.argv) > 1 else 36
+SIDE = int(sys.argv[1]) if len(sys.argv) > 1 else 48
 CASA = sys.argv[2] if len(sys.argv) > 2 else "E:/Luma/casa"
-N2 = SIDE * SIDE
+N, N2 = SIDE, SIDE * SIDE; PP = N2 * N; NONE = (1 << 21) - 1
+DIRS = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
 
 
-class Shape:
-    def __init__(self, name, n_in, n_hid, n_out):
-        self.name, self.ni, self.nh, self.no = name, n_in, n_hid, n_out
-        self.ids = list(range(n_in + n_hid)) + [N2 + k for k in range(n_out)]
-        self.nb = {i: [] for i in self.ids}
-    def inp(self, k): return k
-    def hid(self, k): return self.ni + k
-    def out(self, k): return N2 + k
-    def link(self, a, b):
-        if a == b or b in self.nb[a] or len(self.nb[a]) >= 6 or len(self.nb[b]) >= 6: return False
-        self.nb[a].append(b); self.nb[b].append(a); return True
-    def fill(self, rnd, pool):                       # nobody with fewer than two neighbors
-        for i in self.ids:
-            tries = 0
-            while len(self.nb[i]) < 2 and tries < 200:
-                self.link(i, rnd.choice(pool)); tries += 1
-    def words(self):
-        out = []
-        for i in self.ids:
-            n = self.nb[i] + [0xFFFF] * (6 - len(self.nb[i]))
-            out += [i | n[0] << 16 | n[1] << 32 | n[2] << 48, n[3] | n[4] << 16 | n[5] << 32]
-        return out
+def idx(x, y, z): return x + N * y + N2 * z
+
+
+def cube(wrap=False):
+    nb = [[NONE] * 6 for _ in range(PP)]
+    for z in range(N):
+        for y in range(N):
+            for x in range(N):
+                i = idx(x, y, z)
+                for d, (dx, dy, dz) in enumerate(DIRS):
+                    a, b, c = x + dx, y + dy, z + dz
+                    if wrap and dz == 0: a %= N; b %= N
+                    if 0 <= a < N and 0 <= b < N and 0 <= c < N: nb[i][d] = idx(a, b, c)
+    return nb
+
+
+def cut(nb, keep):                                   # keep(i, j, d) decides each link once, for both its ends
+    for i in range(PP):
+        for d in (0, 2, 4):
+            j = nb[i][d]
+            if j != NONE and not keep(i, j, d): nb[i][d] = NONE; nb[j][d + 1] = NONE
+
+
+def cross(nb, r, one_in, same_layer):
+    for i in range(PP):
+        if r.randrange(one_in) == 0:
+            d = r.randrange(4); z = i // N2
+            nb[i][d] = (z * N2 + r.randrange(N2)) if same_layer else r.randrange(PP)
 
 
 def dispersa():
-    r = random.Random(1); s = Shape("dispersa", 13, 12, 12); low = [s.inp(k) for k in range(13)] + [s.hid(k) for k in range(12)]
-    for k in range(12): s.link(s.out(k), r.choice(low))
-    for i in low:
-        for _ in range(r.choice((0, 1, 1, 2))): s.link(i, r.choice(low))
-    s.fill(r, low); return s
+    r = random.Random(1); nb = cube(); cut(nb, lambda i, j, d: r.random() < 0.5); return nb
 
 
 def jerarquica():
-    r = random.Random(2); s = Shape("jerarquica", 9, 6, 4)
-    for k in range(9):
-        for m in r.sample(range(6), 2): s.link(s.inp(k), s.hid(m))
-    for m in range(6):
-        for o in r.sample(range(4), 2): s.link(s.hid(m), s.out(o))
-    s.fill(r, [s.hid(m) for m in range(6)]); return s
+    r = random.Random(2); nb = cube(); cut(nb, lambda i, j, d: d == 4 or r.random() < 1 / 3); return nb
 
 
 def circular():
-    r = random.Random(3); s = Shape("circular", 36, 0, 18); ring = []; a = b = 0
-    for k in range(54):
-        if k % 3 == 2: ring.append(s.out(b)); b += 1
-        else: ring.append(s.inp(a)); a += 1
-    for k in range(54): s.link(ring[k], ring[(k + 1) % 54])
-    low = [x for x in ring if x < N2]
-    for _ in range(9): s.link(r.choice(low), r.choice(low))
-    s.fill(r, low); return s
+    r = random.Random(3); nb = cube(wrap=True); cross(nb, r, 50, True); return nb
 
 
 def modular():
-    r = random.Random(4); s = Shape("modular", 30, 12, 12); groups = []
-    for g in range(6):
-        groups.append([s.inp(5 * g + k) for k in range(5)] + [s.hid(2 * g + k) for k in range(2)] + [s.out(2 * g + k) for k in range(2)])
-    for grp in groups:
-        low = [x for x in grp if x < N2]
-        for i in grp:
-            for j in r.sample(low, 3): s.link(i, j)
-    for g in range(6): s.link(s.hid(2 * g), s.hid(2 * ((g + 1) % 6) + 1))
-    s.fill(r, [s.hid(k) for k in range(12)]); return s
+    r = random.Random(4); nb = cube()
+    blk = lambda i: ((i % N) * 3 // N, ((i // N) % N) * 2 // N)
+    cut(nb, lambda i, j, d: blk(i) == blk(j) or r.random() < 1 / 16); return nb
 
 
 def caotica():
-    r = random.Random(5); s = Shape("caotica", 10, 11, 10); low = [s.inp(k) for k in range(10)] + [s.hid(k) for k in range(11)]; bag = list(low)
-    for i in s.ids:
-        for _ in range(r.choice((1, 1, 2, 2, 3, 5))):
-            j = r.choice(bag)
-            if s.link(i, j): bag += [j, j] + ([i] if i < N2 else [])      # the ones with more get more
-    s.fill(r, low); return s
+    r = random.Random(5); nb = cube(); share = [0.2 + 0.8 * r.random() for _ in range(PP)]
+    cut(nb, lambda i, j, d: r.random() < min(share[i], share[j])); cross(nb, r, 20, False); return nb
 
 
-shapes = [dispersa(), jerarquica(), circular(), modular(), caotica()]
-blob = struct.pack("<Q", len(shapes)); desc = []
-for s in shapes:
-    w = s.words(); blob += struct.pack("<2Q", len(s.ids), s.ni) + struct.pack("<%dQ" % len(w), *w)
-    deg = [len(v) for v in s.nb.values()]
-    desc.append({"nombre": s.name, "organos": len(s.ids), "entradas": s.ni, "ocultos": s.nh, "salidas": s.no, "conexiones": sum(deg) // 2,
-                 "vecinos_min": min(deg), "vecinos_max": max(deg), "vecinos": {str(i): v for i, v in s.nb.items()}})
-    print("%-11s organos %2d (entran %2d, ocultos %2d, contestan %2d) conexiones %3d vecinos %d..%d" % (s.name, len(s.ids), s.ni, s.nh, s.no, sum(deg) // 2, min(deg), max(deg)))
+shapes = (("dispersa", dispersa), ("jerarquica", jerarquica), ("circular", circular), ("modular", modular), ("caotica", caotica))
+blob = struct.pack("<Q", len(shapes)); desc = []; full = sum(1 for row in cube() for v in row if v != NONE)
+for name, make in shapes:
+    nb = make(); w = []
+    for row in nb: w += [row[0] | row[1] << 21 | row[2] << 42, row[3] | row[4] << 21 | row[5] << 42]
+    blob += struct.pack("<2Q", PP, 0) + struct.pack("<%dQ" % len(w), *w)
+    deg = [sum(1 for v in row if v != NONE) for row in nb]; links = sum(deg)
+    desc.append({"nombre": name, "piezas": PP, "enlaces": links, "enlaces_del_cubo_entero": full, "parte_que_queda": round(links / full, 3),
+                 "piezas_sin_vecinos": deg.count(0), "piezas_con_un_vecino": deg.count(1)})
+    print("%-11s enlaces %7d de %7d (%3.0f %%) | piezas sin vecinos %6d | con uno solo %6d" % (name, links, full, 100 * links / full, deg.count(0), deg.count(1)))
 open(os.path.join(CASA, "estructuras".encode().hex()), "wb").write(blob)
-json.dump({"lado_del_cubo": SIDE, "escuelas": desc}, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "estructuras.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+json.dump({"lado_del_cubo": SIDE, "formas": desc}, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "estructuras.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)

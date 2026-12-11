@@ -531,6 +531,11 @@ MU_FRAMES = 1                 # frames per step: her pulse is one frame, 33 ms, 
 # 112 the label "juego"; 120 1 if this life is a game's; 128 her school's state, kept in "escuela" (56 bytes: open,
 # S, Q, the paid and the judged of her life, the judged and the paid seen in "caminos"); 192 the label "escuela";
 # 200, 208 a piece being sounded; 216 the head of "caminos"; 232 its label.
+# A GAME'S SCHOOL KEEPS ROOM FOR WHAT A GAME SINGS (cardumen_cubo.jsm: ITS TABLES, THE SIZE OF WHAT IS SUNG; the
+# Capitan, 2026-12-11: a cube of side 100): a thing is one or two words, so four waves; a melody of it, MU_GSTEPS
+# steps at most (criterion: with side 48 they lasted about a hundred; a longer one is cut, and said). Her school of
+# every day keeps its 256 waves: what she says to him can be 255 words long.
+MU_GWAVES, MU_GSTEPS = 4, 4096
 MU_MAX = 48                   # the largest side: the Capitan's ("dale un tamano maximo de 48")
 (ME_GAME, ME_OPEN, ME_S, ME_Q, ME_LS, ME_LN, ME_NP, ME_SP, ME_LBL, ME_C1, ME_C2, ME_CN, ME_CS, ME_CLB) = (120, 128, 136, 144, 152, 160, 168, 176, 192, 200, 208, 216, 224, 232)
 MU_HELD = D_MU + 120          # 1 once a note began at the step being sounded (the ones before it were let go)
@@ -1121,6 +1126,19 @@ PW_PZL, PW_PZ = GJ + 536, GJ + 552
 #   - what she heard is of the top face of her cube: a shape answers by its own organs, whose places are others.
 # A round's first word keeps the school's number << 43; its second, twenty bits of the melody's print << 20 (the
 # notes mixed), so that melodies can be told apart whatever she answers.
+# LET HER BE, IN EACH OF THEM (the Capitan, 2026-12-10, after the five shapes gave chance with no training: "deja de
+# hacerle caso a Yui, pone el cubo de 48 y dejalo ser para ver que encuentra; no lo pares hasta que encuentre
+# hallazgos"). The seventeenth word of "juego" (G3_H) not 0, in tests 1, 2 and 4: in each school after her own she
+# PLAYS, as she plays: she learns what each thing sounds like there, a miss changes one piece of its name, the
+# school learns too, the thing of each round is by her luck. She comes with the names and all she heard before. A
+# school ends when she is right 4 K times in a row there, or at G3_H rounds in it (a ceiling: criterion). What is
+# measured is what it costs her to be understood in each, against beginning from nothing.
+# HER CUBE, WIRED ANOTHER WAY (the Capitan, 2026-12-10: "con su cubo de 48 aplicarle la dispersa, la jerarquica y las
+# demas, pero siempre con el cubo"; "no te olvides nunca del cubo: sin cubo no hay Luma"). The loose shapes above
+# took her cube away, and it was not what he asked. A shape of "estructuras" whose input organs are 0 is HER CUBE
+# with its pieces connected another way (razar/cuerpo/estructuras.py): every piece and its six neighbors, given to
+# her school as its order 11, 256 words a frame. Her floor, the face that answers, her names: all as they are. No
+# adapter.
 G5 = GJ + 576
 (G5_SI, G5_NI, G5_BUF, G5_C, G5_OFF, G5_SH, G5_LB, _g5a, G5_T, G5_HS) = (G5 + 8 * i for i in range(10))
 GJ_SIZE, GJ_SAVE = 576, 112                                   # (the Capitan, 2026-12-10: "ahora 32 cosas". It was made for 16,
@@ -9393,7 +9411,7 @@ def make(g, ST, free):
         o("mi_o3:")
         J("jst j2, j7, %d" % ME_OPEN)
         ld("j1", "RNG"); li("j2", 0xFFFF); J("jand j1, j1, j2", "jldi j2, 24", "jshl j1, j1, j2"); dl("j2", MU_SIDE); J("jldi j10, 16", "jshl j2, j2, j10", "jldi j10, 5", "jor j2, j2, j10",
-          "jor j1, j1, j2", "jcall r_mus_say", "jldi j1, 1"); ds("j1", MU_ST)
+          "jor j1, j1, j2", "jcall mu_gx", "jcall r_mus_say", "jldi j1, 1"); ds("j1", MU_ST)
         o("mi_no:")
         J("jret")
         o("r_mus_say:                      ; j1 = a word, said to her school (request 30)")
@@ -9553,6 +9571,10 @@ def make(g, ST, free):
         o("mn_n:")
         dl("j13", MU_TSV); J("jld j3, j13, %d" % ME_OPEN, "jmul j3, j3, j3", "jldi j10, 1", "jadd j7, j7, j10", "jsub j10, j7, j3", "jjn j10, mn_l", "jret")
 
+        o("mu_gx:                          ; j1 = her order 5: in a game's life, how much is sung (see MU_GWAVES)")
+        dl("j13", MU_TSV); J("jjz j13, mgx_r", "jld j13, j13, %d" % ME_GAME, "jjz j13, mgx_r"); li("j13", (MU_GWAVES << 10) | (MU_GSTEPS << 40)); J("jor j1, j1, j13")
+        o("mgx_r:")
+        J("jret")
         o("mu_pay:                         ; HOW HER ANSWERS WERE PAID (see MU_MAX): the ones judged since she last looked, each")
         o("                                ; against the share of her life that paid; below it, her school opens one doll more")
         dl("j13", MU_TSV); J("jjz j13, mup_r", "jld j1, j13, %d" % ME_GAME, "jjnz j1, mup_r", "jldi j10, %d" % ME_CLB, "jadd j11, j13, j10", "jldi j12, 7", "jcall r_open"); ld("j9", "FH"); J("jjn j9, mup_r")
@@ -9624,7 +9646,7 @@ def make(g, ST, free):
         gl("j11", JZP); li("j10", GJ_LB); J("jadd j11, j11, j10", "jldi j12, 5", "jcall r_open"); ld("j9", "FH"); J("jjn j9, gji_off")
         J("jldi j10, 5"); gl("j11", JZP); li("j12", GJ); J("jadd j11, j11, j12", "jldi j12, %d" % GJ_SAVE, "jcall r_file", "jldi j10, 5"); gl("j11", JZP); li("j12", G3); J("jadd j11, j11, j12", "jldi j12, 80", "jcall r_file", "jldi j10, 7", "jcall r_file")
         jl("j1", GJ_DONE); J("jjnz j1, gji_off"); jl("j1", GJ_ON); J("jjz j1, gji_off"); jl("j1", GJ_K); J("jjz j1, gji_off", "jldi j10, 256", "jsub j10, j1, j10", "jjnn j10, gji_off")
-        for f in (GJ_R, GJ_ST, GJ_M, GJ_HITS, GJ_STREAK, GJ_ARR, GJ_MSG, GJ_BEST, G3_PH, G3_TR, G3_TH, G5_SI, G5_NI, G5_OFF):
+        for f in (GJ_R, GJ_ST, GJ_M, GJ_HITS, GJ_STREAK, GJ_ARR, GJ_MSG, GJ_BEST, G3_PH, G3_TR, G3_TH, G5_SI, G5_NI, G5_OFF, G5_BUF):
             js("j14", f)
         jl("j1", GJ_ON); J("jldi j10, 3", "jsub j1, j1, j10", "jjnz j1, gji_m")
         o("  ; (test 3: the things she practises and the ones she is asked, counted)")
@@ -9737,12 +9759,13 @@ def make(g, ST, free):
         jl("j1", G3_PH); J("jldi j10, 2", "jsub j1, j1, j10", "jjnz j1, gjf_p3")
         o("  ; (she arrived: a new school, from another seed, the same side)")
         ld("j1", "RNG"); li("j2", 0xFFFF); J("jand j1, j1, j2", "jldi j10, 1", "jadd j1, j1, j10"); jl("j2", G5_SI); J("jadd j1, j1, j2", "jldi j2, 24", "jshl j1, j1, j2"); dl("j2", MU_SIDE); J("jldi j10, 16", "jshl j2, j2, j10", "jldi j10, 5", "jor j2, j2, j10",
-          "jor j1, j1, j2", "jcall r_mus_say", "jldi j1, 1"); ds("j1", MU_ST); J("jldi j1, 3"); js("j1", G3_PH); js("j14", G3_TR); jl("j1", GJ_K); J("jcall r_randmod"); js("j0", G5_SH); J("jret")
+          "jor j1, j1, j2", "jcall mu_gx", "jcall r_mus_say", "jldi j1, 1"); ds("j1", MU_ST); J("jldi j1, 3"); js("j1", G3_PH); js("j14", G3_TR); js("j14", GJ_STREAK); jl("j1", GJ_K); J("jcall r_randmod"); js("j0", G5_SH); J("jret")
         o("gjf_p3:")
-        jl("j1", G3_PH); J("jldi j10, 3", "jsub j1, j1, j10", "jjnz j1, gjf_p4"); J("jldi j1, 4"); js("j1", G3_PH); js("j14", G5_NI); jl("j1", G5_SI); J("jjnz j1, gjf_sh")
+        jl("j1", G3_PH); J("jldi j10, 3", "jsub j1, j1, j10", "jjnz j1, gjf_p4"); jl("j1", G5_SI); J("jjnz j1, gjf_sh", "jldi j1, 4"); js("j1", G3_PH); js("j14", G5_NI)
         jl("j1", GJ_OPEN); J("jldi j10, 16", "jshl j1, j1, j10", "jldi j10, 8", "jor j1, j1, j10", "jcall r_mus_say", "jjmp gjf_p4")
-        o("gjf_sh:                         ; (a shape of \"estructuras\": read whole, given to her school as its order 9)")
-        gl("j11", JZP); li("j10", G5_LB); J("jadd j11, j11, j10", "jldi j12, 11", "jcall r_open"); ld("j9", "FH"); J("jjn j9, gjf_p4")
+        o("gjf_sh:                         ; (a shape of \"estructuras\": read whole, given to her school 256 words a frame)")
+        jl("j1", G5_BUF); J("jjnz j1, gjf_sw"); js("j14", G5_NI)
+        gl("j11", JZP); li("j10", G5_LB); J("jadd j11, j11, j10", "jldi j12, 11", "jcall r_open"); ld("j9", "FH"); J("jjn j9, gjf_sx")
         jl("j1", G5_OFF); J("jjnz j1, gjf_so", "jldi j1, 8"); js("j1", G5_OFF)
         o("gjf_so:")
         jl("j11", G5_OFF); J("jldi j10, 38", "jldi j12, 0", "jcall r_file", "jldi j10, 5"); gl("j11", JZP); li("j12", G5_C); J("jadd j11, j11, j12", "jldi j12, 8", "jcall r_file")
@@ -9750,14 +9773,23 @@ def make(g, ST, free):
         jl("j1", G5_C); J("jldi j10, 4", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G5_BUF)
         jl("j11", G5_BUF); jl("j12", G5_C); J("jldi j10, 4", "jshl j12, j12, j10", "jldi j10, 5", "jcall r_file", "jldi j10, 7", "jcall r_file")
         jl("j1", G5_OFF); jl("j2", G5_C); J("jldi j10, 4", "jshl j2, j2, j10", "jadd j1, j1, j2", "jldi j10, 16", "jadd j1, j1, j10"); js("j1", G5_OFF)
-        jl("j1", G5_C); J("jldi j10, 8", "jshl j1, j1, j10", "jldi j10, 9", "jor j1, j1, j10", "jcall r_mus_say"); js("j14", G5_T)
+        o("  ; (loose organs: order 9; her cube wired another way: order 11)")
+        jl("j1", G5_C); J("jldi j10, 8", "jshl j1, j1, j10", "jldi j2, 9"); jl("j3", G5_NI); J("jjnz j3, gjf_s9", "jldi j2, 11")
+        o("gjf_s9:")
+        J("jor j1, j1, j2", "jcall r_mus_say"); js("j14", G5_T)
         o("gjf_sw:")
-        jl("j1", G5_T); jl("j2", G5_C); J("jadd j2, j2, j2", "jsub j10, j1, j2", "jjnn j10, gjf_sd", "jldi j10, 1", "jadd j3, j1, j10"); js("j3", G5_T)
-        jl("j7", G5_BUF); J("jldi j10, 3", "jshl j1, j1, j10", "jadd j7, j7, j1", "jld j1, j7, 0", "jcall r_mus_say", "jjmp gjf_sw")
+        J("jldi j1, 256"); js("j1", G5_HS)
+        o("gjf_sl:")
+        jl("j1", G5_T); jl("j2", G5_C); J("jadd j2, j2, j2", "jsub j10, j1, j2", "jjnn j10, gjf_sd"); jl("j3", G5_HS); J("jjnz j3, gjf_sm", "jret")
+        o("gjf_sm:")
+        J("jldi j10, 1", "jsub j3, j3, j10"); js("j3", G5_HS); J("jadd j3, j1, j10"); js("j3", G5_T)
+        jl("j7", G5_BUF); J("jldi j10, 3", "jshl j1, j1, j10", "jadd j7, j7, j1", "jld j1, j7, 0", "jcall r_mus_say", "jjmp gjf_sl")
         o("gjf_sd:")
         J("jldi j10, 3"); jl("j11", G5_BUF); J("jldi j12, 0", "jcall r_tocar")
+        o("gjf_sx:")
+        js("j14", G5_BUF); J("jldi j1, 4"); js("j1", G3_PH)
         o("gjf_p4:                         ; (the thing: asked of the new school, each in turn; else by her luck or in turn)")
-        jl("j1", G3_PH); J("jldi j10, 4", "jsub j1, j1, j10", "jjnz j1, gjf_pk"); jl("j1", G3_TR); J("jldi j10, 37", "jmul j1, j1, j10"); jl("j2", G5_SH); J("jadd j1, j1, j2", "jjmp gjf_pm")
+        jl("j1", G3_PH); J("jldi j10, 4", "jsub j1, j1, j10", "jjnz j1, gjf_pk"); jl("j1", G3_H); J("jjnz j1, gjf_pk"); jl("j1", G3_TR); J("jldi j10, 37", "jmul j1, j1, j10"); jl("j2", G5_SH); J("jadd j1, j1, j2", "jjmp gjf_pm")
         o("gjf_pk:")
         jl("j1", G3_A); J("jjz j1, gjf_pt"); jl("j1", GJ_K); J("jcall r_randmod"); js("j0", GJ_M); J("jjmp gjf_nm")
         o("gjf_pt:")
@@ -9780,7 +9812,7 @@ def make(g, ST, free):
         o("gj_sing:                        ; the thing GJ_M, sung to her school: one word, its three bottom pieces (order 6)")
         dl("j1", MU_ST); J("jldi j10, 4", "jsub j10, j1, j10", "jjnz j10, gjs_q", "jldi j10, 44"); li("j11", 0x7BB0); J("jldi j12, 0", "jcall r_tocar")
         o("gjs_q:")
-        li("j1", (1 << 8) | 6); jl("j2", G3_PH); J("jldi j10, 4", "jsub j2, j2, j10", "jjnz j2, gjs_l"); li("j10", 1 << 16); J("jor j1, j1, j10")
+        li("j1", (1 << 8) | 6); jl("j2", G3_PH); J("jldi j10, 4", "jsub j2, j2, j10", "jjnz j2, gjs_l"); jl("j2", G3_H); J("jjnz j2, gjs_l"); li("j10", 1 << 16); J("jor j1, j1, j10")
         o("gjs_l:")
         J("jcall r_mus_say"); jl("j1", GJ_M); gj_at("j7", GJ_SAY, "j1"); J("jld j1, j7, 0"); jl("j3", G5_NI); J("jjz j3, gjs_say")
         o("  ; (THE ADAPTER, see G5: each of its three places modulo the input organs of the shape)")
@@ -9881,7 +9913,8 @@ def make(g, ST, free):
         o("gjr_gd:")
         jl("j1", GJ_BEST); J("jjnn j1, gjr_l"); jl("j1", GJ_K); J("jcall r_randmod"); js("j0", GJ_BEST)
         o("gjr_l:                          ; (she knows what she meant: she learns what that sounded like; not of a new school)")
-        jl("j1", G3_PH); J("jldi j10, 4", "jsub j1, j1, j10", "jjz j1, gjr_nl")
+        jl("j1", G3_PH); J("jldi j10, 4", "jsub j1, j1, j10", "jjnz j1, gjr_lq"); jl("j1", G3_H); J("jjz j1, gjr_nl")
+        o("gjr_lq:")
         js("j14", GJ_T7)
         o("gjr_ll:")
         jl("j1", GJ_T7); jl("j2", GJ_NF); J("jsub j10, j1, j2", "jjnn j10, gjr_ld", "jldi j10, 1", "jadd j3, j1, j10"); js("j3", GJ_T7)
@@ -9909,10 +9942,19 @@ def make(g, ST, free):
         jl("j1", G3_PH); J("jldi j10, 4", "jsub j1, j1, j10", "jjnz j1, gjr_k2")
         o("  ; (asked of the new school: counted, nothing else)")
         jl("j1", G3_TR); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", G3_TR); jl("j2", G3_TH); jl("j3", GJ_T4); J("jadd j2, j2, j3"); js("j2", G3_TH); js("j14", GJ_ST)
+        jl("j5", G3_H); J("jjnz j5, gjr_free")
         jl("j2", GJ_K); J("jldi j10, 2", "jshl j2, j2, j10", "jsub j1, j1, j2", "jjn j1, gjr_v")
+        o("gjr_nx:                         ; (this school is over: the next one, or done)")
         jl("j1", G5_SI); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", G5_SI); jl("j2", G3_B); J("jsub j10, j1, j2", "jjnn j10, gjr_kd", "jldi j1, 2"); js("j1", G3_PH); J("jjmp gjr_v")
         o("gjr_kd:")
         J("jldi j1, 1"); js("j1", GJ_DONE); J("jjmp gjr_v")
+        o("gjr_free:                       ; (LET HER BE, see G3_H: she plays in this school as she plays)")
+        jl("j4", GJ_T4); J("jjz j4, gjr_fw"); jl("j1", GJ_STREAK); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_STREAK)
+        jl("j2", GJ_K); J("jldi j10, 2", "jshl j2, j2, j10", "jsub j1, j1, j2", "jjnn j1, gjr_nx", "jcall gj_sing", "jldi j1, 2"); js("j1", GJ_ST); J("jjmp gjr_fc")
+        o("gjr_fw:")
+        js("j14", GJ_STREAK); J("jcall gj_name")
+        o("gjr_fc:")
+        jl("j1", G3_TR); jl("j2", G3_H); J("jsub j1, j1, j2", "jjnn j1, gjr_nx", "jjmp gjr_v")
         o("gjr_k2:")
         jl("j4", GJ_T4); J("jjz j4, gjr_w")
         jl("j1", GJ_HITS); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_HITS); jl("j1", GJ_STREAK); J("jadd j1, j1, j10"); js("j1", GJ_STREAK)
