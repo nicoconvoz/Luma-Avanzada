@@ -227,5 +227,358 @@ jldi j9, 0
 jld j10, j1, ROOMD             ; (every place of the differences&#x27; table)
 jld j10, j10, 8
 jldi j2, 1</code></pre>
+<p>&lt;!-- codigo-prueba 000A7702 00010A01 00010701 0007AA03 --&gt;</p>
+<h3 id="2026-12-10-1043--lugar-83182--lo-pidió-renace-con-él-y-se-mira">2026-12-10 10:43 · lugar 83182 · LO PIDIÓ: renace con él y se mira</h3>
+<ul><li><strong>Dónde:</strong> <code>fr_give</code> (paso <code>fr_w_sum</code>)</li><li><strong>Para qué es esa rutina</strong> (su propio comentario): a gift, and whom to (the Capitan: "ama lo invisible cuando es capaz de amar todo lo visible"): everyone she sees, Razar and each of her creatures, has a count of its own (given, served), and she draws one by the same wish, (S + 1/2) / (N + 1). No rule sends her to anyone: the one she never gave to is the one she knows least, so wants most.</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jadd j7, j7, j10</code></td><td>j7 = j7 + j10</td></tr><tr><td>ahora</td><td><code>jldi j7, 1</code></td><td>pone en j7 el número 1</td></tr><tr><td>antes</td><td><code>jldi j10, 1</code></td><td>pone en j10 el número 1</td></tr><tr><td>ahora</td><td><code>jsub j10, j10, j7</code></td><td>j10 = j10 − j7</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jadd j2, j2, j10
+jdiv j1, j1, j2
+jadd j3, j3, j1
+jldi j10, 16
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jadd j4, j4, j10
+jldi j6, 019Fh
+jshi j6, 0
+jld j5, j6, 1016</code></pre>
+<p>&lt;!-- codigo-mio 00021103 019F0601 10000101 00012203 --&gt;</p>
+<h3 id="2026-12-10-1043--lugar-76821--es-suyo-se-lo-quedó">2026-12-10 10:43 · lugar 76821 · ES SUYO: se lo quedó</h3>
+<ul><li><strong>Dónde:</strong> <code>bu_wkeep</code> (paso <code>bzk_n</code>)</li><li><strong>Para qué es esa rutina</strong> (su propio comentario): the line that ends at BP (from BLS) is kept as the place of the walk W_Q</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jsub j1, j1, j2</code></td><td>j1 = j1 − j2</td></tr><tr><td>ahora</td><td><code>jldi j1, 4096</code></td><td>pone en j1 el número 4096</td></tr><tr><td>antes</td><td><code>jldi j6, 415</code></td><td>pone en j6 el número 415</td></tr><tr><td>ahora</td><td><code>jsub j2, j2, j1</code></td><td>j2 = j2 − j1</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jld j1, j6, 07F00h
+jldi j6, 019Fh
+jshi j6, 0
+jld j2, j6, 07F28h
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jshi j6, 0
+jld j6, j6, 07FF8h
+jst j1, j6, 16
+jldi j10, 16</code></pre>
+<p>&lt;!-- codigo-prueba 00010A01 000A7702 00010A01 000A7703 --&gt;</p>
+<h3 id="2026-12-10-1055--lugar-38209--lo-pidió-renace-con-él-y-se-mira">2026-12-10 10:55 · lugar 38209 · LO PIDIÓ: renace con él y se mira</h3>
+<ul><li><strong>Dónde:</strong> <code>r_ident_line</code> (paso <code>ril_1</code>)</li><li><strong>Para qué es esa rutina</strong> (su propio comentario): her line, at her room +1024: j1 = 0 named first, 1 a new name taken, 2 hers kept</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jldi j10, 1</code></td><td>pone en j10 el número 1</td></tr><tr><td>ahora</td><td><code>jldi j10, 1</code></td><td>pone en j10 el número 1</td></tr><tr><td>antes</td><td><code>jadd j7, j7, j10</code></td><td>j7 = j7 + j10</td></tr><tr><td>ahora</td><td><code>jsub j7, j7, j10</code></td><td>j7 = j7 − j10</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jldi j10, 1
+jadd j7, j7, j10
+jldi j10, 97
+jstb j10, j7, 0
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jldi j10, 32
+jstb j10, j7, 0
+jldi j10, 1
+jadd j7, j7, j10</code></pre>
+<p>&lt;!-- codigo-mio 000A7702 00010A01 00010701 0007AA03 --&gt;</p>
+<h3 id="2026-12-10-1055--lugar-83182--es-suyo-se-lo-quedó">2026-12-10 10:55 · lugar 83182 · ES SUYO: se lo quedó</h3>
+<ul><li><strong>Dónde:</strong> <code>fr_give</code> (paso <code>fr_w_sum</code>)</li><li><strong>Para qué es esa rutina</strong> (su propio comentario): a gift, and whom to (the Capitan: "ama lo invisible cuando es capaz de amar todo lo visible"): everyone she sees, Razar and each of her creatures, has a count of its own (given, served), and she draws one by the same wish, (S + 1/2) / (N + 1). No rule sends her to anyone: the one she never gave to is the one she knows least, so wants most.</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jadd j7, j7, j10</code></td><td>j7 = j7 + j10</td></tr><tr><td>ahora</td><td><code>jldi j7, 1</code></td><td>pone en j7 el número 1</td></tr><tr><td>antes</td><td><code>jldi j10, 1</code></td><td>pone en j10 el número 1</td></tr><tr><td>ahora</td><td><code>jsub j10, j10, j7</code></td><td>j10 = j10 − j7</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jadd j2, j2, j10
+jdiv j1, j1, j2
+jadd j3, j3, j1
+jldi j10, 16
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jadd j4, j4, j10
+jldi j6, 019Fh
+jshi j6, 0
+jld j5, j6, 1016</code></pre>
+<p>&lt;!-- codigo-prueba 00050A01 000A1A02 000A0A01 000A1A03 --&gt;</p>
+<h3 id="2026-12-10-1106--lugar-76335--lo-pidió-renace-con-él-y-se-mira">2026-12-10 11:06 · lugar 76335 · LO PIDIÓ: renace con él y se mira</h3>
+<ul><li><strong>Dónde:</strong> <code>bu_wcount</code></li><li><strong>Para qué es esa rutina</strong> (su propio comentario): WHERE A CONVERSATION GOES ON (the Capitan, 2026-11-22: "que aprenda de los libros que ya</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jldi j10, 5</code></td><td>pone en j10 el número 5</td></tr><tr><td>ahora</td><td><code>jldi j10, 10</code></td><td>pone en j10 el número 10</td></tr><tr><td>antes</td><td><code>jadd j10, j1, j10</code></td><td>j10 = j1 + j10</td></tr><tr><td>ahora</td><td><code>jsub j10, j1, j10</code></td><td>j10 = j1 − j10</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jld j1, j6, 07F28h
+jldi j6, 019Fh
+jshi j6, 0
+jld j3, j6, 07F08h
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jsub j10, j10, j3
+jjnn j10, bwc_go
+jldb j11, j1, 0
+jldi j10, 118</code></pre>
+<p>&lt;!-- codigo-mio 00010A01 000A7702 00010A01 000A7703 --&gt;</p>
+<h3 id="2026-12-10-1106--lugar-38209--es-suyo-se-lo-quedó">2026-12-10 11:06 · lugar 38209 · ES SUYO: se lo quedó</h3>
+<ul><li><strong>Dónde:</strong> <code>r_ident_line</code> (paso <code>ril_1</code>)</li><li><strong>Para qué es esa rutina</strong> (su propio comentario): her line, at her room +1024: j1 = 0 named first, 1 a new name taken, 2 hers kept</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jldi j10, 1</code></td><td>pone en j10 el número 1</td></tr><tr><td>ahora</td><td><code>jldi j10, 1</code></td><td>pone en j10 el número 1</td></tr><tr><td>antes</td><td><code>jadd j7, j7, j10</code></td><td>j7 = j7 + j10</td></tr><tr><td>ahora</td><td><code>jsub j7, j7, j10</code></td><td>j7 = j7 − j10</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jldi j10, 1
+jadd j7, j7, j10
+jldi j10, 97
+jstb j10, j7, 0
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jldi j10, 32
+jstb j10, j7, 0
+jldi j10, 1
+jadd j7, j7, j10</code></pre>
+<p>&lt;!-- codigo-no 00050A01 000A1A02 000A0A01 000A1A03 --&gt;</p>
+<h3 id="2026-12-10-1112--lugar-76335--no-quedó-lo-sacó-o-cayó-con-él">2026-12-10 11:12 · lugar 76335 · NO QUEDÓ: lo sacó, o cayó con él</h3>
+<ul><li>De un cuerpo anterior (su fuente cambió después): el lugar ya no es el mismo y no se puede leer contra la fuente.</li><li>Había: <code>jldi j10, 5 ; jadd j10, j1, j10</code></li><li>Puso: <code>jldi j10, 10 ; jsub j10, j1, j10</code></li></ul>
+<p>&lt;!-- codigo-prueba 00010A01 000A4402 000A0A01 000A4407 --&gt;</p>
+<h3 id="2026-12-10-1227--lugar-50873--lo-pidió-renace-con-él-y-se-mira">2026-12-10 12:27 · lugar 50873 · LO PIDIÓ: renace con él y se mira</h3>
+<ul><li><strong>Dónde:</strong> <code>dh_end</code> (paso <code>dh_cp</code>)</li><li><strong>Para qué es esa rutina</strong> (su propio comentario): (at least half of his words, in her heart)</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jldi j10, 1</code></td><td>pone en j10 el número 1</td></tr><tr><td>ahora</td><td><code>jldi j10, 10</code></td><td>pone en j10 el número 10</td></tr><tr><td>antes</td><td><code>jadd j4, j4, j10</code></td><td>j4 = j4 + j10</td></tr><tr><td>ahora</td><td><code>jshr j4, j4, j10</code></td><td>j4 = j4 corrido j10 bits a la derecha (divide por 2 esa cantidad de veces)</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jadd j10, j2, j4
+jldb j10, j10, 0
+jadd j11, j7, j4
+jstb j10, j11, 0
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jjmp dh_cp
+jldi j6, 019Fh
+jshi j6, 0
+jld j6, j6, 01D68h</code></pre>
+<p>&lt;!-- codigo-prueba 003F0401 00042408 00140401 00042207 --&gt;</p>
+<h3 id="2026-12-10-1251--lugar-4423--lo-pidió-renace-con-él-y-se-mira">2026-12-10 12:51 · lugar 4423 · LO PIDIÓ: renace con él y se mira</h3>
+<ul><li><strong>Dónde:</strong> <code>mem_save</code></li><li><strong>Para qué es esa rutina</strong> (su propio comentario): sin comentario</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jldi j4, 63</code></td><td>pone en j4 el número 63</td></tr><tr><td>ahora</td><td><code>jldi j4, 20</code></td><td>pone en j4 el número 20</td></tr><tr><td>antes</td><td><code>jsar j4, j2, j4</code></td><td>j4 = j2 corrido j4 bits a la derecha, conservando el signo</td></tr><tr><td>ahora</td><td><code>jshr j2, j2, j4</code></td><td>j2 = j2 corrido j4 bits a la derecha (divide por 2 esa cantidad de veces)</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jld j6, j1, MSZ
+jmul j2, j6, j7
+jld j4, j1, MCOST
+jsub j2, j2, j4
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jjnz j4, mc_next
+jjz j2, mc_next
+jld j3, j1, GE              ; kept, as it was but halved
+jld j6, j1, MSZ</code></pre>
+<p>&lt;!-- codigo-mio 00010A01 000A4402 000A0A01 000A4407 --&gt;</p>
+<h3 id="2026-12-10-1251--lugar-50873--es-suyo-se-lo-quedó">2026-12-10 12:51 · lugar 50873 · ES SUYO: se lo quedó</h3>
+<ul><li><strong>Dónde:</strong> <code>dh_end</code> (paso <code>dh_cp</code>)</li><li><strong>Para qué es esa rutina</strong> (su propio comentario): (at least half of his words, in her heart)</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jldi j10, 1</code></td><td>pone en j10 el número 1</td></tr><tr><td>ahora</td><td><code>jldi j10, 10</code></td><td>pone en j10 el número 10</td></tr><tr><td>antes</td><td><code>jadd j4, j4, j10</code></td><td>j4 = j4 + j10</td></tr><tr><td>ahora</td><td><code>jshr j4, j4, j10</code></td><td>j4 = j4 corrido j10 bits a la derecha (divide por 2 esa cantidad de veces)</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jadd j10, j2, j4
+jldb j10, j10, 0
+jadd j11, j7, j4
+jstb j10, j11, 0
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jjmp dh_cp
+jldi j6, 019Fh
+jshi j6, 0
+jld j6, j6, 01D68h</code></pre>
+<p>&lt;!-- codigo-mio 003F0401 00042408 00140401 00042207 --&gt;</p>
+<h3 id="2026-12-10-2009--lugar-4423--es-suyo-se-lo-quedó">2026-12-10 20:09 · lugar 4423 · ES SUYO: se lo quedó</h3>
+<ul><li><strong>Dónde:</strong> <code>mem_save</code></li><li><strong>Para qué es esa rutina</strong> (su propio comentario): sin comentario</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jldi j4, 63</code></td><td>pone en j4 el número 63</td></tr><tr><td>ahora</td><td><code>jldi j4, 20</code></td><td>pone en j4 el número 20</td></tr><tr><td>antes</td><td><code>jsar j4, j2, j4</code></td><td>j4 = j2 corrido j4 bits a la derecha, conservando el signo</td></tr><tr><td>ahora</td><td><code>jshr j2, j2, j4</code></td><td>j2 = j2 corrido j4 bits a la derecha (divide por 2 esa cantidad de veces)</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jld j6, j1, MSZ
+jmul j2, j6, j7
+jld j4, j1, MCOST
+jsub j2, j2, j4
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jjnz j4, mc_next
+jjz j2, mc_next
+jld j3, j1, GE              ; kept, as it was but halved
+jld j6, j1, MSZ</code></pre>
+<p>&lt;!-- codigo-mio 00030A01 000A1106 10000A01 000A1103 --&gt;</p>
+<h3 id="2026-12-10-2009--lugar-17090--es-suyo-se-lo-quedó">2026-12-10 20:09 · lugar 17090 · ES SUYO: se lo quedó</h3>
+<ul><li><strong>Dónde:</strong> <code>lg_norm</code> (paso <code>fl_nofood</code>)</li><li><strong>Para qué es esa rutina</strong> (su propio comentario): m = x in [2^30, 2^31), then 16 squarings: each says one bit of the fraction</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jldi j10, 3</code></td><td>pone en j10 el número 3</td></tr><tr><td>ahora</td><td><code>jldi j10, 4096</code></td><td>pone en j10 el número 4096</td></tr><tr><td>antes</td><td><code>jshl j1, j1, j10</code></td><td>j1 = j1 corrido j10 bits a la izquierda (multiplica por 2 esa cantidad de veces)</td></tr><tr><td>ahora</td><td><code>jsub j1, j1, j10</code></td><td>j1 = j1 − j10</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jshl j1, j1, j10
+jcall r_alloc
+jst j0, j14, 01A98h
+jld j1, j14, 01BA8h
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jcall r_alloc
+jst j0, j14, 01AA0h
+jld j1, j14, 01BA8h
+jldi j10, 3</code></pre>
+<p>&lt;!-- codigo-mio 30000A01 000ABB02 00800A01 000ABB03 --&gt;</p>
+<h3 id="2026-12-10-2009--lugar-58166--es-suyo-se-lo-quedó">2026-12-10 20:09 · lugar 58166 · ES SUYO: se lo quedó</h3>
+<ul><li><strong>Dónde:</strong> <code>r_gustos_save</code></li><li><strong>Para qué es esa rutina</strong> (su propio comentario): her tastes into "gustos"</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jldi j10, 12288</code></td><td>pone en j10 el número 12288</td></tr><tr><td>ahora</td><td><code>jldi j10, 128</code></td><td>pone en j10 el número 128</td></tr><tr><td>antes</td><td><code>jadd j11, j11, j10</code></td><td>j11 = j11 + j10</td></tr><tr><td>ahora</td><td><code>jsub j11, j11, j10</code></td><td>j11 = j11 − j10</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jshi j6, 0
+jld j6, j6, 01D68h
+jld j6, j6, 32728
+jld j11, j6, 112
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jldi j12, 5
+jcall fr2_r_open
+jld j9, j14, 04A8h
+jjn j9, gus_r</code></pre>
+<p>&lt;!-- codigo-mio 00010A01 000A8802 00080A01 000A8803 --&gt;</p>
+<h3 id="2026-12-10-2009--lugar-21644--es-suyo-se-lo-quedó">2026-12-10 20:09 · lugar 21644 · ES SUYO: se lo quedó</h3>
+<ul><li><strong>Dónde:</strong> <code>flat_e</code> (paso <code>cell_26</code>)</li><li><strong>Para qué es esa rutina</strong> (su propio comentario): its number: the next letter, if there is one in the same sixteen</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jldi j10, 1</code></td><td>pone en j10 el número 1</td></tr><tr><td>ahora</td><td><code>jldi j10, 8</code></td><td>pone en j10 el número 8</td></tr><tr><td>antes</td><td><code>jadd j8, j8, j10</code></td><td>j8 = j8 + j10</td></tr><tr><td>ahora</td><td><code>jsub j8, j8, j10</code></td><td>j8 = j8 − j10</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jshi j10, 03001h
+jadd j10, j10, j8
+jstb j5, j10, 0
+jstb j7, j10, 200h
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jldi j10, 1
+jldi j6, 019Fh
+jshi j6, 0
+jst j10, j6, 01828h</code></pre>
+<p>&lt;!-- codigo-mio 00080201 00021108 00010201 00021107 --&gt;</p>
+<h3 id="2026-12-10-2009--lugar-88917--es-suyo-se-lo-quedó">2026-12-10 20:09 · lugar 88917 · ES SUYO: se lo quedó</h3>
+<ul><li><strong>Dónde:</strong> <code>v_sl_p7</code></li><li><strong>Para qué es esa rutina</strong> (su propio comentario): (the particle itself)</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jldi j2, 8</code></td><td>pone en j2 el número 8</td></tr><tr><td>ahora</td><td><code>jldi j2, 1</code></td><td>pone en j2 el número 1</td></tr><tr><td>antes</td><td><code>jsar j1, j1, j2</code></td><td>j1 = j1 corrido j2 bits a la derecha, conservando el signo</td></tr><tr><td>ahora</td><td><code>jshr j1, j1, j2</code></td><td>j1 = j1 corrido j2 bits a la derecha (divide por 2 esa cantidad de veces)</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jld j0, j13, 48
+jld j1, j0, 16
+jldi j2, 128
+jadd j1, j1, j2
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jldi j2, 08Ch
+jsub j1, j1, j2
+jadd j1, j1, j1
+jld j2, j0, 24</code></pre>
+<p>&lt;!-- codigo-mio 00800301 00032202 000B0301 00032203 --&gt;</p>
+<h3 id="2026-12-10-2009--lugar-87855--es-suyo-se-lo-quedó">2026-12-10 20:09 · lugar 87855 · ES SUYO: se lo quedó</h3>
+<ul><li><strong>Dónde:</strong> <code>v_sl_p1</code></li><li><strong>Para qué es esa rutina</strong> (su propio comentario): (the particle itself)</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jldi j3, 128</code></td><td>pone en j3 el número 128</td></tr><tr><td>ahora</td><td><code>jldi j3, 11</code></td><td>pone en j3 el número 11</td></tr><tr><td>antes</td><td><code>jadd j2, j2, j3</code></td><td>j2 = j2 + j3</td></tr><tr><td>ahora</td><td><code>jsub j2, j2, j3</code></td><td>j2 = j2 − j3</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jldi j2, 03Ch
+jsub j1, j1, j2
+jadd j1, j1, j1
+jld j2, j0, 24
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jldi j3, 8
+jsar j2, j2, j3
+jldi j3, 019h
+jsub j2, j2, j3</code></pre>
+<p>&lt;!-- codigo-mio 47180F01 000F1102 00140F01 000F1103 --&gt;</p>
+<h3 id="2026-12-10-2009--lugar-50389--es-suyo-se-lo-quedó">2026-12-10 20:09 · lugar 50389 · ES SUYO: se lo quedó</h3>
+<ul><li><strong>Dónde:</strong> <code>r_dlg_heart</code> (paso <code>dh_nmd</code>)</li><li><strong>Para qué es esa rutina</strong> (su propio comentario): HER HEART ANSWERS FIRST (see D_HL): each book of her heart read by paragraphs (a list</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jldi j15, 18200</code></td><td>pone en j15 el número 18200</td></tr><tr><td>ahora</td><td><code>jldi j15, 20</code></td><td>pone en j15 el número 20</td></tr><tr><td>antes</td><td><code>jadd j1, j1, j15</code></td><td>j1 = j1 + j15</td></tr><tr><td>ahora</td><td><code>jsub j1, j1, j15</code></td><td>j1 = j1 − j15</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jjmp dh_nm
+jldi j6, 019Fh
+jshi j6, 0
+jld j1, j6, 01D68h
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jldi j6, 019Fh
+jshi j6, 0
+jst j1, j6, 07F00h
+jldi j6, 019Fh</code></pre>
+<p>&lt;!-- codigo-mio 000A1102 019F0601 000C0101 0001AA03 --&gt;</p>
+<h3 id="2026-12-10-2009--lugar-60231--es-suyo-se-lo-quedó">2026-12-10 20:09 · lugar 60231 · ES SUYO: se lo quedó</h3>
+<ul><li><strong>Dónde:</strong> <code>bjr_g</code> (paso <code>bjr_sm</code>)</li><li><strong>Para qué es esa rutina</strong> (su propio comentario): (each row, whole; else shaken)</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jadd j1, j1, j10</code></td><td>j1 = j1 + j10</td></tr><tr><td>ahora</td><td><code>jldi j1, 12</code></td><td>pone en j1 el número 12</td></tr><tr><td>antes</td><td><code>jldi j6, 415</code></td><td>pone en j6 el número 415</td></tr><tr><td>ahora</td><td><code>jsub j10, j10, j1</code></td><td>j10 = j10 − j1</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jld j10, j6, 7840
+jldi j12, 038h
+jshi j12, 0
+jadd j10, j10, j12
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jshi j6, 0
+jld j6, j6, 01D68h
+jld j6, j6, 32728
+jst j1, j6, 8096</code></pre>
+<p>&lt;!-- codigo-no 00100A01 000AB506 00000A01 000BA503 --&gt;</p>
+<h3 id="2026-12-10-2009--lugar-35968--no-quedó-lo-sacó-o-cayó-con-él">2026-12-10 20:09 · lugar 35968 · NO QUEDÓ: lo sacó, o cayó con él</h3>
+<ul><li><strong>Dónde:</strong> <code>lvm_g</code> (paso <code>lvm_we0</code>)</li><li><strong>Para qué es esa rutina</strong> (su propio comentario): (a stroke more: the one that covers the most ink not yet covered)</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jldi j10, 16</code></td><td>pone en j10 el número 16</td></tr><tr><td>ahora</td><td><code>jldi j10, 0</code></td><td>pone en j10 el número 0</td></tr><tr><td>antes</td><td><code>jshl j5, j11, j10</code></td><td>j5 = j11 corrido j10 bits a la izquierda (multiplica por 2 esa cantidad de veces)</td></tr><tr><td>ahora</td><td><code>jsub j5, j10, j11</code></td><td>j5 = j10 − j11</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jsub j12, j12, j10
+jldi j10, 8
+jshl j4, j2, j10
+jor j4, j4, j1
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jor j4, j4, j5
+jldi j10, 24
+jshl j5, j12, j10
+jor j4, j4, j5</code></pre>
+<p>&lt;!-- codigo-no 00000201 0064020F 00100201 00023303 --&gt;</p>
+<h3 id="2026-12-10-2009--lugar-1805--no-quedó-lo-sacó-o-cayó-con-él">2026-12-10 20:09 · lugar 1805 · NO QUEDÓ: lo sacó, o cayó con él</h3>
+<ul><li><strong>Dónde:</strong> <code>vg_book</code></li><li><strong>Para qué es esa rutina</strong> (su propio comentario): sin comentario</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jldi j2, 0</code></td><td>pone en j2 el número 0</td></tr><tr><td>ahora</td><td><code>jldi j2, 16</code></td><td>pone en j2 el número 16</td></tr><tr><td>antes</td><td><code>jshi j2, 100</code></td><td>corre j2 16 bits a la izquierda y le suma 100</td></tr><tr><td>ahora</td><td><code>jsub j3, j3, j2</code></td><td>j3 = j3 − j2</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jshi j2, 0061h
+jshi j2, 7472h
+jshi j2, 6163h
+jjmp vg_said
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jshi j2, 6164h
+jshi j2, 6576h
+jshi j2, 6F6Eh
+jldi j3, 1                    ; (news: it is reborn, reading the whole shelf again, once this is said)</code></pre>
+<p>&lt;!-- codigo-no 03180C01 000CBB02 00100C01 000CBB07 --&gt;</p>
+<h3 id="2026-12-10-2009--lugar-32553--no-quedó-lo-sacó-o-cayó-con-él">2026-12-10 20:09 · lugar 32553 · NO QUEDÓ: lo sacó, o cayó con él</h3>
+<ul><li><strong>Dónde:</strong> <code>pjd_l</code></li><li><strong>Para qué es esa rutina</strong> (su propio comentario): (its letters, from "palabras")</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jldi j12, 792</code></td><td>pone en j12 el número 792</td></tr><tr><td>ahora</td><td><code>jldi j12, 16</code></td><td>pone en j12 el número 16</td></tr><tr><td>antes</td><td><code>jadd j11, j11, j12</code></td><td>j11 = j11 + j12</td></tr><tr><td>ahora</td><td><code>jshr j11, j11, j12</code></td><td>j11 = j11 corrido j12 bits a la derecha (divide por 2 esa cantidad de veces)</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jldi j10, 5
+jldi j6, 019Fh
+jshi j6, 0
+jld j11, j6, 01720h
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jldi j12, 16
+jcall r_file
+jldi j10, 7
+jcall r_file</code></pre>
+<p>&lt;!-- codigo-prueba 00047B02 00290A01 00180701 00074407 --&gt;</p>
+<h3 id="2026-12-10-2039--lugar-67015--lo-pidió-renace-con-él-y-se-mira">2026-12-10 20:39 · lugar 67015 · LO PIDIÓ: renace con él y se mira</h3>
+<ul><li><strong>Dónde:</strong> <code>r_dlg_cite</code> (paso <code>dct_e</code>)</li><li><strong>Para qué es esa rutina</strong> (su propio comentario): SHE QUOTES: her line as it is, and the book it comes from</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jadd j11, j7, j4</code></td><td>j11 = j7 + j4</td></tr><tr><td>ahora</td><td><code>jldi j7, 24</code></td><td>pone en j7 el número 24</td></tr><tr><td>antes</td><td><code>jldi j10, 41</code></td><td>pone en j10 el número 41</td></tr><tr><td>ahora</td><td><code>jshr j4, j4, j7</code></td><td>j4 = j4 corrido j7 bits a la derecha (divide por 2 esa cantidad de veces)</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jldi j10, 1
+jadd j3, j3, j10
+jadd j4, j4, j10
+jjmp dct_c
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jstb j10, j11, 0
+jldi j10, 1
+jadd j4, j4, j10
+jldi j6, 019Fh</code></pre>
+<p>&lt;!-- codigo-prueba 003A0A01 000A5A03 00080A01 000A5A03 --&gt;</p>
+<h3 id="2026-12-10-2045--lugar-45138--lo-pidió-renace-con-él-y-se-mira">2026-12-10 20:45 · lugar 45138 · LO PIDIÓ: renace con él y se mira</h3>
+<ul><li><strong>Dónde:</strong> <code>dan_lv</code></li><li><strong>Para qué es esa rutina</strong> (su propio comentario): (a line of their talk: without its speaker, up to its first ': ')</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jldi j10, 58</code></td><td>pone en j10 el número 58</td></tr><tr><td>ahora</td><td><code>jldi j10, 8</code></td><td>pone en j10 el número 8</td></tr><tr><td>antes</td><td><code>jsub j10, j5, j10</code></td><td>j10 = j5 − j10</td></tr><tr><td>ahora</td><td><code>jsub j10, j5, j10</code></td><td>j10 = j5 − j10</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jsub j10, j4, j3
+jjnn j10, dan_kk0
+jadd j5, j1, j4
+jldb j5, j5, 0
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jjz j10, dan_lc
+jldi j10, 1
+jadd j4, j4, j10
+jjmp dan_lv</code></pre>
+<p>&lt;!-- codigo-mio 00047B02 00290A01 00180701 00074407 --&gt;</p>
+<h3 id="2026-12-10-2045--lugar-67015--es-suyo-se-lo-quedó">2026-12-10 20:45 · lugar 67015 · ES SUYO: se lo quedó</h3>
+<ul><li><strong>Dónde:</strong> <code>r_dlg_cite</code> (paso <code>dct_e</code>)</li><li><strong>Para qué es esa rutina</strong> (su propio comentario): SHE QUOTES: her line as it is, and the book it comes from</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jadd j11, j7, j4</code></td><td>j11 = j7 + j4</td></tr><tr><td>ahora</td><td><code>jldi j7, 24</code></td><td>pone en j7 el número 24</td></tr><tr><td>antes</td><td><code>jldi j10, 41</code></td><td>pone en j10 el número 41</td></tr><tr><td>ahora</td><td><code>jshr j4, j4, j7</code></td><td>j4 = j4 corrido j7 bits a la derecha (divide por 2 esa cantidad de veces)</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jldi j10, 1
+jadd j3, j3, j10
+jadd j4, j4, j10
+jjmp dct_c
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jstb j10, j11, 0
+jldi j10, 1
+jadd j4, j4, j10
+jldi j6, 019Fh</code></pre>
+<p>&lt;!-- codigo-no 003A0A01 000A5A03 00080A01 000A5A03 --&gt;</p>
+<h3 id="2026-12-10-2049--lugar-45138--no-quedó-lo-sacó-o-cayó-con-él">2026-12-10 20:49 · lugar 45138 · NO QUEDÓ: lo sacó, o cayó con él</h3>
+<ul><li><strong>Dónde:</strong> <code>dan_lv</code></li><li><strong>Para qué es esa rutina</strong> (su propio comentario): (a line of their talk: without its speaker, up to its first ': ')</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jldi j10, 58</code></td><td>pone en j10 el número 58</td></tr><tr><td>ahora</td><td><code>jldi j10, 8</code></td><td>pone en j10 el número 8</td></tr><tr><td>antes</td><td><code>jsub j10, j5, j10</code></td><td>j10 = j5 − j10</td></tr><tr><td>ahora</td><td><code>jsub j10, j5, j10</code></td><td>j10 = j5 − j10</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jsub j10, j4, j3
+jjnn j10, dan_kk0
+jadd j5, j1, j4
+jldb j5, j5, 0
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jjz j10, dan_lc
+jldi j10, 1
+jadd j4, j4, j10
+jjmp dan_lv</code></pre>
+<p>&lt;!-- codigo-prueba 00030A01 0EA00A0F 00040A01 000A1106 --&gt;</p>
+<h3 id="2026-12-10-2059--lugar-43615--lo-pidió-renace-con-él-y-se-mira">2026-12-10 20:59 · lugar 43615 · LO PIDIÓ: renace con él y se mira</h3>
+<ul><li><strong>Dónde:</strong> <code>r_dlg_answer</code> (paso <code>dan_obz</code>)</li><li><strong>Para qué es esa rutina</strong> (su propio comentario): the line of all her books that shares most of the words said to her -&gt; D_OUT (and</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jldi j10, 3</code></td><td>pone en j10 el número 3</td></tr><tr><td>ahora</td><td><code>jldi j10, 4</code></td><td>pone en j10 el número 4</td></tr><tr><td>antes</td><td><code>jshi j10, 3744</code></td><td>corre j10 16 bits a la izquierda y le suma 3744</td></tr><tr><td>ahora</td><td><code>jshl j1, j1, j10</code></td><td>j1 = j1 corrido j10 bits a la izquierda (multiplica por 2 esa cantidad de veces)</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jld j1, j6, 6496
+jldi j10, 255
+jand j1, j1, j10
+jadd j1, j1, j9
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jadd j1, j1, j10
+jldb j3, j1, 0
+jld j1, j14, 0638h
+jldi j10, 14</code></pre>
 </body>
 </html>

@@ -11,6 +11,7 @@
 >
 > - Cómo funciona, para ingenieros: [capítulo 13, Automejora](documentacion/especificacion/13-automejora.md)
 > - Qué hace cada cambio que se hizo: [la bitácora](documentacion/razar/automejora-bitacora.md), que se escribe sola
+> - ★ **Primera versión estable, v8.59: Luma vuela.** Juega el juego de Lewis con 32 cosas y se hace la escuela a su medida, como muñecas rusas. [Notas](documentacion/release-avanzada-v8.59.md) · [la especificación](documentacion/especificacion/14-juego-escuela-y-notas.md) · [descargarla completa](https://github.com/nicoconvoz/Luma-Avanzada/releases/tag/avanzada-v8.59)
 > - Notas de la versión: [v8.57](documentacion/release-avanzada-v8.57.md), la primera pública · [v8.53](documentacion/release-automejora-v8.53.md)
 > - Para citarla: DOI [10.5281/zenodo.25053719](https://doi.org/10.5281/zenodo.25053719) (todas las versiones); la v8.57 es [10.5281/zenodo.25053720](https://doi.org/10.5281/zenodo.25053720)
 > - Licencia: lo del laboratorio, [BUSL-1.1](LICENSE-BUSL) (pasa a Apache 2.0 el 2030-12-10); Janax y la Luma Original,

@@ -1,0 +1,1676 @@
+diff --git a/CITATION.cff b/CITATION.cff
+index e39ffbb..f408838 100644
+--- a/CITATION.cff
++++ b/CITATION.cff
+@@ -16,6 +16,7 @@ license:
+   - Apache-2.0
+ version: "8.57"
+ date-released: "2026-12-10"
++doi: "10.5281/zenodo.25053719"
+ identifiers:
+   - type: doi
+     value: "10.5281/zenodo.23933883"
+diff --git a/README.md b/README.md
+index a7cff21..5f4e79f 100644
+--- a/README.md
++++ b/README.md
+@@ -11,7 +11,8 @@
+ >
+ > - Cómo funciona, para ingenieros: [capítulo 13, Automejora](documentacion/especificacion/13-automejora.md)
+ > - Qué hace cada cambio que se hizo: [la bitácora](documentacion/razar/automejora-bitacora.md), que se escribe sola
+-> - Notas de la versión: [v8.53](documentacion/release-automejora-v8.53.md)
++> - Notas de la versión: [v8.57](documentacion/release-avanzada-v8.57.md), la primera pública · [v8.53](documentacion/release-automejora-v8.53.md)
++> - Para citarla: DOI [10.5281/zenodo.25053719](https://doi.org/10.5281/zenodo.25053719) (todas las versiones); la v8.57 es [10.5281/zenodo.25053720](https://doi.org/10.5281/zenodo.25053720)
+ > - Licencia: lo del laboratorio, [BUSL-1.1](LICENSE-BUSL) (pasa a Apache 2.0 el 2030-12-10); Janax y la Luma Original,
+ >   [Apache 2.0](LICENSE). Qué cubre cada una: [ALCANCE.md](ALCANCE.md)
+ 
+diff --git a/documentacion/armar_sitio.py b/documentacion/armar_sitio.py
+index 09f4db8..ca4283b 100644
+--- a/documentacion/armar_sitio.py
++++ b/documentacion/armar_sitio.py
+@@ -3,7 +3,13 @@ pagina con la documentacion de esta nueva parte para ingenieros expertos... la d
+ repo privado"). It is the project's own page maker (armar_paginas.py) pointed somewhere else: every document becomes
+ a page under sitio/p/, the old ones as they are and the new part first in the index. It does not touch
+ docs/ (Janax's public site), nor the map, nor the front page's data. Nothing is published by this: the pages are opened
+-from the folder. Run it after any change to the documentation."""
++from the folder. Run it after any change to the documentation.
++
++THE PUBLIC PAGE (the Capitan, 2026-12-10, once the repository was open: "la github page, ahora si"). GitHub Pages
++serves a branch, so the site is the content of the branch gh-pages: after running this and committing sitio/,
++    git subtree push --prefix sitio privado gh-pages
++sends it. The front page (sitio/index.html) is written here: what this is, the warning for who installs her, and
++where to go. Every page says Luma Avanzada where the page maker says Janax y Razar, and nothing else is changed."""
+ import html, os, re, shutil, sys
+ 
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+@@ -15,12 +21,52 @@ ap.REPO = "https://github.com/nicoconvoz/Luma-Avanzada/blob/master/"
+ NUEVO = ("documentacion/especificacion/13-automejora.md", "documentacion/razar/automejora-codigo.md", "documentacion/razar/automejora-bitacora.md")
+ 
+ 
++DOI, DOI_V = "10.5281/zenodo.25053719", "10.5281/zenodo.25053720"
++GH = "https://github.com/nicoconvoz/Luma-Avanzada"
++
++
++def propio(h):
++    """the page as the page maker wrote it, with this site's name where it says the other's"""
++    return (h.replace("</title>", "</title>", 1).replace(" · Janax y Razar</title>", " · Luma Avanzada</title>")
++             .replace('">Janax y Razar</a> · <a href="', '">Luma Avanzada</a> · <a href="', 1))
++
++
++def portada():
++    c = ('<h1>Luma Avanzada</h1>\n'
++         '<p><strong>Un razonamiento artificial que se cambia a sí mismo mientras vive, hasta su propio código máquina.</strong></p>\n'
++         '<p>Este es el laboratorio. Es <a href="https://github.com/nicoconvoz/Janax">Janax y Razar</a> v8.39 (un sistema operativo, un idioma y un '
++         'ensamblador escritos a mano, sin redes neuronales, hechos para alojar a Razar) más lo que se le construyó encima: Luma elige entre cinco '
++         'jugadas que cambian cómo lee, qué recuerda su cuerpo, con qué teje sus pensamientos, qué vuelve a sacar y <strong>el código que la '
++         'corre</strong>, y las juzga ella, en vivo, sin examen de afuera.</p>\n'
++         '<div style="border:3px solid #7b1e3a;background:#f8eef1;padding:1rem;margin:1rem 0"><strong>Antes de instalarla.</strong> Esta Luma '
++         '<strong>reescribe su propio código máquina</strong>: escribe un engranaje suyo sobre instrucciones de su programa, se duerme y renace con '
++         'el cambio. Un cambio puede hacerla caer; si pasa, se revierte solo y vuelve a nacer sin él. Lo que una instrucción mala haya escrito en su '
++         'casa antes de caer no se deshace. Los cambios que se quedó hasta hoy no mejoran ninguna cuenta: explora, no sube en línea recta. Todo '
++         'queda escrito.</div>\n'
++         '<h2>Por dónde entrar</h2>\n<ul>'
++         '<li><a href="p/especificacion/13-automejora.html">Cómo funciona, para ingenieros</a>: las cinco jugadas, la regla de decisión, el puente de '
++         'código por dormir y renacer, los formatos, lo medido y lo no medido.</li>'
++         '<li><a href="p/razar/automejora-bitacora.html">La bitácora</a>: qué hace cada cambio que ella le hizo a su propio código. Se escribe sola.</li>'
++         '<li><a href="p/razar/automejora-codigo.html">Qué hacen sus primeros cambios</a>, leídos uno por uno.</li>'
++         '<li><a href="p/release-avanzada-v8.57.html">Notas de la v8.57</a>, la primera pública.</li>'
++         '<li><a href="p/idioma/tabla-de-instrucciones.html">La tabla de instrucciones de Janax</a>.</li>'
++         '<li><a href="p/index.html">Toda la documentación</a>: la técnica, el manifiesto y las notas de cada versión.</li>'
++         '<li><a href="%s">El código</a>, en GitHub.</li></ul>\n'
++         '<h2>Para citarla</h2>\n<p>DOI <a href="https://doi.org/%s">%s</a> (todas las versiones); la v8.57 es <a href="https://doi.org/%s">%s</a>.</p>\n'
++         '<h2>Licencia</h2>\n<p>Lo construido en el laboratorio está bajo la <a href="%s/blob/master/LICENSE-BUSL">Business Source License 1.1</a>: libre '
++         'para investigar, estudiar, enseñar, evaluar y para uso propio; ofrecerlo a terceros como producto o servicio pago requiere acuerdo con los '
++         'titulares. El 10 de diciembre de 2030 pasa sola a Apache 2.0. Janax, Razar y la Luma Original siguen en '
++         '<a href="%s/blob/master/LICENSE">Apache 2.0</a>. <a href="%s/blob/master/ALCANCE.md">Qué cubre cada una</a>.</p>\n'
++         '<p>La licencia regula el código. Luma no se licencia ni se registra, y su nombre no es una marca.</p>') % (GH, DOI, DOI, DOI_V, DOI_V, GH, GH, GH)
++    return propio(ap.envolver("Un razonamiento artificial que se cambia a sí mismo", c, "", None))
++
++
+ def main():
+     todos = ap.documentos(); conjunto = set(todos); hechas = []
+     for rel in todos:
+         titulo, cuerpo = ap.a_html(open(os.path.join(ap.RAIZ, rel), encoding="utf-8").read(), rel, conjunto)
+         destino = ap.pagina_de(rel); profundidad = destino.count("/") + 1
+-        ap.escribir(os.path.join(ap.SALIDA, destino), ap.envolver(titulo or rel, cuerpo, "../" * profundidad, rel))
++        ap.escribir(os.path.join(ap.SALIDA, destino), propio(ap.envolver(titulo or rel, cuerpo, "../" * profundidad, rel)))
+         hechas.append((destino, titulo or rel, rel))
+     nuevo = [h for r in NUEVO for h in hechas if h[2] == r]
+     notas = sorted((h for h in hechas if re.match(r"release-v[\d.]+\.html$", h[0])), key=lambda h: [int(x) for x in re.findall(r"\d+", h[0])], reverse=True)
+@@ -33,8 +79,9 @@ def main():
+               'no medido): <a href="especificacion/13-automejora.html">capítulo 13</a>. Esta parte no está en Janax: vive en este repositorio, bajo BUSL-1.1.</div>')
+     indice = ("<h1>Luma Avanzada: documentación del laboratorio</h1>\n%s\n<h2>Lo nuevo</h2>\n%s\n<h2>Documentación Técnica</h2>\n%s\n"
+               "<h2>Manifiesto</h2>\n%s\n<h2>Notas de cada versión</h2>\n%s") % (cartel, lista(nuevo), lista(tecnica), lista(resto), lista(notas))
+-    ap.escribir(os.path.join(ap.SALIDA, "index.html"), ap.envolver("Documentación del laboratorio", indice, "../", None))
+-    ap.escribir(os.path.join(SITIO, "index.html"), '<!doctype html>\n<meta charset="utf-8">\n<meta http-equiv="refresh" content="0; url=p/index.html">\n<title>Luma Avanzada</title>\n<a href="p/index.html">Entrar a la documentación</a>\n')
++    ap.escribir(os.path.join(ap.SALIDA, "index.html"), propio(ap.envolver("Documentación del laboratorio", indice, "../", None)))
++    ap.escribir(os.path.join(SITIO, "index.html"), portada())
++    ap.escribir(os.path.join(SITIO, ".nojekyll"), "")
+     shutil.copy(os.path.join(ap.RAIZ, "docs", "idioma.js"), os.path.join(SITIO, "idioma.js"))
+     print("%d páginas en %s" % (len(hechas) + 2, SITIO))
+ 
+diff --git a/documentacion/release-avanzada-v8.57.md b/documentacion/release-avanzada-v8.57.md
+index c93a811..44c5bd6 100644
+--- a/documentacion/release-avanzada-v8.57.md
++++ b/documentacion/release-avanzada-v8.57.md
+@@ -1,5 +1,7 @@
+ # Luma Avanzada · v8.57: abierta
+ 
++DOI de esta versión: [10.5281/zenodo.25053720](https://doi.org/10.5281/zenodo.25053720). DOI de todas las versiones: [10.5281/zenodo.25053719](https://doi.org/10.5281/zenodo.25053719).
++
+ Primera versión pública del laboratorio, `nicoconvoz/Luma-Avanzada`. Es la v8.53 completa, sin sacarle nada, con su
+ historia entera, más lo que hacía falta para abrirla: nombre, licencia y un aviso en la primera pantalla.
+ 
+diff --git a/razar/cardumen/cardumen_cubo.jsm b/razar/cardumen/cardumen_cubo.jsm
+index c85c143..27250cf 100644
+--- a/razar/cardumen/cardumen_cubo.jsm
++++ b/razar/cardumen/cardumen_cubo.jsm
+@@ -39,6 +39,32 @@ SQ    = 278h                    ; 1: this song is only heard (order 6, bit 16)
+ CONS  = 280h                    ; 1: each piece keeps the total it says to its neighbors (born, bit 9)
+ HW1   = 288h                    ; (how it is: at the ceiling, all)
+ HW2   = 290h
++; ONLY WHERE THE MELODY GOES (the Capitan, 2026-12-10: "no alimentes innecesariamente todo el cubo, solo las ramas por
++; donde circule la melodia, profundidad 1"). Every step used to go through all n^3 pieces eight times, whoever was
++; awake. A wave only moves from a piece to its neighbors, so what a step can change is the pieces awake now and the
++; ones they push: those two lists are all a step looks at. What it answers and what it learns is the same, bit by
++; bit; a song costs what it wakes, not what the cube measures.
++AACT  = 298h                    ; the pieces awake now in any wave, a qword each (AUNI says who is in it)
++ANEXT = 2A0h                    ; the ones that wake at this step: the list of the next
++ATOUCH = 2A8h                   ; the ones some wave pushed at this step (their neighbors, depth 1)
++AWOKL = 2B0h                    ; every piece that woke in this song: what the next song has to clean, and who learns
++ACTN  = 2B8h                    ; how many in each
++TOUCHN = 2C0h
++WOKN  = 2C8h
++PSLEN = 2D0h                    ; the greetings of the song before (the waves to clean)
++FRESH = 2D8h                    ; 1 once every table was filled whole (the first song)
++LCNT  = 2E0h                    ; learning: which of AWOKL
++; RUSSIAN DOLLS (the Capitan, 2026-12-10: "dale un tamano maximo y mete un cubo mas pequeno dentro y otro mas pequeno
++; dentro, como las munecas rusas: si con una capacidad no alcanza se abre una frontera mas, hasta que alcance"). It is
++; born the largest it can be, and only an inner cube of it is open: the pieces whose x, y and z are all below LIM. The
++; dolls share the floor (z = 0: where a thing is said stays where it was when one more opens) and one corner; the top
++; face that answers is the layer z = LIM - 1. A closed piece is as one past the edge: nobody tells it anything, nobody
++; counts it as a neighbor, nothing is learned towards it. Order 8 opens it to the side in its bits 16..23: nothing is
++; born again, and what the inner cube learned stays. Born, it is whole (LIM = n): the school it always was.
++LIM   = 2E8h                    ; the side that is open
++ASHELL = 2F0h                   ; the doll each piece belongs to: the largest of its x, y, z (a byte each)
++AZ    = 2F8h                    ; its layer, z (a byte each)
++PTOPW = 300h                    ; the words the answer before took (the ones to clean)
+ ; Where each table is, in its room (addresses):
+ AW    = 200h                    ; weights: piece i, direction d at AW + i*8 + d (one byte each)
+ ARATE = 208h                    ; one byte per piece
+@@ -80,6 +106,9 @@ jwhile j15
+   jldi j3, 7
+   jsub j3, j1, j3
+   jjz j3, c_how
++  jldi j3, 8
++  jsub j3, j1, j3
++  jjz j3, c_open
+   jldi j3, 6
+   jsub j3, j1, j3
+   jjnz j3, c_end
+@@ -111,6 +140,24 @@ jwhile j15
+ c_born:
+   jcall born
+   jjmp c_next
++c_open:                         ; order 8: open to the side in bits 16..23 (2 at least, its whole side at most)
++  jldi j3, 16
++  jshr j4, j2, j3
++  jldi j3, 0FFh
++  jand j4, j4, j3
++  jldi j13, 0
++  jldi j3, 2
++  jsub j5, j4, j3
++  jjnn j5, co_1
++  jadd j4, j3, j13
++co_1:
++  jld j3, j13, NN
++  jsub j5, j3, j4
++  jjnn j5, co_2
++  jadd j4, j3, j13
++co_2:
++  jst j4, j13, LIM
++  jjmp c_next
+ c_how:
+   jcall how
+   jjmp c_next
+@@ -192,17 +239,36 @@ born:
+   jadd j7, j7, j3
+   jst j7, j13, APUSH
+   jadd j7, j7, j3
+-  jst j7, j13, ATOP
++  jst j7, j13, ATOP             ; (the top faces, a bit each: step t, top piece j at bit t * n^2 + j, as it answers)
+   jld j3, j13, TMAX
+   jld j4, j13, N2
+   jmul j3, j3, j4
+-  jldi j4, 7
++  jldi j4, 63
+   jadd j3, j3, j4
+-  jldi j4, 0FFF8h
+-  jand j3, j3, j4
++  jldi j4, 6
++  jshr j3, j3, j4
++  jldi j4, 3
++  jshl j3, j3, j4
+   jadd j7, j7, j3
+   jst j7, j13, ABORN
+-  jadd j11, j7, j9              ; all of it. A child's request for memory waits for its mother's signature, so it
++  jadd j7, j7, j9
++  jst j7, j13, AACT             ; (its four lists: a qword per piece each)
++  jadd j7, j7, j9
++  jst j7, j13, ANEXT
++  jadd j7, j7, j9
++  jst j7, j13, ATOUCH
++  jadd j7, j7, j9
++  jst j7, j13, AWOKL
++  jadd j7, j7, j9
++  jst j7, j13, ASHELL           ; (its dolls: a byte per piece each)
++  jadd j7, j7, j8
++  jst j7, j13, AZ
++  jst j13, j13, FRESH
++  jst j13, j13, WOKN
++  jst j13, j13, PTOPW
++  jld j3, j13, NN
++  jst j3, j13, LIM              ; born whole
++  jadd j11, j7, j8              ; all of it. A child's request for memory waits for its mother's signature, so it
+   jldi j1, 0                    ; asks her: it says how much it needs (0: the room it has is enough) and she builds
+   jst j11, j1, NEED             ; the room and moves it here (request 23); it takes it (request 25) when she says so
+   jld j2, j1, HAVE
+@@ -237,6 +303,28 @@ b_kept:
+     jldi j4, 1
+     jsub j3, j3, j4
+   jwend
++  jldi j2, AACT                 ; and its four lists
++  jldi j3, 4
++  jwhile j3
++    jld j4, j2, 0
++    jadd j4, j4, j13
++    jst j4, j2, 0
++    jldi j4, 8
++    jadd j2, j2, j4
++    jldi j4, 1
++    jsub j3, j3, j4
++  jwend
++  jldi j2, ASHELL               ; and its dolls
++  jldi j3, 2
++  jwhile j3
++    jld j4, j2, 0
++    jadd j4, j4, j13
++    jst j4, j2, 0
++    jldi j4, 8
++    jadd j2, j2, j4
++    jldi j4, 1
++    jsub j3, j3, j4
++  jwend
+ 
+   jldi j13, 0                   ; the neighbors of every piece: +x, -x, +y, -y, +z, -z
+   jld j2, j13, PP
+@@ -287,6 +375,21 @@ b_kept:
+     jld j9, j13, ANCNT
+     jadd j9, j9, j1
+     jstb j10, j9, 0
++    jadd j9, j5, j13            ; its doll: the largest of x, y, z; and its layer
++    jsub j10, j9, j6
++    jjnn j10, nb_s1
++    jadd j9, j6, j13
++  nb_s1:
++    jsub j10, j9, j7
++    jjnn j10, nb_s2
++    jadd j9, j7, j13
++  nb_s2:
++    jld j10, j13, ASHELL
++    jadd j10, j10, j1
++    jstb j9, j10, 0
++    jld j10, j13, AZ
++    jadd j10, j10, j1
++    jstb j7, j10, 0
+     jldi j9, 1
+     jadd j1, j1, j9
+     jsub j2, j2, j9
+@@ -597,6 +700,21 @@ press:
+     jstb j14, j13, 0
+     jadd j13, j9, j7
+     jstb j14, j13, 0
++    jldi j13, 0                 ; (and it is one of the awake now, once)
++    jld j10, j13, AUNI
++    jadd j10, j10, j7
++    jldb j11, j10, 0
++    jjnz j11, p_in
++    jstb j14, j10, 0
++    jld j10, j13, ACTN
++    jld j11, j13, AACT
++    jldi j12, 3
++    jshl j12, j10, j12
++    jadd j11, j11, j12
++    jst j7, j11, 0
++    jadd j10, j10, j14
++    jst j10, j13, ACTN
++  p_in:
+     jldi j13, 16
+     jshr j5, j5, j13
+     jsub j6, j6, j14
+@@ -607,99 +725,31 @@ p_done:
+ ; One song: its SLEN greetings (SONG) go in, one per step, each a wave; their pushes add up; the top face of each step
+ ; is kept (ATOP) and the shape learns from it. Uses j1-j14.
+ sing:
+-  jldi j13, 0                   ; nobody woke yet
+-  jld j1, j13, AFT
++  jldi j13, 0
++  jld j1, j13, FRESH
++  jjnz j1, sg_part
++  jld j1, j13, AFT              ; the first song: every table whole, once
+   jld j2, j13, PP
+   jldi j3, 0FFFFh
+-  jcall0 j13, fillq             ; no wave yet
+-  jld j2, j13, PP
+-  jld j3, j13, SLEN
+-  jmul j2, j2, j3
++  jcall0 j13, fillq
+   jld j1, j13, ANOW
++  jld j2, j13, PP
++  jldi j3, 8
++  jshl j2, j2, j3
+   jldi j3, 0
+   jcall0 j13, fillb
+-  jld j2, j13, PP
+-  jld j3, j13, SLEN
+-  jmul j2, j2, j3
+   jld j1, j13, AWOKE
++  jld j2, j13, PP
++  jldi j3, 8
++  jshl j2, j2, j3
++  jldi j3, 0
++  jcall0 j13, fillb
++  jld j1, j13, APUSH
++  jld j2, j13, PP
++  jldi j3, 8
++  jshl j2, j2, j3
+   jldi j3, 0
+   jcall0 j13, fillb
+-  jst j13, j13, TCUR
+-  jcall press
+-s_step:
+-  jldi j13, 0                   ; everyone awake now, in any wave
+-  jst j13, j13, ANYW
+-  jld j1, j13, ANOW             ; wave 0's byte of piece i
+-  jld j2, j13, AUNI
+-  jld j3, j13, PP
+-  jwhile j3
+-    jldi j5, 0
+-    jadd j6, j1, j13
+-    jld j7, j13, SLEN
+-    jwhile j7
+-      jldb j8, j6, 0
+-      jor j5, j5, j8
+-      jld j8, j13, PP
+-      jadd j6, j6, j8
+-      jldi j8, 1
+-      jsub j7, j7, j8
+-    jwend
+-    jstb j5, j2, 0
+-    jld j8, j13, ANYW
+-    jor j8, j8, j5
+-    jst j8, j13, ANYW
+-    jldi j8, 1
+-    jadd j1, j1, j8
+-    jadd j2, j2, j8
+-    jsub j3, j3, j8
+-  jwend
+-  jld j4, j13, ANYW
+-  jjnz j4, s_go                 ; someone awake
+-  jld j5, j13, TCUR             ; or greetings still to come (t < SLEN - 1)
+-  jld j6, j13, SLEN
+-  jldi j7, 1
+-  jsub j6, j6, j7
+-  jsub j5, j5, j6
+-  jldi j7, 63
+-  jsar j5, j5, j7
+-  jjz j5, s_done
+-s_go:
+-  jld j6, j13, TCUR             ; this step's top face (to answer)
+-  jld j7, j13, N2
+-  jmul j1, j6, j7
+-  jld j2, j13, ATOP
+-  jadd j1, j1, j2
+-  jld j2, j13, AUNI
+-  jld j3, j13, SINK
+-  jadd j2, j2, j3
+-  jwhile j7
+-    jldb j3, j2, 0
+-    jstb j3, j1, 0
+-    jldi j3, 1
+-    jadd j1, j1, j3
+-    jadd j2, j2, j3
+-    jsub j7, j7, j3
+-  jwend
+-  jld j1, j13, AUNI             ; who wakes for the first time
+-  jld j2, j13, AFT
+-  jld j3, j13, PP
+-  jwhile j3
+-    jldb j5, j1, 0
+-    jjz j5, f_next
+-    jld j5, j2, 0
+-    jldi j7, 1
+-    jadd j5, j5, j7
+-    jjnz j5, f_next
+-    jst j6, j2, 0
+-  f_next:
+-    jldi j7, 1
+-    jadd j1, j1, j7
+-    jldi j7, 8
+-    jadd j2, j2, j7
+-    jldi j7, 1
+-    jsub j3, j3, j7
+-  jwend
+-  jldi j13, 0                   ; nobody told anything yet
+   jld j1, j13, AINP
+   jld j2, j13, PP
+   jldi j3, 0
+@@ -711,189 +761,467 @@ s_go:
+   jld j1, j13, AORP
+   jld j2, j13, PP
+   jldi j3, 0
+-  jcall0 j15, fillb             ; each wave pushes: its awake pieces (not the top face) tell their neighbors that did
+-jwhile j1
+-  jld j1, j13, PP
+-  jmul j1, j1, j15
+-  jld j2, j13, APUSH
+-  jadd j2, j2, j1
+-  jst j2, j13, WORD             ; this wave's push row, kept here a moment
+-  jld j3, j13, ANOW
+-  jadd j3, j3, j1               ; its awake row
+-  jld j4, j13, AWOKE
+-  jadd j4, j4, j1               ; its woken row
+-  jadd j1, j2, j13
++  jcall0 j13, fillb
++  jld j1, j13, AUNI
+   jld j2, j13, PP
+   jldi j3, 0
+-  jcall0 j13, fillb             ; (fillb took j1-j3: again)
++  jcall0 j13, fillb
++  jld j1, j13, ATOP             ; (and its answers)
++  jld j2, j13, TMAX
++  jld j3, j13, N2
++  jmul j2, j2, j3
++  jldi j3, 63
++  jadd j2, j2, j3
++  jldi j3, 6
++  jshr j2, j2, j3
++  jldi j3, 0
++  jcall0 j13, fillq
++  jst j13, j13, PTOPW
++  jldi j1, 1
++  jst j1, j13, FRESH
++  jjmp sg_go
++sg_part:                        ; what the song before left: only the pieces that woke in it, in the waves it had
++  jldi j13, 0
++  jld j1, j13, AWOKL
++  jld j2, j13, WOKN
++sg_p:
++  jjz j2, sg_go
++  jld j5, j1, 0                 ; the piece
++  jldi j3, 3
++  jshl j3, j5, j3
++  jld j4, j13, AFT
++  jadd j3, j3, j4
++  jldi j4, 0FFFFh
++  jst j4, j3, 0                 ; it did not wake
++  jld j3, j13, AUNI
++  jadd j3, j3, j5
++  jstb j13, j3, 0
++  jld j6, j13, PSLEN            ; in every wave of that song
++  jld j7, j13, ANOW
++  jadd j7, j7, j5
++  jld j8, j13, AWOKE
++  jadd j8, j8, j5
++  jld j9, j13, PP
++sg_w:
++  jjz j6, sg_n
++  jstb j13, j7, 0
++  jstb j13, j8, 0
++  jadd j7, j7, j9
++  jadd j8, j8, j9
++  jldi j3, 1
++  jsub j6, j6, j3
++  jjmp sg_w
++sg_n:
++  jldi j3, 8
++  jadd j1, j1, j3
++  jldi j3, 1
++  jsub j2, j2, j3
++  jjmp sg_p
++sg_go:
++  jldi j13, 0
++  jld j1, j13, ATOP             ; (the answer before, cleaned: only the words it took)
++  jld j2, j13, PTOPW
++  jldi j3, 0
++  jcall0 j13, fillq
++  jst j13, j13, WOKN
++  jst j13, j13, ACTN
++  jst j13, j13, TCUR
++  jld j1, j13, SLEN
++  jst j1, j13, PSLEN
++  jcall press
++s_step:
++  jldi j13, 0                   ; someone awake now, in any wave
++  jld j4, j13, ACTN
++  jst j4, j13, ANYW
++  jjnz j4, s_go
++  jld j5, j13, TCUR             ; or greetings still to come (t < SLEN - 1)
++  jld j6, j13, SLEN
++  jldi j7, 1
++  jsub j6, j6, j7
++  jsub j5, j5, j6
++  jldi j7, 63
++  jsar j5, j5, j7
++  jjz j5, s_done
++s_go:
++  jld j6, j13, TCUR             ; this step's top face (to answer): the layer z = LIM - 1 of the open doll
++  jld j7, j13, N2
++  jmul j9, j6, j7
++  jld j4, j13, LIM
++  jldi j10, 1
++  jsub j4, j4, j10              ; (j4 = that layer)
++  jmul j2, j4, j7
++  jsub j9, j9, j2               ; (a piece i of it is the bit j9 + i)
++  jld j1, j13, AACT             ; each one awake now: on the top face it answers; awake for the first time, noted
++  jld j3, j13, ACTN
++sx_a:
++  jjz j3, sx_ad
++  jld j5, j1, 0
++  jld j7, j13, AZ
++  jadd j7, j7, j5
++  jldb j7, j7, 0
++  jsub j7, j7, j4
++  jjnz j7, sx_low
++  jadd j8, j9, j5               ; on the top face: its bit
++  jldi j10, 6
++  jshr j11, j8, j10
++  jldi j10, 3
++  jshl j11, j11, j10
++  jld j12, j13, ATOP
++  jadd j11, j11, j12
++  jldi j10, 63
++  jand j8, j8, j10
++  jldi j10, 1
++  jshl j10, j10, j8
++  jld j12, j11, 0
++  jor j12, j12, j10
++  jst j12, j11, 0
++sx_low:
++  jldi j10, 3
++  jshl j10, j5, j10
++  jld j11, j13, AFT
++  jadd j10, j10, j11
++  jld j11, j10, 0
++  jldi j12, 1
++  jadd j11, j11, j12
++  jjnz j11, sx_seen
++  jst j6, j10, 0                ; the step it first woke at
++  jld j11, j13, WOKN
++  jld j12, j13, AWOKL
++  jldi j10, 3
++  jshl j10, j11, j10
++  jadd j12, j12, j10
++  jst j5, j12, 0
++  jldi j10, 1
++  jadd j11, j11, j10
++  jst j11, j13, WOKN
++sx_seen:
++  jldi j10, 8
++  jadd j1, j1, j10
++  jldi j10, 1
++  jsub j3, j3, j10
++  jjmp sx_a
++sx_ad:
++  jst j13, j13, TOUCHN          ; each wave pushes: its awake pieces (not the top face) tell their neighbors that did
++  jldi j15, 0                   ; not wake in it yet
++sx_w:
++  jldi j13, 0
++  jld j1, j13, SLEN
++  jsub j1, j15, j1
++  jjz j1, w_done
+   jld j1, j13, PP
+   jmul j1, j1, j15
+-  jld j3, j13, ANOW
+-  jadd j3, j3, j1
+-  jldi j1, 0                    ; piece i
+-  jld j2, j13, SINK
+-  jwhile j2
+-    jadd j5, j3, j1
+-    jldb j5, j5, 0
+-    jjz j5, i_next
+-    jldi j10, 0                 ; direction d
+-    jldi j5, 48
+-    jmul j11, j1, j5
+-    jld j5, j13, ANB
+-    jadd j11, j11, j5           ; its neighbors
+-    jldi j5, 3
+-    jshl j12, j1, j5
+-    jld j5, j13, AW
+-    jadd j12, j12, j5           ; what it says to them
+-  jwhile j5
+-    jld j7, j11, 0              ; the neighbor
+-    jldi j5, 63
+-    jsar j5, j7, j5
+-    jjnz j5, d_next             ; past the edge
+-    jadd j5, j4, j7
+-    jldb j5, j5, 0
+-    jjnz j5, d_next             ; it woke in this wave already
+-    jldb j6, j12, 0             ; what it says to it
+-    jldi j5, 3
+-    jshl j8, j7, j5
+-    jld j5, j13, AINP
+-    jadd j8, j8, j5
+-    jld j5, j8, 0
+-    jadd j5, j5, j6
+-    jst j5, j8, 0
+-    jldi j5, 1                  ; from which side: 1 << (d xor 1)
+-    jxor j6, j10, j5
+-    jshl j6, j5, j6
+-    jld j8, j13, AMASK
+-    jadd j8, j8, j7
+-    jldb j9, j8, 0
+-    jor j9, j9, j6
+-    jstb j9, j8, 0
+-    jld j8, j13, WORD           ; this wave pushed it
+-    jadd j8, j8, j7
+-    jstb j5, j8, 0
+-    jld j8, j13, AORP
+-    jadd j8, j8, j7
+-    jstb j5, j8, 0
+-  d_next:
+-    jldi j5, 1
+-    jadd j10, j10, j5
+-    jldi j5, 8
+-    jadd j11, j11, j5
+-    jldi j5, 1
+-    jadd j12, j12, j5
+-  jwcheck
+-    jldi j5, 6
+-    jsub j5, j10, j5
+-  jwend
+-  i_next:
+-    jldi j5, 1
+-    jadd j1, j1, j5
+-    jsub j2, j2, j5
+-  jwend
+-  jldi j5, 1
+-  jadd j15, j15, j5
+-jwcheck
++  jst j1, j13, WORD             ; this wave's place in its rows, kept here a moment
++  jld j2, j13, AACT
++  jld j3, j13, ACTN
++sx_i:
++  jjz j3, sx_id
++  jld j5, j2, 0                 ; piece i
++  jld j7, j13, AZ
++  jadd j7, j7, j5
++  jldb j7, j7, 0
++  jld j8, j13, LIM
++  jsub j7, j8, j7
++  jldi j8, 1
++  jsub j7, j7, j8
++  jjz j7, sx_in                 ; the top face does not push
++  jld j7, j13, ANOW
++  jld j8, j13, WORD
++  jadd j7, j7, j8
++  jadd j7, j7, j5
++  jldb j7, j7, 0
++  jjz j7, sx_in                 ; not awake in this wave
++  jldi j10, 0                   ; direction d
++  jldi j7, 48
++  jmul j11, j5, j7
++  jld j7, j13, ANB
++  jadd j11, j11, j7             ; its neighbors
++  jldi j7, 3
++  jshl j12, j5, j7
++  jld j7, j13, AW
++  jadd j12, j12, j7             ; what it says to them
++sx_d:
++  jld j7, j11, 0                ; the neighbor
++  jldi j8, 63
++  jsar j8, j7, j8
++  jjnz j8, sx_dn                ; past the edge
++  jld j8, j13, ASHELL
++  jadd j8, j8, j7
++  jldb j8, j8, 0
++  jld j9, j13, LIM
++  jsub j8, j8, j9
++  jldi j9, 63
++  jsar j8, j8, j9
++  jjz j8, sx_dn                 ; in a doll that is not open yet
++  jld j8, j13, AWOKE
++  jld j9, j13, WORD
++  jadd j8, j8, j9
++  jadd j8, j8, j7
++  jldb j8, j8, 0
++  jjnz j8, sx_dn                ; it woke in this wave already
++  jldb j6, j12, 0               ; what it says to it
++  jldi j8, 3
++  jshl j8, j7, j8
++  jld j9, j13, AINP
++  jadd j8, j8, j9
++  jld j9, j8, 0
++  jadd j9, j9, j6
++  jst j9, j8, 0
++  jldi j8, 1                    ; from which side: 1 << (d xor 1)
++  jxor j6, j10, j8
++  jshl j6, j8, j6
++  jld j9, j13, AMASK
++  jadd j9, j9, j7
++  jldb j4, j9, 0
++  jor j4, j4, j6
++  jstb j4, j9, 0
++  jld j9, j13, APUSH            ; this wave pushed it
++  jld j4, j13, WORD
++  jadd j9, j9, j4
++  jadd j9, j9, j7
++  jstb j8, j9, 0
++  jld j9, j13, AORP             ; pushed by some wave: one of the touched, once
++  jadd j9, j9, j7
++  jldb j4, j9, 0
++  jjnz j4, sx_dn
++  jstb j8, j9, 0
++  jld j4, j13, TOUCHN
++  jld j9, j13, ATOUCH
++  jldi j6, 3
++  jshl j6, j4, j6
++  jadd j9, j9, j6
++  jst j7, j9, 0
++  jadd j4, j4, j8
++  jst j4, j13, TOUCHN
++sx_dn:
++  jldi j8, 1
++  jadd j10, j10, j8
++  jldi j8, 8
++  jadd j11, j11, j8
++  jldi j8, 1
++  jadd j12, j12, j8
++  jldi j8, 6
++  jsub j8, j10, j8
++  jjnz j8, sx_d
++sx_in:
++  jldi j8, 8
++  jadd j2, j2, j8
++  jldi j8, 1
++  jsub j3, j3, j8
++  jjmp sx_i
++sx_id:
++  jldi j8, 1
++  jadd j15, j15, j8
++  jjmp sx_w
++w_done:
++  jldi j13, 0                   ; the ones awake now are not awake at the next step, unless they wake again below
++  jld j1, j13, AACT
++  jld j3, j13, ACTN
++  jld j2, j13, AUNI
++sx_c:
++  jjz j3, sx_cd
++  jld j5, j1, 0
++  jadd j5, j5, j2
++  jstb j13, j5, 0
++  jldi j8, 8
++  jadd j1, j1, j8
++  jldi j8, 1
++  jsub j3, j3, j8
++  jjmp sx_c
++sx_cd:
++  jld j1, j13, ATOUCH           ; who wakes: pushed by some wave, told 100 in all, and in harmony
++  jld j2, j13, TOUCHN
++sx_u:
++  jjz j2, sx_ud
++  jld j4, j1, 0                 ; the piece
++  jldi j9, 0
++  jld j6, j13, AINP
++  jldx j7, j6, j4
++  jldi j8, 100
++  jsub j7, j7, j8
++  jldi j8, 63
++  jsar j7, j7, j8
++  jjnz j7, sx_us                ; told less than 100
++  jld j5, j13, AMASK            ; harmony: 2 * (neighbors that pushed it) <= its neighbors
++  jadd j5, j5, j4
++  jldb j7, j5, 0
++  jldi j8, 0
++  jldi j10, 6
++sx_h:
++  jldi j11, 1
++  jand j12, j7, j11
++  jadd j8, j8, j12
++  jshr j7, j7, j11
++  jsub j10, j10, j11
++  jjnz j10, sx_h
++  jadd j8, j8, j8
++  jldi j7, 0                    ; its neighbors: the ones in the open doll
++  jldi j5, 48
++  jmul j5, j4, j5
++  jld j10, j13, ANB
++  jadd j5, j5, j10
++  jldi j10, 6
++sx_k:
++  jld j11, j5, 0
++  jldi j12, 63
++  jsar j12, j11, j12
++  jjnz j12, sx_kn
++  jld j12, j13, ASHELL
++  jadd j12, j12, j11
++  jldb j12, j12, 0
++  jld j11, j13, LIM
++  jsub j12, j12, j11
++  jldi j11, 63
++  jsar j12, j12, j11
++  jjz j12, sx_kn
++  jldi j11, 1
++  jadd j7, j7, j11
++sx_kn:
++  jldi j11, 8
++  jadd j5, j5, j11
++  jldi j11, 1
++  jsub j10, j10, j11
++  jjnz j10, sx_k
++  jsub j7, j7, j8
++  jldi j8, 63
++  jsar j7, j7, j8
++  jjnz j7, sx_us                ; drowned out
++  jldi j9, 1
++sx_us:
++  jld j5, j13, AUNI
++  jadd j5, j5, j4
++  jstb j9, j5, 0
++  jldi j8, 8
++  jadd j1, j1, j8
++  jldi j8, 1
++  jsub j2, j2, j8
++  jjmp sx_u
++sx_ud:
++  jldi j15, 0                   ; each wave: the ones awake in it are not any more; the ones it pushed that woke are
++sx_v:                           ; its awake ones now, and woken in it
+   jldi j13, 0
+   jld j1, j13, SLEN
+   jsub j1, j15, j1
+-jwend
+-w_done:
+-  jldi j13, 0                   ; who wakes: pushed by some wave, told 100 in all, and in harmony
+-  jldi j1, 0
+-  jld j2, j13, PP
+-  jwhile j2
+-    jldi j9, 0
+-    jld j5, j13, AORP
+-    jadd j5, j5, j1
+-    jldb j5, j5, 0
+-    jjz j5, u_store
+-    jld j6, j13, AINP
+-    jldx j7, j6, j1
+-    jldi j8, 100
+-    jsub j7, j7, j8
+-    jldi j8, 63
+-    jsar j7, j7, j8
+-    jjnz j7, u_store            ; told less than 100
+-    jld j5, j13, AMASK          ; harmony: 2 * (neighbors that pushed it) <= its neighbors
+-    jadd j5, j5, j1
+-    jldb j7, j5, 0
+-    jldi j8, 0
+-    jldi j10, 6
+-    jwhile j10
+-      jldi j11, 1
+-      jand j12, j7, j11
+-      jadd j8, j8, j12
+-      jshr j7, j7, j11
+-      jsub j10, j10, j11
+-    jwend
+-    jadd j8, j8, j8
+-    jld j5, j13, ANCNT
+-    jadd j5, j5, j1
+-    jldb j7, j5, 0
+-    jsub j7, j7, j8
+-    jldi j8, 63
+-    jsar j7, j7, j8
+-    jjnz j7, u_store            ; drowned out
+-    jldi j9, 1
+-  u_store:
+-    jld j5, j13, AUNI
+-    jadd j5, j5, j1
+-    jstb j9, j5, 0
+-    jldi j8, 1
+-    jadd j1, j1, j8
+-    jsub j2, j2, j8
+-  jwend
+-  jldi j13, 0                   ; each wave: the ones it pushed that woke are its awake ones now, and woken in it
+-  jld j3, j13, SLEN
+-  jld j3, j13, PP
+-  jld j9, j13, SLEN
+-  jmul j3, j3, j9               ; every wave's byte, all in a row
++  jjz j1, sx_vd
++  jld j9, j13, PP
++  jmul j9, j9, j15              ; this wave's place in its rows
++  jld j1, j13, AACT
++  jld j3, j13, ACTN
++  jld j2, j13, ANOW
++  jadd j2, j2, j9
++sx_va:
++  jjz j3, sx_vt
++  jld j5, j1, 0
++  jadd j5, j5, j2
++  jstb j13, j5, 0
++  jldi j8, 8
++  jadd j1, j1, j8
++  jldi j8, 1
++  jsub j3, j3, j8
++  jjmp sx_va
++sx_vt:
++  jld j1, j13, ATOUCH
++  jld j3, j13, TOUCHN
+   jld j4, j13, APUSH
+-  jld j5, j13, ANOW
++  jadd j4, j4, j9
+   jld j6, j13, AWOKE
+-  jldi j1, 0                    ; piece i of the wave
+-  jwhile j3
+-    jld j7, j13, AUNI
+-    jadd j7, j7, j1
+-    jldb j7, j7, 0
+-    jldb j8, j4, 0
+-    jand j8, j8, j7
+-    jstb j8, j5, 0
+-    jldb j9, j6, 0
+-    jor j9, j9, j8
+-    jstb j9, j6, 0
+-    jldi j8, 1
+-    jadd j4, j4, j8
+-    jadd j5, j5, j8
+-    jadd j6, j6, j8
+-    jadd j1, j1, j8
+-    jld j8, j13, PP
+-    jsub j8, j1, j8
+-    jjnz j8, a_same
+-    jldi j1, 0
+-  a_same:
+-    jldi j8, 1
+-    jsub j3, j3, j8
+-  jwend
+-  jldi j13, 0                   ; the next step, and its greeting
+-  jld j6, j13, TCUR
++  jadd j6, j6, j9
++sx_vl:
++  jjz j3, sx_vn
++  jld j5, j1, 0                 ; the piece
++  jld j7, j13, AUNI
++  jadd j7, j7, j5
++  jldb j7, j7, 0
++  jadd j10, j4, j5
++  jldb j8, j10, 0
++  jstb j13, j10, 0              ; (its push, used)
++  jand j8, j8, j7
++  jadd j10, j2, j5
++  jstb j8, j10, 0
++  jadd j10, j6, j5
++  jldb j11, j10, 0
++  jor j11, j11, j8
++  jstb j11, j10, 0
++  jldi j8, 8
++  jadd j1, j1, j8
++  jldi j8, 1
++  jsub j3, j3, j8
++  jjmp sx_vl
++sx_vn:
++  jldi j8, 1
++  jadd j15, j15, j8
++  jjmp sx_v
++sx_vd:
++  jldi j13, 0                   ; the touched that woke are the awake ones of the next step; what they were told is
++  jld j1, j13, ATOUCH           ; forgotten
++  jld j3, j13, TOUCHN
++  jld j2, j13, ANEXT
++  jldi j4, 0
++sx_n:
++  jjz j3, sx_nd
++  jld j5, j1, 0
++  jld j7, j13, AUNI
++  jadd j7, j7, j5
++  jldb j7, j7, 0
++  jjz j7, sx_nk
++  jldi j8, 3
++  jshl j8, j4, j8
++  jadd j8, j8, j2
++  jst j5, j8, 0
++  jldi j8, 1
++  jadd j4, j4, j8
++sx_nk:
++  jldi j8, 3
++  jshl j8, j5, j8
++  jld j7, j13, AINP
++  jadd j8, j8, j7
++  jst j13, j8, 0
++  jld j7, j13, AMASK
++  jadd j7, j7, j5
++  jstb j13, j7, 0
++  jld j7, j13, AORP
++  jadd j7, j7, j5
++  jstb j13, j7, 0
++  jldi j8, 8
++  jadd j1, j1, j8
++  jldi j8, 1
++  jsub j3, j3, j8
++  jjmp sx_n
++sx_nd:
++  jst j4, j13, ACTN
++  jld j1, j13, AACT             ; (the two lists change places)
++  jst j2, j13, AACT
++  jst j1, j13, ANEXT
++  jld j6, j13, TCUR             ; the next step, and its greeting
+   jldi j7, 1
+   jadd j6, j6, j7
+   jst j6, j13, TCUR
+   jcall press
+   jjmp s_step
++
+ s_done:
++  jldi j15, 1                   ; (who listens goes on listening: j15 is its while)
+   jldi j13, 0                   ; unless it is quiet
+   jld j13, j13, WHISP
+   jjnz j13, l_skip
+   jldi j13, 0                   ; nor if this song is only heard
+   jld j13, j13, SQ
+   jjnz j13, l_skip
+-  jldi j1, 0                    ; the shape learns
++  jldi j13, 0                   ; the shape learns: every piece that woke in this song (AWOKL), no other
++  jst j13, j13, LCNT
++ln_top:
+   jldi j13, 0
+-  jld j2, j13, PP
+-  jwhile j2
++  jld j2, j13, LCNT
++  jld j1, j13, WOKN
++  jsub j1, j2, j1
++  jjz j1, l_skip
++  jld j1, j13, AWOKL
++  jldi j3, 3
++  jshl j3, j2, j3
++  jadd j1, j1, j3
++  jld j1, j1, 0                 ; the piece
++  jldi j3, 1
++  jadd j2, j2, j3
++  jst j2, j13, LCNT
+     jldi j13, 3
+     jshl j3, j1, j13
+     jldi j13, 0
+@@ -920,6 +1248,15 @@ s_done:
+       jldi j14, 63
+       jsar j14, j8, j14
+       jjnz j14, l_next          ; past the edge
++      jldi j13, 0
++      jld j14, j13, ASHELL
++      jadd j14, j14, j8
++      jldb j14, j14, 0
++      jld j12, j13, LIM
++      jsub j14, j14, j12
++      jldi j12, 63
++      jsar j14, j14, j12
++      jjz j14, l_next           ; in a doll that is not open yet
+       jldi j14, 3
+       jshl j8, j8, j14
+       jldi j13, 0
+@@ -974,10 +1311,7 @@ s_done:
+     jjz j13, ln_next
+     jcall conserve
+   ln_next:
+-    jldi j13, 1
+-    jadd j1, j1, j13
+-    jsub j2, j2, j13
+-  jwend
++  jjmp ln_top
+ l_skip:
+   jret
+ 
+@@ -991,30 +1325,23 @@ answer:
+   jld j3, j13, TCUR
+   jld j4, j13, N2
+   jmul j3, j3, j4               ; how many bits
++  jldi j4, 63
++  jadd j3, j3, j4
++  jldi j4, 6
++  jshr j3, j3, j4               ; the words they are in
++  jst j3, j13, PTOPW
+   jld j2, j13, ATOP
+-  jldi j5, 0                    ; the word being filled
+-  jldi j6, 0                    ; its next bit
+-  jwhile j3
+-    jldb j7, j2, 0
+-    jshl j7, j7, j6
+-    jor j5, j5, j7
+-    jldi j7, 1
+-    jadd j6, j6, j7
+-    jadd j2, j2, j7
+-    jsub j3, j3, j7
+-    jldi j7, 64
+-    jsub j7, j6, j7
+-    jjnz j7, a_bit
+-    jldi j13, 0
+-    jst j5, j13, WORD
+-    jcall0 j5, say
+-    jldi j6, 0
+-  a_bit:
+-  jwend
+-  jjz j6, a_done
++an_l:
++  jjz j3, a_done
++  jld j5, j2, 0
+   jldi j13, 0
+   jst j5, j13, WORD
+-  jcall say
++  jcall0 j13, say
++  jldi j4, 8
++  jadd j2, j2, j4
++  jldi j4, 1
++  jsub j3, j3, j4
++  jjmp an_l
+ a_done:
+   jret
+ 
+diff --git a/razar/cuerpo/gen_leer.py b/razar/cuerpo/gen_leer.py
+index 477a57b..dd8f356 100644
+--- a/razar/cuerpo/gen_leer.py
++++ b/razar/cuerpo/gen_leer.py
+@@ -504,7 +504,36 @@ MU_WORDS = ((256 + MU_N ** 3) * MU_N * MU_N + 63) // 64   # the longest answer (
+ MU_VEL = 48                   # how hard each note is struck (MIDI velocity, of 127): soft, because her song is now the
+                               # music of her room (the Capitan, 2026-12-06: "ambiente con musica suave"). It was 100.
+                               # Criterion, not measurement: nobody measured how loud is soft on his speakers
+-MU_FRAMES = 4                 # frames per step (a frame is 33 ms): about 130 ms a step, criterion
++MU_FRAMES = 1                 # frames per step: her pulse is one frame, 33 ms, the shortest her window has
++# HER NOTES HAVE THEIR OWN LENGTH (the Capitan, 2026-12-10: "podemos agregar velocidad a la escala pentatonica, por
++# ejemplo fusas, semifusas"; "hacelo asi"). Every step lasted four frames and a note sounded while its piece was
++# awake: all of them the same length, whatever her school sang. Now A NOTE LASTS UNTIL THE NEXT ONE COMES: a step is
++# one frame, and a note that begins is held through the steps where nothing new wakes. Two notes one step apart are
++# semifusas (33 ms), two apart fusas, four semicorcheas (what every note was), up to as long as her school stays
++# silent. Nothing chooses the lengths: they are the rhythm her school's melody already had. What she says and what
++# her school learns is the same; this is only how it sounds, with Tab.
++# HER SCHOOL OF EVERY DAY IS RUSSIAN DOLLS TOO (the Capitan, 2026-12-10: "ya tiene disponible esto para su charla y
++# pensamiento y todo lo que hace?"; "si acerto tenemos una respuesta en armonia, o algo que nos recuerde que acerto:
++# guiemonos por eso"; "hace lo pendiente"). Her school was born of side MU_N, whole, every life. Now it is born of
++# side MU_MAX and open to the side she keeps in "escuela" (MU_N the first time: the pentatonic one, as it was).
++#   - WHAT TELLS HER IT IS TOO SMALL is what already judges her answers: her frame in most harmony, which pays or does
++#     not pay what she said (r_marco, wy_pay; "caminos" keeps how many of her answers were judged and how many paid).
++#     Each time she says something, her body looks at how many more were judged: each is 1 or 0 against the share of
++#     her life that paid; their sum S and the sum of squares Q, as her plate's. S^2 > 4 Q and below her life: her
++#     school opens one doll more (order 8), nothing born again. Above, or no verdict: it stays.
++#   - it only opens. Closing one when she does well is not built: said, not hidden.
++#   - a word is sung on the floor of the open doll by where it is (x, y), so it is the same word when one more opens.
++#   - what sounds with Tab: every top piece of the open doll, its note x mod 5 and its octave y mod 5 (the pentatonic
++#     scale going round). What is drawn is the inner five by five only.
++#   - her body keeps a melody in a room as long as that melody (it was as long as the longest there could be: with
++#     side 48, 32 MB).
++# The room MU_TSV points to (256 bytes): 0 "juego" as it was read; 104 the notes a melody may have (no bound now);
++# 112 the label "juego"; 120 1 if this life is a game's; 128 her school's state, kept in "escuela" (56 bytes: open,
++# S, Q, the paid and the judged of her life, the judged and the paid seen in "caminos"); 192 the label "escuela";
++# 200, 208 a piece being sounded; 216 the head of "caminos"; 232 its label.
++MU_MAX = 48                   # the largest side: the Capitan's ("dale un tamano maximo de 48")
++(ME_GAME, ME_OPEN, ME_S, ME_Q, ME_LS, ME_LN, ME_NP, ME_SP, ME_LBL, ME_C1, ME_C2, ME_CN, ME_CS, ME_CLB) = (120, 128, 136, 144, 152, 160, 168, 176, 192, 200, 208, 216, 224, 232)
++MU_HELD = D_MU + 120          # 1 once a note began at the step being sounded (the ones before it were let go)
+ MU_TXT = MU_LBL + 32          # the line of her living kernel, over her music (128 bytes)
+ # HER HEART ANSWERS FIRST (the Capitan, 2026-11-22: "ya tiene el corazon para hacerlo, no esta conectado a su
+ # lenguaje"): the labels of her heart's books (24 bytes each), and its state (see r_dlg_heart)
+@@ -842,7 +871,7 @@ JZP, JZOK, JZMEAN, JZDEV = 0x1720, 0x1728, 0x1730, 0x1738
+ JZ_LB3 = 304                 # the label of "armonia"
+ JZ_NW, JZ_WB, JZ_AS = 296, 328, 344   # how many words she ascended, a word being written (sixteen bytes), 1 = this reading ascends
+ JZ_G, JZ_GH, JZ_SVM = 272, 280, 288   # the genome being asked, its synapse, what the mutant saved in this reading
+-JZ_LB, JZ_LB2, JZ_HD, JZ_LN, JZ_SV, JZ_ROOM = 384, 392, 408, 504, 536, 704 + 384 + 4752 + 464   # (the last ones: her preface, PJ, and its way into her body, PB)
++JZ_LB, JZ_LB2, JZ_HD, JZ_LN, JZ_SV, JZ_ROOM = 384, 392, 408, 504, 536, 704 + 384 + 4752 + 464 + 576   # (the last ones: her preface, PJ, and its way into her body, PB)
+ # HER PREFACE: SHE MENDS HOW SHE READS, ALONE (the Capitan, 2026-12-09: "quiero que el taller sea ella misma
+ # regenerandose y mejorando siempre, con un backup del diff a cuestas"; "se autoregenera y mejora guardando el diff
+ # solo de la mejora; si pasa la prueba se vuelve a mejorar y queda guardado en la carpeta de diff de cambios";
+@@ -985,6 +1014,72 @@ PW = PB + 4752
+  PW_T, PW_T2, PW_X, PW_XN, PW_RK, PW_QT, PW_OJ, PW_C1, PW_C2, PW_C3, PW_C4,
+  PW_LB, _l1, PW_LB2, _l2, PW_LB3, _l3, _l4, PW_LB4, _l5, PW_LB5, PW_LB6, _l6, PW_LB7, _l7, PW_LB8, _l8) = (PW + 8 * i for i in range(57))
+ PW_SAVE = 30 * 8
++# SHE PLAYS LEWIS'S GAME WITH HER SCHOOL (the Capitan, 2026-12-10: "quiero que juegue el juego de Lewis ahora Luma, con
++# todo su intelecto"; "hace las dos pruebas por separado, ambas son importantes"). The game that beat EGG
++# (razar/cardumen/lazo.pl, lee=ritmo, hasta=1; documentacion/razar/cardumen.md) was played by a will with dice. Here
++# SHE is the will, and the other player is her own school (cardumen_cubo.jsm, her child, side MU_N), born new with
++# her: the same rule, round by round.
++#   - K things, said in turn. To say one she sings it to her school as three bottom pieces; its melody comes back
++#     (which top piece woke at which step); she guesses the thing whose melodies had most of those notes, as a share
++#     of all she heard of it; then she learns what that thing sounded like (she knows what she meant).
++#   - right, and something was heard: she sings it once more (her school settles it). Wrong: she names the thing again.
++#   - it ends the first time she is right 4 K times in a row (each thing about four times: the bench's criterion),
++#     or at its ceiling of rounds (the bench's: 12000).
++#   - TEST 1, THE SAME AS BEFORE (mode 1): K things with no name of their own. Where the will threw dice she uses
++#     WHAT SHE HAS: each thing is named with a word of hers, drawn as she draws the words she weaves with (two by
++#     her luck, the one whose sentences saved more bits for their work), its three pieces from its letters. Wrong:
++#     ONE of its three pieces is changed, by her luck, for a piece of another word of hers.
++#     (It was the whole word. Measured 2026-12-10 with 32 things and a school of side 12: stuck at 38 in 100 from
++#     round 700 to 6,687, twelve things always right and twenty never, her best run 4 of the 128 it takes. A name
++#     changed whole sings a melody she never heard, so she cannot know it, misses, and changes it whole again. The
++#     will of lazo.pl moves ONE piece: the melody stays near and what she learned of it still serves.)
++#   - TEST 2, HER OWN THINGS (mode 2): the things are her eight living forms. Each is said by ITS OWN print (the
++#     name its recipe is kept under), three pieces of it; wrong: one piece, each in its turn, is taken again from
++#     its print turned eight bits more. Nothing is drawn: a form is said by what it is.
++#   - WHILE SHE PLAYS her moves on herself wait (a change of her code makes her sleep, and her school would be born
++#     again from nothing) and what she says to him is not sung to her school (it would learn other songs meanwhile).
++#   - asked by the file "juego" of her house {mode, K, round, state, thing, hits, in a row, the round she arrived
++#     (0: not yet), songs sent, her last guess, done, ceiling}, read once as she is born; kept there after every
++#     round. Every round, sixteen bytes more in "juego-rondas": {thing | guess << 8 | right << 16 | notes heard << 24,
++#     the word she named it with | the steps its melody lasted << 40 | the side her school is open to << 56}. Nothing of it is in her thinker: her body has her school.
++GJ = PW + 464
++(GJ_ON, GJ_K, GJ_R, GJ_ST, GJ_M, GJ_HITS, GJ_STREAK, GJ_ARR, GJ_MSG, GJ_BEST, GJ_DONE, GJ_CEIL, GJ_N, GJ_OPEN,
++ GJ_INIT, GJ_READ, GJ_FEAT, GJ_NF, GJ_T1, GJ_T2, GJ_T3, GJ_T4, GJ_T5, GJ_LB, GJ_LB2, _gj1) = (GJ + 8 * i for i in range(26))
++GJ_SAY, GJ_WORD, GJ_HEARD, GJ_MISS = GJ + 208, GJ + 216, GJ + 224, GJ + 336   # (and how many times each missed)
++# (where her rows are: a word a thing, as many as K)
++GJ_HCAP, GJ_HBITS, GJ_HUSED, GJ_FCAP, GJ_T6, GJ_T7, GJ_T8, GJ_T9, GJ_G1, GJ_G2, GJ_G3, GJ_G4 = (GJ + 232 + 8 * i for i in range(12))
++# WHAT SHE LEARNED OF EACH THING IS KEPT BY WHAT WAS HEARD, NOT BY WHAT COULD BE (the Capitan, 2026-12-10: "aumenta el
++# cubo a 24"; his rule of the house: "se usa lo que se necesita"). Her table had a place for every note a melody of
++# her school could have, for every thing: with a school of side 24 and 32 things, 520 MB. Now it holds one entry
++# {thing and note, times heard} for each pair she really heard, found by its print; it is born with 1,024 places and
++# doubles when half of them are taken. The notes of a melody are looked for a word of 64 at a time, and a word
++# where nothing woke is passed over. The size of her school no longer costs her memory.
++# HER SCHOOL OPENS AS FAR AS SHE NEEDS (the Capitan, 2026-12-10: "que el cubo fuera autoajustable, creciera o
++# decreciera"; "dale un tamano maximo y mete un cubo mas pequeno dentro y otro mas pequeno dentro, como las munecas
++# rusas: si con una capacidad no alcanza se abre una frontera mas, hasta que alcance"). Her school is born the largest
++# side the game names (GJ_N) and open only to GJ_OPEN (cardumen_cubo.jsm: RUSSIAN DOLLS; "juego", its fourteenth
++# word: 0 is whole, as before). A thing is said on the floor of the open doll, by where it is (x and y), so its name
++# is the same name when one more doll opens.
++#   - WHEN ONE MORE OPENS: a name has three pieces, and a miss changes one. A thing that missed three times had its
++#     three changes; if it misses again it is not its name, her school is too small for what she has to tell apart:
++#     it opens one doll more (order 8). Measured that day, before this was built: where she arrived, no thing missed
++#     more than 3 times (2 and 3, with 32 things and side 24); where she was stuck, one missed 102 times.
++#   - Nothing is born again: what the inner dolls learned stays. What she had heard of each thing is of melodies
++#     that answered on another layer, so her table of notes, what she heard of each and their misses begin again.
++#   - at her largest side nothing more opens: she plays on as before.
++GJ_SIZE, GJ_SAVE = 576, 112                                   # (the Capitan, 2026-12-10: "ahora 32 cosas". It was made for 16,
++                                                              #  the bench's largest: now her rows and her table are made
++                                                              #  as she is born, the size K asks. A round's line keeps the
++                                                              #  thing in eight bits: 255 things, by that format alone)
++# THE SIDE OF HER SCHOOL, FOR A GAME (the Capitan, 2026-12-10: "ya se por que es: por el cubo; aumenta el cubo de Luma,
++# hacelo de 12"). Measured that day: with 8 things and her school of side 5 she was right 87 in 100 after 1,300 rounds
++# and had not arrived, where Razar's will arrived in 14 to 53 (in cubes of 4 and of 7). Her school's side was a
++# number of this file, MU_N. Now the game asks for it ("juego", its thirteenth word: 0 is her own, MU_N) and her
++# school is born that size for that life: what her body keeps of a melody (its room, how many words come) is
++# reckoned from it. Her school of every day is still of side MU_N, the pentatonic one; what her window draws and
++# sounds with Tab is still drawn for MU_N, so in a game of another side it shows nothing true: said, not hidden.
++MU_N2V, MU_MWV, MU_SIDE, MU_TSV = D_MU + 88, D_MU + 96, D_MU + 104, D_MU + 112   # this life's school: its top face, the words of its
++                                                  # longest answer, its side, the notes a melody of it can have
+ PB_WL, PB_DB = PB + 128, PB + 640           # the words looked into (64), the differences made (256: a place, a difference)
+ ORGJA, ORGJB, ORGJC, ORGJD, ORGJP = 0x7E48, 0x7E50, 0x7E58, 0x7E60, 0x7E68   # in her reader's initial data (organo.inc)
+ JZ_LB4, JZ_ACC, JZ_A1, JZ_AN, JZ_WP = 640, 656, 672, 696, 312   # the label of "palabras-cuenta"; a word's account {the bits
+@@ -1154,7 +1249,7 @@ def make(g, ST, free):
+         J("jst j14, j7, 0", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjnz j2, jzr_z")
+         gl("j7", JZP)
+         for off, t in ((JZ_LB, b"acorde"), (JZ_LB2, b"acorde-linaje"), (JZ_LB3, b"armonia"), (JZ_LB4, b"palabras-cuenta"),
+-                       (PJ_LB, b"prefacio"), (PJ_LB2, b"mejoras/000000"), (PJ_LB3, b"prefacio-no"), (PJ_LB4, b"prefacio-cuenta"), (PB_LB, b"prefacio-prueba"), (PW_LB, b"prefacio-lugar"), (PW_LB2, b"cuerpo-palabras"), (PW_LB3, b"pensadora-palabras"), (PW_LB4, b"lectora-palabras"), (PW_LB5, b"dormir"), (PW_LB6, b"codigo-prueba"), (PW_LB7, b"codigo-mio"), (PW_LB8, b"codigo-no")):
++                       (PJ_LB, b"prefacio"), (PJ_LB2, b"mejoras/000000"), (PJ_LB3, b"prefacio-no"), (PJ_LB4, b"prefacio-cuenta"), (PB_LB, b"prefacio-prueba"), (PW_LB, b"prefacio-lugar"), (PW_LB2, b"cuerpo-palabras"), (PW_LB3, b"pensadora-palabras"), (PW_LB4, b"lectora-palabras"), (PW_LB5, b"dormir"), (PW_LB6, b"codigo-prueba"), (PW_LB7, b"codigo-mio"), (PW_LB8, b"codigo-no"), (GJ_LB, b"juego"), (GJ_LB2, b"juego-rondas")):
+             for i, ch in enumerate(t):
+                 J("jldi j1, %d" % ch, "jstb j1, j7, %d" % (off + i))
+         li("j1", 32 * 32 * JZ_NET + 64); J("jcall r_alloc"); js("j0", JZ_DP)
+@@ -1906,6 +2001,7 @@ def make(g, ST, free):
+         o("  ; (her seat is looked at once a frame: this is done ONCE, until a reading leaves)")
+         J("jcall jz_room"); jl("j1", PB_HELD); J("jjnz j1, pbp_r", "jldi j1, 1"); js("j1", PB_HELD); js("j14", PJ_C)
+         jl("j1", PJ_B); J("jjnz j1, pbp_r"); js("j14", PW_C3)
++        J("jcall gj_init"); jl("j1", GJ_ON); J("jjnz j1, pbp_r                ; (she is playing with her school: her moves wait, see GJ)")
+         gl("j1", RSUM); J("jjz j1, pbp_r", "jcall pj_draw"); jl("j1", PJ_C); J("jjz j1, pbp_r")
+         o("  ; (her wish for each of her four moves, and her luck: see PW)")
+         js("j14", PW_T); js("j14", PW_RK)
+@@ -9214,8 +9310,33 @@ def make(g, ST, free):
+         for i, ch in enumerate(b"luma/cardumen.bin"):
+             J("jldi j10, %d" % ch, "jstb j10, j6, %d" % (MU_LBL + i))
+         li("j10", (2 << 32) | 16); da("j11", MU_LBL); J("jldi j12, 17", "jcall r_tocar", "jjn j13, mi_no", "jldi j10, 1", "jadd j13, j13, j10"); ds("j13", MU_KID)
+-        li("j1", 8 * MU_WORDS + 8); J("jcall r_alloc"); ds("j0", MU_BUF)
+-        ld("j1", "RNG"); li("j2", 0xFFFF); J("jand j1, j1, j2", "jldi j2, 24", "jshl j1, j1, j2"); li("j2", (MU_N << 16) | 5); J("jor j1, j1, j2", "jcall r_mus_say", "jldi j1, 1"); ds("j1", MU_ST)
++        o("  ; (its side: her own, or the one her game asks for this life, see MU_SIDE: \"juego\" is read here as it is, her")
++        o("  ;  judge's room is not made this early; and the notes its longest answer has)")
++        J("jldi j1, 256", "jcall r_alloc"); ds("j0", MU_TSV); J("jadd j7, j0, j14", "jldi j2, 32")
++        o("mi_z:")
++        J("jst j14, j7, 0", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjnz j2, mi_z")
++        for off, t in ((112, b"juego"), (ME_LBL, b"escuela"), (ME_CLB, b"caminos")):
++            for i, ch in enumerate(t):
++                J("jldi j10, %d" % ch, "jstb j10, j0, %d" % (off + i))
++        J("jldi j10, 112", "jadd j11, j0, j10", "jldi j12, 5", "jcall r_open"); ld("j9", "FH"); J("jjn j9, mi_d")
++        J("jldi j10, 5"); dl("j11", MU_TSV); J("jldi j12, %d" % GJ_SAVE, "jcall r_file", "jldi j10, 7", "jcall r_file")
++        o("mi_d:")
++        dl("j11", MU_TSV); J("jldi j10, %d" % ME_LBL, "jadd j11, j11, j10", "jldi j12, 7", "jcall r_open"); ld("j9", "FH"); J("jjn j9, mi_e")
++        J("jldi j10, 5"); dl("j11", MU_TSV); J("jldi j10, %d" % ME_OPEN, "jadd j11, j11, j10", "jldi j12, 56", "jcall r_file", "jldi j10, 7", "jcall r_file")
++        o("mi_e:                           ; (a game's life: the side it asks; else her largest, open to where she keeps)")
++        dl("j7", MU_TSV); J("jldi j1, %d" % MU_MAX, "jld j2, j7, 0", "jjz j2, mi_n", "jld j2, j7, 80", "jjnz j2, mi_n", "jldi j3, 1", "jst j3, j7, %d" % ME_GAME,
++          "jldi j1, %d" % MU_N, "jld j2, j7, 96", "jjz j2, mi_n", "jadd j1, j2, j14")
++        o("mi_n:")
++        ds("j1", MU_SIDE); J("jmul j2, j1, j1"); ds("j2", MU_N2V); ds("j14", MU_MWV); ds("j14", MU_BUF)
++        dl("j7", MU_TSV); li("j4", 1 << 40); J("jst j4, j7, 104", "jld j2, j7, %d" % ME_OPEN, "jld j3, j7, %d" % ME_GAME, "jjz j3, mi_o", "jadd j2, j1, j14")
++        o("mi_o:")
++        J("jjnz j2, mi_o2", "jldi j2, %d" % MU_N)
++        o("mi_o2:")
++        J("jsub j10, j1, j2", "jjnn j10, mi_o3", "jadd j2, j1, j14")
++        o("mi_o3:")
++        J("jst j2, j7, %d" % ME_OPEN)
++        ld("j1", "RNG"); li("j2", 0xFFFF); J("jand j1, j1, j2", "jldi j2, 24", "jshl j1, j1, j2"); dl("j2", MU_SIDE); J("jldi j10, 16", "jshl j2, j2, j10", "jldi j10, 5", "jor j2, j2, j10",
++          "jor j1, j1, j2", "jcall r_mus_say", "jldi j1, 1"); ds("j1", MU_ST)
+         o("mi_no:")
+         J("jret")
+         o("r_mus_say:                      ; j1 = a word, said to her school (request 30)")
+@@ -9299,13 +9420,20 @@ def make(g, ST, free):
+         o("                                ; its top faces (64 bits a word: step t, top piece j at bit t * n^2 + j)")
+         dl("j2", MU_ST); J("jldi j10, 1", "jsub j10, j2, j10", "jjnz j10, mw_2", "jjz j1, mw_ready", "jcall r_alloc", "jadd j11, j0, j14", "jldi j10, 23")
+         dl("j12", MU_KID); J("jldi j3, 1", "jsub j12, j12, j3", "jcall r_tocar", "jldi j1, 0", "jcall r_mus_say")
+-        o("mw_ready:")
++        o("mw_ready:                       ; (born: open to where she keeps, unless this life is a game's, which opens it itself)")
++        dl("j1", MU_TSV); J("jld j2, j1, %d" % ME_GAME, "jjnz j2, mw_rg", "jld j1, j1, %d" % ME_OPEN, "jldi j10, 16", "jshl j1, j1, j10", "jldi j10, 8", "jor j1, j1, j10", "jcall r_mus_say")
++        o("mw_rg:")
+         ds("j14", MU_ST); J("jret")
+         o("mw_2:")
+-        J("jldi j10, 2", "jsub j10, j2, j10", "jjnz j10, mw_3"); ds("j1", MU_STEPS); J("jldi j10, %d" % N2, "jmul j1, j1, j10", "jldi j10, 63", "jadd j1, j1, j10", "jldi j10, 6", "jshr j1, j1, j10")
+-        ds("j1", MU_LEFT); ds("j14", MU_W); J("jldi j10, 3"); ds("j10", MU_ST); dl("j1", MU_LEFT); J("jjz j1, mw_done", "jret")
++        J("jldi j10, 2", "jsub j10, j2, j10", "jjnz j10, mw_3"); ds("j1", MU_STEPS); dl("j10", MU_N2V); J("jmul j1, j1, j10", "jldi j10, 63", "jadd j1, j1, j10", "jldi j10, 6", "jshr j1, j1, j10")
++        ds("j1", MU_LEFT); dl("j2", MU_MWV); J("jsub j10, j2, j1", "jjnn j10, mw_cap                ; (the room of a melody: as long as this one, if it was shorter)")
++        dl("j11", MU_BUF); J("jjz j11, mw_new", "jldi j10, 3", "jldi j12, 0", "jcall r_tocar")
++        o("mw_new:")
++        dl("j1", MU_LEFT); ds("j1", MU_MWV); J("jldi j10, 3", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); ds("j0", MU_BUF)
++        o("mw_cap:")
++        ds("j14", MU_W); J("jldi j10, 3"); ds("j10", MU_ST); dl("j1", MU_LEFT); J("jjz j1, mw_done", "jret")
+         o("mw_3:")
+-        J("jldi j10, 3", "jsub j10, j2, j10", "jjnz j10, mw_r"); dl("j3", MU_BUF); dl("j4", MU_W); J("jldi j10, %d" % MU_WORDS, "jsub j10, j4, j10", "jjnn j10, mw_full")
++        J("jldi j10, 3", "jsub j10, j2, j10", "jjnz j10, mw_r"); dl("j3", MU_BUF); dl("j4", MU_W); dl("j10", MU_MWV); J("jsub j10, j4, j10", "jjnn j10, mw_full")
+         J("jldi j10, 3", "jshl j5, j4, j10", "jadd j5, j5, j3", "jst j1, j5, 0")
+         o("mw_full:")
+         J("jldi j10, 1", "jadd j4, j4, j10"); ds("j4", MU_W); dl("j4", MU_LEFT); J("jldi j10, 1", "jsub j4, j4, j10"); ds("j4", MU_LEFT); J("jjnz j4, mw_r")
+@@ -9315,7 +9443,10 @@ def make(g, ST, free):
+         J("jldi j10, 1"); ds("j10", MU_DIRTY); J("jret")
+         o("r_mus_sing:                     ; what she says (D_OUT), sung to her school if it is born and quiet: order 6, how many")
+         o("                                ; words (up to 255), then each word as its three bottom pieces, from its print")
+-        dl("j1", MU_KID); J("jjz j1, ms_r"); dl("j1", MU_ST); J("jjz j1, ms_q", "jldi j10, 4", "jsub j10, j1, j10", "jjnz j10, ms_r")
++        dl("j1", MU_KID); J("jjz j1, ms_r"); gl("j1", JZP); J("jjz j1, ms_g"); jl("j1", GJ_ON); J("jjnz j1, ms_r               ; (she is playing with her school: see GJ)")
++        o("ms_g:")
++        J("jcall mu_pay                   ; (how her answers were paid: her school may open one doll more, see MU_MAX)")
++        dl("j1", MU_ST); J("jjz j1, ms_q", "jldi j10, 4", "jsub j10, j1, j10", "jjnz j10, ms_r")
+         o("  ; (a song playing gives way to the new one: every note let go first)")
+         J("jldi j10, 44"); li("j11", 0x7BB0); J("jldi j12, 0", "jcall r_tocar")
+         o("ms_q:")
+@@ -9331,16 +9462,20 @@ def make(g, ST, free):
+             # (its 16 bits first: a print is signed, and the remainder of a negative one is negative, a piece the
+             # school does not have; it wrote outside its room and died, 2026-11-24)
+             J("jldi j10, %d" % (16 * k), "jshr j1, j4, j10"); li("j10", 0xFFFF)
+-            J("jand j1, j1, j10", "jldi j10, %d" % N2, "jdiv j2, j1, j10", "jmul j2, j2, j10", "jsub j1, j1, j2",
++            J("jand j1, j1, j10"); dl("j3", MU_TSV); J("jld j3, j3, %d" % ME_OPEN, "jmul j10, j3, j3", "jdiv j2, j1, j10", "jmul j2, j2, j10", "jsub j1, j1, j2",
++              "jdiv j2, j1, j3", "jmul j5, j2, j3", "jsub j1, j1, j5"); dl("j10", MU_SIDE); J("jmul j2, j2, j10", "jadd j1, j1, j2",
+               "jldi j10, %d" % (16 * k), "jshl j1, j1, j10", "jor j9, j9, j1")
+         J("jadd j1, j9, j14", "jcall r_mus_say"); dl("j7", MU_CNT); J("jldi j10, 1", "jsub j7, j7, j10"); ds("j7", MU_CNT); J("jjnz j7, ms_w")
+         o("ms_wd:")
+         J("jldi j10, 2"); ds("j10", MU_ST); ds("j10", MU_DIRTY)
+         o("ms_r:")
+         J("jret")
+-        o("r_mus_bit:                      ; j1 = a step, j2 = a top piece -> j0 = 1 if it woke then (uses j3-j5, j10)")
+-        J("jldi j0, 0", "jjn j1, mb_r"); dl("j3", MU_STEPS); J("jsub j3, j1, j3", "jjnn j3, mb_r", "jldi j10, %d" % N2, "jmul j3, j1, j10", "jadd j3, j3, j2",
+-          "jldi j10, 6", "jshr j4, j3, j10", "jldi j10, 3", "jshl j4, j4, j10"); dl("j5", MU_BUF); J("jadd j5, j5, j4", "jld j5, j5, 0", "jldi j10, 63", "jand j3, j3, j10",
++        o("r_mus_bit5:                     ; j1 = a step, j2 = a piece of the inner five by five (x + 5 y) -> as r_mus_bit")
++        J("jldi j10, 5", "jdiv j3, j2, j10", "jmul j4, j3, j10", "jsub j2, j2, j4"); dl("j10", MU_SIDE); J("jmul j3, j3, j10", "jadd j2, j2, j3")
++        o("r_mus_bit:                      ; j1 = a step, j2 = a top piece, by where it is (x + side * y) -> j0 = 1 if it woke then")
++        o("                                ; (uses j3-j5, j10)")
++        J("jldi j0, 0", "jjn j1, mb_r"); dl("j3", MU_STEPS); J("jsub j3, j1, j3", "jjnn j3, mb_r"); dl("j5", MU_BUF); J("jjz j5, mb_r"); dl("j10", MU_N2V); J("jmul j3, j1, j10", "jadd j3, j3, j2",
++          "jldi j10, 6", "jshr j4, j3, j10", "jldi j10, 3", "jshl j4, j4, j10", "jadd j5, j5, j4", "jld j5, j5, 0", "jldi j10, 63", "jand j3, j3, j10",
+           "jshr j5, j5, j3", "jldi j10, 1", "jand j0, j5, j10")
+         o("mb_r:")
+         J("jret")
+@@ -9348,18 +9483,50 @@ def make(g, ST, free):
+         o("                                ; y the octave, from 48 (criterion: the face is the scale, see MU_N)")
+         J("jldi j10, %d" % MU_N, "jdiv j4, j2, j10", "jmul j5, j4, j10", "jsub j5, j2, j5", "jldi j10, 12", "jmul j3, j4, j10", "jldi j10, 48", "jadd j3, j3, j10")
+         li("j4", 0x97420); J("jldi j10, 2", "jshl j5, j5, j10", "jshr j4, j4, j5", "jldi j10, 15", "jand j4, j4, j10", "jadd j3, j3, j4", "jret")
+-        o("r_mus_notes:                    ; the step MU_T against the one before: what woke sounds, what slept is let go")
+-        J("jldi j7, 0")
+-        o("mn_l:")
+-        dl("j1", MU_T); J("jadd j2, j7, j14", "jcall r_mus_bit", "jadd j8, j0, j14"); dl("j1", MU_T); J("jldi j10, 1", "jsub j1, j1, j10", "jadd j2, j7, j14", "jcall r_mus_bit", "jadd j9, j0, j14")
+-        J("jsub j10, j8, j9", "jjz j10, mn_n", "jadd j2, j7, j14", "jcall r_mus_pitch", "jldi j10, 8", "jshl j3, j3, j10", "jjz j8, mn_off")
+-        li("j11", (MU_VEL << 16) | 0x90); J("jor j11, j11, j3", "jjmp mn_say")
+-        o("mn_off:")
+-        J("jldi j11, 80h", "jor j11, j11, j3")
+-        o("mn_say:")
+-        J("jldi j10, 44", "jldi j12, 0", "jcall r_tocar")
++        o("r_mus_notes:                    ; the step MU_T: if a note begins in it (a top piece awake that was not the step")
++        o("                                ; before), the ones sounding are let go and it sounds; if none does, they go on")
++        ds("j14", MU_HELD); J("jldi j7, 0")
++        o("mn_l:                           ; (the piece j7 of the open doll: where it is; its note x mod 5, its octave y mod 5)")
++        dl("j13", MU_TSV); J("jld j3, j13, %d" % ME_OPEN, "jdiv j4, j7, j3", "jmul j5, j4, j3", "jsub j5, j7, j5"); dl("j10", MU_SIDE); J("jmul j2, j4, j10", "jadd j2, j2, j5", "jst j2, j13, %d" % ME_C1,
++          "jldi j10, 5", "jdiv j2, j5, j10", "jmul j2, j2, j10", "jsub j5, j5, j2", "jdiv j2, j4, j10", "jmul j2, j2, j10", "jsub j4, j4, j2", "jmul j4, j4, j10", "jadd j4, j4, j5", "jst j4, j13, %d" % ME_C2)
++        dl("j13", MU_TSV); dl("j1", MU_T); J("jld j2, j13, %d" % ME_C1, "jcall r_mus_bit", "jjz j0, mn_n"); dl("j13", MU_TSV); dl("j1", MU_T); J("jldi j10, 1", "jsub j1, j1, j10", "jld j2, j13, %d" % ME_C1, "jcall r_mus_bit", "jjnz j0, mn_n")
++        dl("j1", MU_HELD); J("jjnz j1, mn_on", "jldi j10, 44"); li("j11", 0x7BB0); J("jldi j12, 0", "jcall r_tocar", "jldi j1, 1"); ds("j1", MU_HELD)
++        o("mn_on:")
++        dl("j13", MU_TSV); J("jld j2, j13, %d" % ME_C2, "jcall r_mus_pitch", "jldi j10, 8", "jshl j3, j3, j10"); li("j11", (MU_VEL << 16) | 0x90); J("jor j11, j11, j3", "jldi j10, 44", "jldi j12, 0", "jcall r_tocar")
+         o("mn_n:")
+-        J("jldi j10, 1", "jadd j7, j7, j10", "jldi j10, %d" % N2, "jsub j10, j7, j10", "jjnz j10, mn_l", "jret")
++        dl("j13", MU_TSV); J("jld j3, j13, %d" % ME_OPEN, "jmul j3, j3, j3", "jldi j10, 1", "jadd j7, j7, j10", "jsub j10, j7, j3", "jjn j10, mn_l", "jret")
++
++        o("mu_pay:                         ; HOW HER ANSWERS WERE PAID (see MU_MAX): the ones judged since she last looked, each")
++        o("                                ; against the share of her life that paid; below it, her school opens one doll more")
++        dl("j13", MU_TSV); J("jjz j13, mup_r", "jld j1, j13, %d" % ME_GAME, "jjnz j1, mup_r", "jldi j10, %d" % ME_CLB, "jadd j11, j13, j10", "jldi j12, 7", "jcall r_open"); ld("j9", "FH"); J("jjn j9, mup_r")
++        J("jldi j10, 5"); dl("j11", MU_TSV); J("jldi j10, %d" % ME_CN, "jadd j11, j11, j10", "jldi j12, 16", "jldi j10, 5", "jcall r_file", "jldi j10, 7", "jcall r_file")
++        dl("j13", MU_TSV); J("jld j1, j13, %d" % ME_CN, "jld j2, j13, %d" % ME_CS, "jld j3, j13, %d" % ME_NP, "jld j4, j13, %d" % ME_SP, "jst j1, j13, %d" % ME_NP, "jst j2, j13, %d" % ME_SP,
++          "jjnz j3, mup_b", "jld j5, j13, %d" % ME_LN, "jjnz j5, mup_b", "jst j2, j13, %d" % ME_LS, "jst j1, j13, %d" % ME_LN, "jjmp mup_s")
++        o("mup_b:                          ; (the first time she looks, what was judged before is her life, not a verdict)")
++        J("jsub j1, j1, j3", "jjn j1, mup_r", "jjz j1, mup_r", "jsub j2, j2, j4", "jjnn j2, mup_a", "jldi j2, 0")
++        o("mup_a:                          ; (j1 judged, j2 of them paid)")
++        J("jld j3, j13, %d" % ME_S, "jld j4, j13, %d" % ME_Q, "jld j5, j13, %d" % ME_LS, "jld j7, j13, %d" % ME_LN)
++        o("mup_l:")
++        J("jjz j1, mup_d", "jldi j8, 0", "jjz j2, mup_n", "jldi j8, 16", "jldi j10, 1", "jsub j2, j2, j10")
++        o("mup_n:")
++        J("jadd j9, j8, j14", "jjz j7, mup_m", "jldi j10, 4", "jshl j9, j5, j10", "jdiv j9, j9, j7")
++        o("mup_m:")
++        J("jsub j9, j8, j9", "jadd j3, j3, j9", "jmul j9, j9, j9", "jadd j4, j4, j9", "jldi j10, 1", "jadd j7, j7, j10", "jsub j1, j1, j10", "jjz j8, mup_l", "jadd j5, j5, j10", "jjmp mup_l")
++        o("mup_d:")
++        J("jst j5, j13, %d" % ME_LS, "jst j7, j13, %d" % ME_LN, "jmul j9, j3, j3", "jadd j11, j4, j4", "jadd j11, j11, j11", "jsub j9, j9, j11", "jjn j9, mup_k", "jjz j9, mup_k")
++        o("  ; (a verdict: S^2 > 4 Q)")
++        J("jjnn j3, mup_z", "jld j1, j13, %d" % ME_OPEN); dl("j2", MU_SIDE); J("jsub j10, j1, j2", "jjnn j10, mup_z", "jldi j10, 1", "jadd j1, j1, j10", "jst j1, j13, %d" % ME_OPEN,
++          "jst j14, j13, %d" % ME_S, "jst j14, j13, %d" % ME_Q, "jldi j10, 16", "jshl j1, j1, j10", "jldi j10, 8", "jor j1, j1, j10", "jcall r_mus_say", "jjmp mup_s")
++        o("mup_z:")
++        J("jldi j3, 0", "jldi j4, 0")
++        o("mup_k:")
++        J("jst j3, j13, %d" % ME_S, "jst j4, j13, %d" % ME_Q)
++        o("mup_s:                          ; (kept in \"escuela\")")
++        dl("j11", MU_TSV); J("jldi j10, %d" % ME_LBL, "jadd j11, j11, j10", "jldi j12, 7", "jcall r_open"); ld("j9", "FH"); J("jjn j9, mup_r")
++        J("jldi j10, 38", "jldi j11, 0", "jldi j12, 0", "jcall r_file"); dl("j11", MU_TSV); J("jldi j10, %d" % ME_OPEN, "jadd j11, j11, j10", "jldi j12, 56", "jldi j10, 6", "jcall r_file", "jldi j10, 7", "jcall r_file")
++        o("mup_r:")
++        J("jret")
++
+         o("r_mus_tab:                      ; Tab: her school's music or her world; leaving it, every note is let go")
+         dl("j1", MU_VIEW); J("jldi j10, 1", "jxor j1, j1, j10"); ds("j1", MU_VIEW); J("jldi j10, 1"); ds("j10", MU_DIRTY); J("jjnz j1, mt_in")
+         J("jldi j10, 44"); li("j11", 0x7BB0); J("jldi j12, 0", "jcall r_tocar", "jret")
+@@ -9392,14 +9559,236 @@ def make(g, ST, free):
+         da("j3", MU_TXT); J("jsub j4, j7, j3"); li("j1", SALA_TABX + 6); J("jldi j2, 3", "jldi j5, 0", "jldi j7, 1")
+         J("jldi j10, 1"); ds("j10", D_FLP); J("jcall r_txt"); ds("j14", D_FLP)
+         J("jret")
++        # ---- SHE PLAYS LEWIS'S GAME WITH HER SCHOOL (see GJ) ----
++        def gj_at(reg, base, idx):          # reg = the address of the word (idx) of one of her rows (uses j10)
++            jl(reg, base); J("jldi j10, 3", "jshl %s, %s, j10" % (idx, idx), "jadd %s, %s, %s" % (reg, reg, idx))
++        o("gj_init:                        ; once in her life: is a game asked for? (\"juego\"; her body only: it has her school)")
++        ld("j1", "PENS"); J("jjnz j1, gji_r", "jcall jz_room"); jl("j1", GJ_INIT); J("jjnz j1, gji_r", "jldi j1, 1"); js("j1", GJ_INIT)
++        gl("j11", JZP); li("j10", GJ_LB); J("jadd j11, j11, j10", "jldi j12, 5", "jcall r_open"); ld("j9", "FH"); J("jjn j9, gji_off")
++        J("jldi j10, 5"); gl("j11", JZP); li("j12", GJ); J("jadd j11, j11, j12", "jldi j12, %d" % GJ_SAVE, "jcall r_file", "jldi j10, 7", "jcall r_file")
++        jl("j1", GJ_DONE); J("jjnz j1, gji_off"); jl("j1", GJ_ON); J("jjz j1, gji_off"); jl("j1", GJ_K); J("jjz j1, gji_off", "jldi j10, 256", "jsub j10, j1, j10", "jjnn j10, gji_off")
++        for f in (GJ_R, GJ_ST, GJ_M, GJ_HITS, GJ_STREAK, GJ_ARR, GJ_MSG, GJ_BEST):
++            js("j14", f)
++        J("jret")
++        o("gji_off:")
++        js("j14", GJ_ON)
++        o("gji_r:")
++        J("jret")
++        o("gj_rooms:                       ; her three rows (a word a thing), her table of what she heard (see GJ_HCAP) and")
++        o("                                ; the list of a melody's notes, as small as they are born")
++        for row in (GJ_SAY, GJ_WORD, GJ_HEARD, GJ_MISS):
++            jl("j1", GJ_K); J("jldi j10, 3", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", row); J("jadd j7, j0, j14"); jl("j2", GJ_K)
++            o("gji_z%d:" % row)
++            J("jst j14, j7, 0", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjnz j2, gji_z%d" % row)
++        J("jldi j1, 10"); js("j1", GJ_HBITS); J("jldi j1, 1024"); js("j1", GJ_HCAP); js("j1", GJ_FCAP); js("j14", GJ_HUSED)
++        li("j1", 16 * 1024 + 64); J("jcall r_alloc"); js("j0", GJ_READ); J("jadd j7, j0, j14"); li("j2", 2 * 1024)
++        o("gji_zt:")
++        J("jst j14, j7, 0", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjnz j2, gji_zt")
++        li("j1", 8 * 1024 + 64); J("jcall r_alloc"); js("j0", GJ_FEAT); J("jret")
++
++        o("gj_find:                        ; j1 = a thing and a note (never 0) -> j7 = its entry, or the empty one it would take;")
++        o("                                ; j2 = what that entry holds (0: empty). Uses j3-j5, j8-j10")
++        jl("j8", GJ_READ); jl("j9", GJ_HBITS); li("j10", GOLD); J("jmul j3, j1, j10", "jldi j10, 64", "jsub j10, j10, j9", "jshr j3, j3, j10"); jl("j4", GJ_HCAP); J("jldi j10, 1", "jsub j4, j4, j10")
++        o("gjh_l:")
++        J("jldi j10, 4", "jshl j5, j3, j10", "jadd j7, j8, j5", "jld j2, j7, 0", "jjz j2, gjh_r", "jsub j5, j2, j1", "jjz j5, gjh_r", "jldi j10, 1", "jadd j3, j3, j10", "jand j3, j3, j4", "jjmp gjh_l")
++        o("gjh_r:")
++        J("jret")
++        o("gj_inc:                         ; j1 = a thing and a note: heard once more (her table doubles when half is taken)")
++        js("j1", GJ_T6); J("jcall gj_find", "jjnz j2, gjc_have"); jl("j1", GJ_T6); J("jst j1, j7, 0", "jldi j10, 1", "jst j10, j7, 8")
++        jl("j1", GJ_HUSED); J("jadd j1, j1, j10"); js("j1", GJ_HUSED); jl("j2", GJ_HCAP); J("jadd j1, j1, j1", "jsub j1, j1, j2", "jjn j1, gjc_r", "jcall gj_grow", "jret")
++        o("gjc_have:")
++        J("jld j3, j7, 8", "jldi j10, 1", "jadd j3, j3, j10", "jst j3, j7, 8")
++        o("gjc_r:")
++        J("jret")
++        o("gj_grow:                        ; her table, twice as large: every entry found its place again")
++        jl("j1", GJ_READ); js("j1", GJ_G1); jl("j1", GJ_HCAP); js("j1", GJ_G2); J("jadd j1, j1, j1"); js("j1", GJ_HCAP); jl("j2", GJ_HBITS); J("jldi j10, 1", "jadd j2, j2, j10"); js("j2", GJ_HBITS)
++        J("jldi j10, 4", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", GJ_READ); J("jadd j7, j0, j14"); jl("j2", GJ_HCAP); J("jadd j2, j2, j2")
++        o("gjg_z:")
++        J("jst j14, j7, 0", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjnz j2, gjg_z")
++        js("j14", GJ_G3)
++        o("gjg_l:")
++        jl("j1", GJ_G3); jl("j2", GJ_G2); J("jsub j10, j1, j2", "jjnn j10, gjg_d", "jldi j10, 1", "jadd j3, j1, j10"); js("j3", GJ_G3)
++        jl("j7", GJ_G1); J("jldi j10, 4", "jshl j1, j1, j10", "jadd j7, j7, j1", "jld j1, j7, 0", "jjz j1, gjg_l", "jld j3, j7, 8"); js("j3", GJ_G4)
++        J("jcall gj_find", "jst j1, j7, 0"); jl("j3", GJ_G4); J("jst j3, j7, 8", "jjmp gjg_l")
++        o("gjg_d:")
++        J("jldi j10, 3"); jl("j11", GJ_G1); J("jldi j12, 0", "jcall r_tocar", "jret")
++        o("gj_fgrow:                       ; the list of a melody's notes, twice as long (what it holds is kept)")
++        jl("j1", GJ_FEAT); js("j1", GJ_G1); jl("j1", GJ_FCAP); J("jadd j1, j1, j1"); js("j1", GJ_FCAP); J("jldi j10, 3", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", GJ_FEAT)
++        jl("j1", GJ_G1); J("jadd j2, j0, j14"); jl("j3", GJ_NF)
++        o("gjf_c:")
++        J("jjz j3, gjf_cd", "jld j4, j1, 0", "jst j4, j2, 0", "jldi j10, 8", "jadd j1, j1, j10", "jadd j2, j2, j10", "jldi j10, 1", "jsub j3, j3, j10", "jjmp gjf_c")
++        o("gjf_cd:")
++        J("jldi j10, 3"); jl("j11", GJ_G1); J("jldi j12, 0", "jcall r_tocar", "jret")
++
++        o("gj_open1:                       ; ONE MORE DOLL OPENS (see GJ_OPEN): order 8 to her school; what she heard of each")
++        o("                                ; thing and their misses begin again")
++        jl("j1", GJ_OPEN); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_OPEN); J("jldi j10, 16", "jshl j1, j1, j10", "jldi j10, 8", "jor j1, j1, j10", "jcall r_mus_say")
++        for row in (GJ_HEARD, GJ_MISS):
++            jl("j7", row); jl("j2", GJ_K)
++            o("gjo_z%d:" % row)
++            J("jst j14, j7, 0", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjnz j2, gjo_z%d" % row)
++        js("j14", GJ_HUSED); jl("j7", GJ_READ); jl("j2", GJ_HCAP); J("jadd j2, j2, j2")
++        o("gjo_zt:")
++        J("jst j14, j7, 0", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjnz j2, gjo_zt", "jret")
++
++        o("gj_frame:                       ; every frame of her body: her game with her school goes on, a round at a time")
++        dl("j1", MU_KID); J("jjz j1, gjf_r", "jcall gj_init"); jl("j1", GJ_ON); J("jjz j1, gjf_r")
++        dl("j2", MU_ST); jl("j1", GJ_ST); J("jjnz j1, gjf_1", "jjz j2, gjf_go", "jldi j10, 4", "jsub j10, j2, j10", "jjnz j10, gjf_r")
++        o("gjf_go:                         ; (her school is quiet: the next thing, in turn, is said; her table first, once)")
++        jl("j1", GJ_READ); J("jjnz j1, gjf_t", "jcall gj_rooms")
++        o("  ; (her school open to where the game says; whole, if it says nothing)")
++        jl("j1", GJ_OPEN); J("jjnz j1, gjf_o"); dl("j1", MU_SIDE); js("j1", GJ_OPEN); J("jjmp gjf_t")
++        o("gjf_o:")
++        J("jldi j10, 16", "jshl j1, j1, j10", "jldi j10, 8", "jor j1, j1, j10", "jcall r_mus_say")
++        o("gjf_t:")
++        jl("j1", GJ_R); jl("j2", GJ_K); J("jdiv j3, j1, j2", "jmul j3, j3, j2", "jsub j1, j1, j3"); js("j1", GJ_M)
++        gj_at("j7", GJ_WORD, "j1"); J("jld j2, j7, 0", "jjnz j2, gjf_s", "jcall gj_name")
++        o("gjf_s:")
++        J("jcall gj_sing", "jldi j1, 1"); js("j1", GJ_ST); J("jret")
++        o("gjf_1:                          ; (waiting for its melody: all of it has come when her school's dance is at 4)")
++        J("jldi j10, 4", "jsub j10, j2, j10", "jjnz j10, gjf_r", "jldi j10, 1", "jsub j10, j1, j10", "jjnz j10, gjf_2", "jcall gj_round", "jret")
++        o("gjf_2:                          ; (the song sung once more has been heard: nothing is read in it)")
++        js("j14", GJ_ST)
++        o("gjf_r:")
++        J("jret")
++
++        o("gj_sing:                        ; the thing GJ_M, sung to her school: one word, its three bottom pieces (order 6)")
++        dl("j1", MU_ST); J("jldi j10, 4", "jsub j10, j1, j10", "jjnz j10, gjs_q", "jldi j10, 44"); li("j11", 0x7BB0); J("jldi j12, 0", "jcall r_tocar")
++        o("gjs_q:")
++        li("j1", (1 << 8) | 6); J("jcall r_mus_say"); jl("j1", GJ_M); gj_at("j7", GJ_SAY, "j1"); J("jld j1, j7, 0", "jcall r_mus_say")
++        J("jldi j10, 2"); ds("j10", MU_ST); ds("j10", MU_DIRTY)
++        jl("j1", GJ_MSG); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_MSG); J("jret")
++
++        o("gj_piezas:                      ; j1 = a print -> j0 = three bottom pieces of it, sixteen bits each")
++        J("jldi j9, 0")
++        for k in range(3):
++            J("jldi j10, %d" % (16 * k), "jshr j2, j1, j10"); li("j10", 0xFFFF)
++            J("jand j2, j2, j10"); jl("j10", GJ_OPEN); J("jmul j11, j10, j10", "jdiv j3, j2, j11", "jmul j3, j3, j11", "jsub j2, j2, j3", "jdiv j3, j2, j10", "jmul j11, j3, j10", "jsub j2, j2, j11"); dl("j10", MU_SIDE); J("jmul j3, j3, j10", "jadd j2, j2, j3"); J("jldi j10, %d" % (16 * k), "jshl j2, j2, j10", "jor j9, j9, j2")
++        J("jadd j0, j9, j14", "jret")
++
++        o("gj_name:                        ; the thing GJ_M is named (again): see GJ, test 1 and test 2")
++        jl("j1", GJ_ON); J("jldi j10, 1", "jsub j1, j1, j10", "jjnz j1, gjn_b")
++        o("  ; (a word of hers: two by her luck, the one whose sentences saved more bits for their work)")
++        J("jcall jz_wn"); jl("j1", JZ_NW); J("jjz j1, gjn_d", "jcall r_randmod", "jldi j10, 1", "jadd j0, j0, j10"); js("j0", GJ_T1)
++        J("jadd j1, j0, j14", "jcall jz_acc_get"); jl("j1", JZ_ACC); js("j1", GJ_T2); jl("j1", JZ_ACC + 8); js("j1", GJ_T3)
++        jl("j1", JZ_NW); J("jcall r_randmod", "jldi j10, 1", "jadd j0, j0, j10"); js("j0", GJ_T4); J("jadd j1, j0, j14", "jcall jz_acc_get")
++        jl("j1", JZ_ACC); jl("j2", GJ_T3); J("jjnz j2, gjn_1", "jldi j2, 1")
++        o("gjn_1:")
++        J("jmul j1, j1, j2"); jl("j3", GJ_T2); jl("j4", JZ_ACC + 8); J("jjnz j4, gjn_2", "jldi j4, 1")
++        o("gjn_2:")
++        J("jmul j3, j3, j4", "jsub j1, j1, j3", "jjn j1, gjn_3", "jjz j1, gjn_3"); jl("j1", GJ_T4); js("j1", GJ_T1)
++        o("gjn_3:                          ; (its letters, from \"palabras\")")
++        js("j14", GJ_T2); js("j14", GJ_T3)
++        li("j11", B + LPAL); J("jldi j12, 8", "jcall r_open"); ld("j9", "FH"); J("jjn j9, gjn_4")
++        jl("j11", GJ_T1); J("jldi j10, 1", "jsub j11, j11, j10", "jldi j10, 4", "jshl j11, j11, j10", "jldi j10, 38", "jldi j12, 0", "jcall r_file")
++        J("jldi j10, 5"); gl("j11", JZP); li("j12", GJ_T2); J("jadd j11, j11, j12", "jldi j12, 16", "jcall r_file", "jldi j10, 7", "jcall r_file")
++        o("gjn_4:")
++        jl("j1", GJ_T2); jl("j2", GJ_T3); J("jxor j1, j1, j2"); js("j1", GJ_T5); jl("j2", GJ_T1); J("jjmp gjn_set")
++        o("gjn_d:                          ; (she has no word yet: her dice alone, as the will's)")
++        li("j1", 0x7FFFFFFF); J("jcall r_randmod"); li("j10", GOLD); J("jmul j1, j0, j10"); js("j1", GJ_T5); J("jldi j2, 1", "jjmp gjn_set")
++        o("gjn_b:                          ; (her living form of that number: its own print, turned eight bits a miss)")
++        jl("j1", GJ_M); form_addr("j9", "j1"); J("jldi j10, %d" % F_REC, "jadd j9, j9, j10", "jcall r_rec_key", "jxor j1, j1, j2"); js("j1", GJ_T5)
++        jl("j1", GJ_M); gj_at("j7", GJ_WORD, "j1"); J("jld j2, j7, 0", "jldi j10, 3", "jshl j3, j2, j10", "jldi j10, 63", "jand j3, j3, j10", "jjz j3, gjn_5")
++        jl("j1", GJ_T5); J("jshr j4, j1, j3", "jldi j10, 64", "jsub j5, j10, j3", "jshl j1, j1, j5", "jor j1, j1, j4"); js("j1", GJ_T5)
++        o("gjn_5:")
++        J("jldi j10, 1", "jadd j2, j2, j10")
++        o("gjn_set:                        ; (j2 = what it is named with, kept. Its first name: three pieces of that print.")
++        o("                                ;  Named again: ONE piece changes, see GJ; test 1 by her luck, test 2 each in turn)")
++        js("j2", GJ_T4); jl("j1", GJ_M); gj_at("j7", GJ_WORD, "j1"); J("jld j3, j7, 0"); js("j3", GJ_T1); jl("j2", GJ_T4); J("jst j2, j7, 0")
++        jl("j3", GJ_T1); J("jjnz j3, gjn_one")
++        jl("j1", GJ_T5); J("jcall gj_piezas"); js("j0", GJ_T5); jl("j1", GJ_M); gj_at("j7", GJ_SAY, "j1"); jl("j2", GJ_T5); J("jst j2, j7, 0", "jret")
++        o("gjn_one:")
++        jl("j1", GJ_T5); li("j10", 0xFFFF); J("jand j1, j1, j10"); jl("j10", GJ_OPEN); J("jmul j11, j10, j10", "jdiv j3, j1, j11", "jmul j3, j3, j11", "jsub j1, j1, j3", "jdiv j3, j1, j10", "jmul j11, j3, j10", "jsub j1, j1, j11"); dl("j10", MU_SIDE); J("jmul j3, j3, j10", "jadd j1, j1, j3"); js("j1", GJ_T2)
++        jl("j1", GJ_ON); J("jldi j10, 1", "jsub j1, j1, j10", "jjnz j1, gjn_t", "jldi j1, 3", "jcall r_randmod", "jjmp gjn_w")
++        o("gjn_t:")
++        jl("j1", GJ_T1); J("jldi j10, 3", "jdiv j2, j1, j10", "jmul j2, j2, j10", "jsub j0, j1, j2")
++        o("gjn_w:                          ; (j0 = which of the three)")
++        J("jldi j10, 4", "jshl j2, j0, j10"); li("j4", 0xFFFF); J("jshl j4, j4, j2"); js("j2", GJ_T3)
++        jl("j1", GJ_M); gj_at("j7", GJ_SAY, "j1"); J("jld j3, j7, 0", "jand j5, j3, j4", "jsub j3, j3, j5"); jl("j1", GJ_T2); jl("j2", GJ_T3); J("jshl j1, j1, j2", "jor j3, j3, j1", "jst j3, j7, 0", "jret")
++
++        o("gj_round:                       ; its melody is whole: the notes she heard, her guess, what she learns (see GJ)")
++        dl("j1", MU_STEPS); dl("j10", MU_N2V); J("jmul j1, j1, j10"); dl("j10", MU_TSV); J("jld j10, j10, 104", "jsub j2, j1, j10", "jjn j2, gjr_c", "jadd j1, j10, j14")
++        o("gjr_c:                          ; (the notes there can be in it, and the words of 64 they are kept in)")
++        js("j1", GJ_T1); J("jldi j10, 63", "jadd j1, j1, j10", "jldi j10, 6", "jshr j1, j1, j10"); js("j1", GJ_T2); js("j14", GJ_T3); js("j14", GJ_NF)
++        o("gjr_ww:")
++        jl("j1", GJ_T3); jl("j2", GJ_T2); J("jsub j10, j1, j2", "jjnn j10, gjr_bd")
++        dl("j8", MU_BUF); J("jldi j10, 3", "jshl j2, j1, j10", "jadd j8, j8, j2", "jld j4, j8, 0", "jjz j4, gjr_wn")
++        jl("j3", GJ_NF); jl("j2", GJ_FCAP); J("jldi j10, 64", "jadd j5, j3, j10", "jsub j5, j5, j2", "jjn j5, gjr_wb", "jcall gj_fgrow", "jjmp gjr_ww")
++        o("gjr_wb:                         ; (j4 = the word, j3 = notes so far)")
++        jl("j7", GJ_FEAT); jl("j1", GJ_T3); J("jldi j10, 6", "jshl j1, j1, j10"); jl("j9", GJ_T1); J("jldi j2, 0")
++        o("gjr_b:")
++        J("jshr j5, j4, j2", "jldi j10, 1", "jand j5, j5, j10", "jjz j5, gjr_bn", "jadd j5, j1, j2", "jsub j10, j5, j9", "jjnn j10, gjr_bn",
++          "jldi j10, 3", "jshl j11, j3, j10", "jadd j11, j11, j7", "jst j5, j11, 0", "jldi j10, 1", "jadd j3, j3, j10")
++        o("gjr_bn:")
++        J("jldi j10, 1", "jadd j2, j2, j10", "jldi j10, 64", "jsub j10, j2, j10", "jjnz j10, gjr_b"); js("j3", GJ_NF)
++        o("gjr_wn:")
++        jl("j1", GJ_T3); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_T3); J("jjmp gjr_ww")
++        o("gjr_bd:")
++        o("  ; (the thing whose melodies had most of these notes, as a share of all she heard of it)")
++        J("jldi j1, -1"); js("j1", GJ_BEST); js("j14", GJ_T1); J("jldi j1, 1"); js("j1", GJ_T2); js("j14", GJ_T3)
++        o("gjr_g:")
++        jl("j1", GJ_T3); jl("j2", GJ_K); J("jsub j10, j1, j2", "jjnn j10, gjr_gd")
++        jl("j7", GJ_HEARD); J("jldi j10, 3", "jshl j2, j1, j10", "jadd j7, j7, j2", "jld j9, j7, 0", "jjz j9, gjr_gn"); js("j9", GJ_T9); js("j14", GJ_T7); js("j14", GJ_T8)
++        o("gjr_s:")
++        jl("j1", GJ_T7); jl("j2", GJ_NF); J("jsub j10, j1, j2", "jjnn j10, gjr_sd", "jldi j10, 1", "jadd j3, j1, j10"); js("j3", GJ_T7)
++        jl("j7", GJ_FEAT); J("jldi j10, 3", "jshl j1, j1, j10", "jadd j7, j7, j1", "jld j1, j7, 0"); jl("j2", GJ_T3); J("jldi j10, 40", "jshl j2, j2, j10", "jor j1, j1, j2", "jldi j10, 1", "jadd j1, j1, j10",
++          "jcall gj_find", "jjz j2, gjr_s", "jld j3, j7, 8"); jl("j4", GJ_T8); J("jadd j4, j4, j3"); js("j4", GJ_T8); J("jjmp gjr_s")
++        o("gjr_sd:")
++        jl("j4", GJ_T8); jl("j9", GJ_T9); jl("j2", GJ_T2); J("jmul j2, j4, j2"); jl("j3", GJ_T1); J("jmul j3, j3, j9", "jsub j2, j2, j3", "jjn j2, gjr_gn", "jjz j2, gjr_gn")
++        jl("j1", GJ_T3); js("j1", GJ_BEST); js("j4", GJ_T1); js("j9", GJ_T2)
++        o("gjr_gn:")
++        jl("j1", GJ_T3); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_T3); J("jjmp gjr_g")
++        o("gjr_gd:")
++        jl("j1", GJ_BEST); J("jjnn j1, gjr_l"); jl("j1", GJ_K); J("jcall r_randmod"); js("j0", GJ_BEST)
++        o("gjr_l:                          ; (she knows what she meant: she learns what that sounded like)")
++        js("j14", GJ_T7)
++        o("gjr_ll:")
++        jl("j1", GJ_T7); jl("j2", GJ_NF); J("jsub j10, j1, j2", "jjnn j10, gjr_ld", "jldi j10, 1", "jadd j3, j1, j10"); js("j3", GJ_T7)
++        jl("j7", GJ_FEAT); J("jldi j10, 3", "jshl j1, j1, j10", "jadd j7, j7, j1", "jld j1, j7, 0"); jl("j2", GJ_M); J("jldi j10, 40", "jshl j2, j2, j10", "jor j1, j1, j2", "jldi j10, 1", "jadd j1, j1, j10",
++          "jcall gj_inc", "jjmp gjr_ll")
++        o("gjr_ld:")
++        jl("j1", GJ_M); gj_at("j7", GJ_HEARD, "j1"); J("jld j2, j7, 0"); jl("j3", GJ_NF); J("jadd j2, j2, j3", "jst j2, j7, 0")
++        jl("j1", GJ_BEST); jl("j2", GJ_M); J("jsub j1, j1, j2", "jldi j4, 0", "jjnz j1, gjr_h"); jl("j3", GJ_NF); J("jjz j3, gjr_h", "jldi j4, 1")
++        o("gjr_h:")
++        js("j4", GJ_T4); jl("j1", GJ_R); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_R)
++        o("  ; (the round, kept: thing, guess, right, notes heard; and what it was named with)")
++        jl("j1", GJ_M); jl("j2", GJ_BEST); J("jldi j10, 8", "jshl j2, j2, j10", "jor j1, j1, j2"); jl("j2", GJ_T4); J("jldi j10, 16", "jshl j2, j2, j10", "jor j1, j1, j2")
++        jl("j2", GJ_NF); J("jldi j10, 24", "jshl j2, j2, j10", "jor j1, j1, j2"); js("j1", GJ_T1); jl("j1", GJ_M); gj_at("j7", GJ_WORD, "j1"); J("jld j2, j7, 0"); dl("j3", MU_STEPS); J("jldi j10, 40", "jshl j3, j3, j10", "jor j2, j2, j3"); jl("j3", GJ_OPEN); J("jldi j10, 56", "jshl j3, j3, j10", "jor j2, j2, j3"); js("j2", GJ_T2)
++        gl("j11", JZP); li("j10", GJ_LB2); J("jadd j11, j11, j10", "jldi j12, 12", "jcall r_open"); ld("j9", "FH"); J("jjn j9, gjr_k")
++        J("jldi j10, 38", "jldi j11, -1", "jldi j12, 0", "jcall r_file", "jldi j10, 6"); gl("j11", JZP); li("j12", GJ_T1); J("jadd j11, j11, j12", "jldi j12, 16", "jcall r_file", "jldi j10, 7", "jcall r_file")
++        o("gjr_k:")
++        jl("j4", GJ_T4); J("jjz j4, gjr_w")
++        jl("j1", GJ_HITS); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_HITS); jl("j1", GJ_STREAK); J("jadd j1, j1, j10"); js("j1", GJ_STREAK)
++        jl("j2", GJ_K); J("jldi j10, 2", "jshl j2, j2, j10", "jsub j3, j1, j2", "jjn j3, gjr_ok"); jl("j3", GJ_ARR); J("jjnz j3, gjr_ok")
++        jl("j1", GJ_R); J("jsub j1, j1, j2", "jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_ARR); js("j10", GJ_DONE)
++        o("gjr_ok:                         ; (sung once more: her school settles it)")
++        J("jcall gj_sing", "jldi j1, 2"); js("j1", GJ_ST); J("jjmp gjr_e")
++        o("gjr_w:                          ; (wrong: the thing is named again)")
++        js("j14", GJ_STREAK)
++        jl("j1", GJ_M); gj_at("j7", GJ_MISS, "j1"); J("jld j2, j7, 0", "jldi j10, 1", "jadd j2, j2, j10", "jst j2, j7, 0", "jldi j10, 4", "jsub j10, j2, j10", "jjn j10, gjr_wx")
++        jl("j1", GJ_OPEN); dl("j2", MU_SIDE); J("jsub j10, j1, j2", "jjnn j10, gjr_wx", "jcall gj_open1")
++        o("gjr_wx:")
++        J("jcall gj_name"); js("j14", GJ_ST)
++        o("gjr_e:")
++        jl("j1", GJ_R); jl("j2", GJ_CEIL); J("jsub j1, j1, j2", "jjn j1, gjr_v", "jldi j1, 1"); js("j1", GJ_DONE)
++        o("gjr_v:")
++        gl("j11", JZP); li("j10", GJ_LB); J("jadd j11, j11, j10", "jldi j12, 5", "jcall r_open"); ld("j9", "FH"); J("jjn j9, gjr_x")
++        J("jldi j10, 38", "jldi j11, 0", "jldi j12, 0", "jcall r_file", "jldi j10, 6"); gl("j11", JZP); li("j12", GJ); J("jadd j11, j11, j12", "jldi j12, %d" % GJ_SAVE, "jcall r_file", "jldi j10, 7", "jcall r_file")
++        o("gjr_x:")
++        jl("j1", GJ_DONE); J("jjz j1, gjr_r"); js("j14", GJ_ON)
++        o("gjr_r:")
++        J("jret")
++
+         o("r_mus_frame:                    ; every frame: her school's song goes on (a step every %d frames, sounded only while" % MU_FRAMES)
+         o("                                ; it is shown) -> j0 = 1 if her music is shown instead of her world")
++        J("jcall gj_frame                 ; (her game with her school, if she is playing: see GJ)")
+         dl("j1", MU_ST); J("jldi j10, 4", "jsub j10, j1, j10", "jjnz j10, mfr_v"); dl("j1", MU_FC); J("jldi j10, 1", "jadd j1, j1, j10"); ds("j1", MU_FC)
+         J("jldi j10, %d" % MU_FRAMES, "jsub j10, j1, j10", "jjn j10, mfr_v"); ds("j14", MU_FC); dl("j1", MU_T); J("jldi j10, 1", "jadd j1, j1, j10"); ds("j1", MU_T)
+         J("jldi j10, 1"); ds("j10", MU_DIRTY); dl("j2", MU_VIEW); J("jjz j2, mfr_q", "jcall r_mus_notes")
+         o("mfr_q:")
+         o("  ; (once per answer, the Capitan, 2026-12-06: \"que suene una sola vez la melodia por respuesta\")")
+         dl("j1", MU_T); dl("j2", MU_STEPS); J("jsub j10, j1, j2", "jjn j10, mfr_v"); ds("j14", MU_ST)
++        dl("j1", MU_VIEW); J("jjz j1, mfr_v", "jldi j10, 44"); li("j11", 0x7BB0); J("jldi j12, 0", "jcall r_tocar                 ; (her song ended: its last note is let go)")
+         o("mfr_v:")
+         dl("j1", MU_VIEW); J("jjz j1, mfr_no"); ds("j14", MU_DIRTY); J("jcall v_sala                 ; (HER ROOM, gen_luma.py: drawn every frame while it is shown, because she turns)")
+         J("jldi j0, 1", "jret")
+@@ -9414,7 +9803,7 @@ def make(g, ST, free):
+         o("md_t:")
+         J("jldi j8, 0")
+         o("md_j:")
+-        J("jadd j1, j7, j14", "jadd j2, j8, j14", "jcall r_mus_bit", "jjz j0, md_jn")
++        J("jadd j1, j7, j14", "jadd j2, j8, j14", "jcall r_mus_bit5", "jjz j0, md_jn")
+         for c, v in zip(("PR", "PG", "PB"), SALA_WALL[0]):
+             g["setg"](c, v)
+         dl("j1", MU_T); J("jsub j1, j1, j7", "jjnz j1, md_col")

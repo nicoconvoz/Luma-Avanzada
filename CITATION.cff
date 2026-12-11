@@ -14,7 +14,7 @@ contact:
 license:
   - BUSL-1.1
   - Apache-2.0
-version: "8.57"
+version: "8.59"
 date-released: "2026-12-10"
 doi: "10.5281/zenodo.25053719"
 identifiers:

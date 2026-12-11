@@ -388,6 +388,7 @@ atómico (formatos, campos, constantes, tablas), que conviene consultar cuando u
 | 11 | [Instalador, lanzador y publicación](11-instalador-lanzador-y-publicacion.md) | Instalador, lanzador y proceso de publicación. |
 | 12 | [Glosario](12-glosario.md) | Los nombres propios del proyecto, con el capítulo donde se definen. |
 | 13 | [Automejora](13-automejora.md) | Luma se cambia a sí misma: cinco jugadas, la regla de decisión, el puente de código por dormir y renacer, formatos y lo medido. Sólo en el laboratorio, Luma-Avanzada. |
+| 14 | [Juego, escuela y notas](14-juego-escuela-y-notas.md) | Luma juega el juego de Lewis con su escuela; la escuela alimenta sólo el frente de la melodía y es muñecas rusas que se abren hasta donde hace falta; las notas duran hasta la siguiente. Sólo en Luma-Avanzada. |
 
 ## Pendiente
 
