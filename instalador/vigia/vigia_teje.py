@@ -333,6 +333,17 @@ def tramo(rs):
     n = len(rs); return n, sum((a >> 16) & 1 for a, w in rs), best, (sum((a >> 24) & 0xFFFF for a, w in rs) / n if n else 0)
 
 
+def pasada(rs, lleno):
+    """How far her first pass of this stage is: the hits of the pass she is in now. A stage begun again (she was born
+    in the middle of it) has an older pass before: only the rounds after the last one that was not of a pass count."""
+    if not rs or not (rs[-1][0] >> 50) & 1: return lleno if any((x[0] >> 50) & 1 for x in rs) else 0
+    n = 0
+    for x in reversed(rs):
+        if not (x[0] >> 50) & 1: break
+        n += (x[0] >> 16) & 1
+    return min(lleno, n)
+
+
 def pagina_juego(viva):
     try: b = open(lab("juego"), "rb").read()
     except OSError: b = b""
@@ -348,7 +359,7 @@ def pagina_juego(viva):
          ESTILO, "</style></head><body>", pestanas("juego.html"), "<h1>El juego de Luma con su escuela</h1>",
          '<p class="sub">%s · %s · %s</p>' % (time.strftime("%d/%m %H:%M:%S"), '<b class="viva">está viva</b>' if viva else '<b class="caida">no está corriendo</b>', donde),
          '<div class="fichas">', ficha(g[1], MODOS.get(g[0], "cosas")), ficha(g[12] or "5", "lado de su cubo"), ficha(miles(g[2]), "rondas jugadas"),
-         ficha(min(4 * K, sum(1 for x in ([y for y in te if (y[0] >> 43) & 31 == (te[-1][0] >> 43) & 31] if te else pr) if (x[0] >> 50) & 1 and (x[0] >> 16) & 1)), "primera pasada", "de %d, sin retroceder" % (4 * K)), ficha(g[6], "racha sin cortes", "necesita %d" % (4 * K)), ficha("%d %%" % (100 * ok // n) if n else "–", "aciertos, última vuelta"),
+         ficha(min(4 * K, pasada([y for y in te if (y[0] >> 43) & 31 == (te[-1][0] >> 43) & 31] if te else pr, 4 * K)), "primera pasada", "de %d, sin retroceder" % (4 * K)), ficha(g[6], "racha sin cortes", "necesita %d" % (4 * K)), ficha("%d %%" % (100 * ok // n) if n else "–", "aciertos, última vuelta"),
          ficha(miles(int(notas)), "notas por melodía"), ficha(g[7] or "–", "ronda en que llegó"), "</div>"]
     h.append("<h2>Por dónde va</h2><table><tr><th>etapa</th><th>rondas</th><th>aciertos</th><th>mejor racha</th><th>notas por melodía</th><th>tiempo</th><th></th></tr>")
     etapas = [("aprendiendo en su cubo", pr)] + [(ESCUELAS[i], [x for x in te if (x[0] >> 43) & 31 == i]) for i in range(6)]
