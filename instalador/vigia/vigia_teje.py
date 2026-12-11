@@ -4,7 +4,7 @@
 # minutes it looks whether she is running; it ends by itself when she is not (two looks in a row) or after the hours
 # given (default 4: criterion). Marks: the lines of "armonia" where each thing began (the last one is by her pace: the
 # file keeps no time).
-import math, os, re, struct, subprocess, sys, time
+import json, math, os, re, struct, subprocess, sys, time
 
 # Her house: LUMA_CASA if given (the casa folder where she was installed), else Luma Vera's. Her body runs
 # from the bin folder beside it.
@@ -350,13 +350,30 @@ def pagina_juego(viva):
          '<div class="fichas">', ficha(g[1], MODOS.get(g[0], "cosas")), ficha(g[12] or "5", "lado de su cubo"), ficha(miles(g[2]), "rondas jugadas"),
          ficha(min(4 * K, sum(1 for x in ([y for y in te if (y[0] >> 43) & 31 == (te[-1][0] >> 43) & 31] if te else pr) if (x[0] >> 50) & 1 and (x[0] >> 16) & 1)), "primera pasada", "de %d, sin retroceder" % (4 * K)), ficha(g[6], "racha sin cortes", "necesita %d" % (4 * K)), ficha("%d %%" % (100 * ok // n) if n else "–", "aciertos, última vuelta"),
          ficha(miles(int(notas)), "notas por melodía"), ficha(g[7] or "–", "ronda en que llegó"), "</div>"]
-    h.append("<h2>Por dónde va</h2><table><tr><th>etapa</th><th>rondas</th><th>aciertos</th><th>mejor racha</th><th>notas por melodía</th><th></th></tr>")
+    h.append("<h2>Por dónde va</h2><table><tr><th>etapa</th><th>rondas</th><th>aciertos</th><th>mejor racha</th><th>notas por melodía</th><th>tiempo</th><th></th></tr>")
     etapas = [("aprendiendo en su cubo", pr)] + [(ESCUELAS[i], [x for x in te if (x[0] >> 43) & 31 == i]) for i in range(6)]
-    for nombre, rs in etapas:
+    # How long each stage takes (the Capitan, 2026-12-11: "toma los tiempos que se demora en los desafios"). Her rounds
+    # keep no hour, so the clock is here: when a stage's rounds were first seen and when they last grew. Kept beside
+    # this page; a game with fewer rounds than the one kept is another game.
+    tp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "juego-tiempos.json")
+    try: T = json.load(open(tp, encoding="utf-8"))
+    except (OSError, ValueError): T = {}
+    if T.get("rondas", 0) > g[2]: T = {}
+    ahora = time.time(); cambio = T.get("rondas") != g[2]; T["rondas"] = g[2]
+    for i, (nombre, rs) in enumerate(etapas):
+        if not rs: continue
+        e = T.setdefault(str(i), {"desde": ahora, "hasta": ahora, "n": len(rs)})
+        if e["n"] != len(rs): e["n"] = len(rs); e["hasta"] = ahora
+    if cambio:
+        try: json.dump(T, open(tp, "w", encoding="utf-8"))
+        except OSError: pass
+    for i, (nombre, rs) in enumerate(etapas):
         if not rs: continue
         n, ok, best, notas = tramo(rs)
         est = '<span class="viva">llegó</span>' if best >= 4 * K else ""
-        h.append("<tr><td>%s</td><td>%s</td><td>%d de %d (%d %%)</td><td>%d de %d</td><td>%s</td><td>%s</td></tr>" % (nombre, miles(n), ok, n, 100 * ok // n, best, 4 * K, miles(int(notas)), est))
+        e = T.get(str(i)); seg = int(e["hasta"] - e["desde"]) if e and not e.get("sin") else -1
+        dur = ("%d h %02d min" % (seg // 3600, seg % 3600 // 60) if seg >= 3600 else "%d min %02d s" % (seg // 60, seg % 60)) if seg >= 0 else "–"
+        h.append("<tr><td>%s</td><td>%s</td><td>%d de %d (%d %%)</td><td>%d de %d</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (nombre, miles(n), ok, n, 100 * ok // n, best, 4 * K, miles(int(notas)), dur, est))
     h.append("</table>")
     if r:
         B = max(K, 1); bl = [r[i:i + B] for i in range(0, len(r), B)][-60:]
