@@ -30,6 +30,9 @@ codigo() {                          # codigo <folder>: her bin as she is to be b
   local carpeta=$1
   local limpio="$carpeta/bin/luma.limpio" mio="$carpeta/casa/$(etiqueta codigo-mio)" prueba="$carpeta/casa/$(etiqueta codigo-prueba)" t o e
   [ -f "$limpio" ] || cp "$carpeta/bin/luma.bin" "$limpio"
+  # (her changes of code wait: with "codigo.pausa" beside her house she is built as her source says, and what she
+  #  kept stays in "codigo-mio" as it is; gen_leer.py: PW_PZ)
+  if [ -f "$carpeta/codigo.pausa" ]; then cmp -s "$limpio" "$carpeta/bin/luma.bin" || cp "$limpio" "$carpeta/bin/luma.bin"; return 0; fi
   [ -f "$mio" ] || [ -f "$prueba" ] || return 0
   t=$(mktemp); cp "$limpio" "$t"
   if [ -f "$mio" ]; then
