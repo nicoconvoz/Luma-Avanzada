@@ -1151,6 +1151,13 @@ G5 = GJ + 576
 # a school of another seed understood her 216 times of 216 with nothing learned again, so it is not kept. A school
 # she was in the middle of is begun again.
 G5_RES, G5_OFF0, G5_MLB = G5 + 80, G5 + 88, G5 + 96
+# WHAT BROKE HER RUN IS RESOLVED FIRST (the Capitan, 2026-12-11: "cuando llega a un punto de la racha donde se rompe,
+# no es mejor que empiece de nuevo pero resolviendo esa parte primero?"). By her luck the thing she missed came back
+# one round in K, and meanwhile she went over the ones she knew: she stayed at nine in ten with two or three that
+# kept breaking her run. Now the thing she missed is the one of the next rounds, until she is right about it; then
+# her luck again. Her run is still counted as it was (K things by her luck, 4 K right in a row): what changes is
+# what she does between a broken run and the next. GJ_FIX: the thing being resolved + 1 (0: none).
+GJ_FIX = G5 + 112
 GJ_SIZE, GJ_SAVE = 576, 112                                   # (the Capitan, 2026-12-10: "ahora 32 cosas". It was made for 16,
                                                               #  the bench's largest: now her rows and her table are made
                                                               #  as she is born, the size K asks. A round's line keeps the
@@ -9656,7 +9663,7 @@ def make(g, ST, free):
         gl("j11", JZP); li("j10", GJ_LB); J("jadd j11, j11, j10", "jldi j12, 5", "jcall r_open"); ld("j9", "FH"); J("jjn j9, gji_off")
         J("jldi j10, 5"); gl("j11", JZP); li("j12", GJ); J("jadd j11, j11, j12", "jldi j12, %d" % GJ_SAVE, "jcall r_file", "jldi j10, 5"); gl("j11", JZP); li("j12", G3); J("jadd j11, j11, j12", "jldi j12, 80", "jcall r_file", "jldi j10, 7", "jcall r_file")
         jl("j1", GJ_DONE); J("jjnz j1, gji_off"); jl("j1", GJ_ON); J("jjz j1, gji_off"); jl("j1", GJ_K); J("jjz j1, gji_off", "jldi j10, 256", "jsub j10, j1, j10", "jjnn j10, gji_off")
-        js("j14", G5_RES); jl("j1", GJ_R); J("jjz j1, gji_new"); jl("j1", GJ_ON); J("jldi j10, 3", "jsub j1, j1, j10", "jjz j1, gji_new")
+        js("j14", G5_RES); js("j14", GJ_FIX); jl("j1", GJ_R); J("jjz j1, gji_new"); jl("j1", GJ_ON); J("jldi j10, 3", "jsub j1, j1, j10", "jjz j1, gji_new")
         o("  ; (a game that was cut: she goes on, see G5_RES; a school she was in the middle of is begun again)")
         J("jldi j1, 1"); js("j1", G5_RES)
         for f in (GJ_ST, GJ_M, GJ_BEST, G3_TR, G5_NI, G5_BUF):
@@ -9840,6 +9847,8 @@ def make(g, ST, free):
         o("gjf_p4:                         ; (the thing: asked of the new school, each in turn; else by her luck or in turn)")
         jl("j1", G3_PH); J("jldi j10, 4", "jsub j1, j1, j10", "jjnz j1, gjf_pk"); jl("j1", G3_H); J("jjnz j1, gjf_pk"); jl("j1", G3_TR); J("jldi j10, 37", "jmul j1, j1, j10"); jl("j2", G5_SH); J("jadd j1, j1, j2", "jjmp gjf_pm")
         o("gjf_pk:")
+        jl("j1", GJ_FIX); J("jjz j1, gjf_pl", "jldi j10, 1", "jsub j1, j1, j10"); js("j1", GJ_M); J("jjmp gjf_nm                 ; (what broke her run, first: see GJ_FIX)")
+        o("gjf_pl:")
         jl("j1", G3_A); J("jjz j1, gjf_pt"); jl("j1", GJ_K); J("jcall r_randmod"); js("j0", GJ_M); J("jjmp gjf_nm")
         o("gjf_pt:")
         jl("j1", GJ_R)
@@ -9998,14 +10007,14 @@ def make(g, ST, free):
         o("gjr_kd:")
         J("jldi j1, 1"); js("j1", GJ_DONE); J("jjmp gjr_v")
         o("gjr_free:                       ; (LET HER BE, see G3_H: she plays in this school as she plays)")
-        jl("j4", GJ_T4); J("jjz j4, gjr_fw"); jl("j1", GJ_STREAK); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_STREAK)
+        jl("j4", GJ_T4); J("jjz j4, gjr_fw"); js("j14", GJ_FIX); jl("j1", GJ_STREAK); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_STREAK)
         jl("j2", GJ_K); J("jldi j10, 2", "jshl j2, j2, j10", "jsub j1, j1, j2", "jjnn j1, gjr_nx", "jcall gj_sing", "jldi j1, 2"); js("j1", GJ_ST); J("jjmp gjr_fc")
         o("gjr_fw:")
-        js("j14", GJ_STREAK); J("jcall gj_name")
+        js("j14", GJ_STREAK); jl("j1", GJ_M); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_FIX); J("jcall gj_name")
         o("gjr_fc:")
         jl("j1", G3_TR); jl("j2", G3_H); J("jsub j1, j1, j2", "jjnn j1, gjr_nx", "jjmp gjr_v")
         o("gjr_k2:")
-        jl("j4", GJ_T4); J("jjz j4, gjr_w")
+        jl("j4", GJ_T4); J("jjz j4, gjr_w"); js("j14", GJ_FIX)
         jl("j1", GJ_HITS); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_HITS); jl("j1", GJ_STREAK); J("jadd j1, j1, j10"); js("j1", GJ_STREAK)
         jl("j2", GJ_K); J("jldi j10, 2", "jshl j2, j2, j10", "jsub j3, j1, j2", "jjn j3, gjr_ok"); jl("j3", GJ_ARR); J("jjnz j3, gjr_ok")
         jl("j1", GJ_R); J("jsub j1, j1, j2", "jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_ARR); jl("j2", G3_B); J("jjnz j2, gjr_tr", "jldi j10, 1"); js("j10", GJ_DONE); J("jjmp gjr_ok")
@@ -10013,8 +10022,8 @@ def make(g, ST, free):
         J("jldi j10, 2"); js("j10", G3_PH)
         o("gjr_ok:                         ; (sung once more: her school settles it)")
         J("jcall gj_sing", "jldi j1, 2"); js("j1", GJ_ST); J("jjmp gjr_e")
-        o("gjr_w:                          ; (wrong: the thing is named again)")
-        js("j14", GJ_STREAK)
+        o("gjr_w:                          ; (wrong: the thing is named again, and it is the one of the next rounds)")
+        js("j14", GJ_STREAK); jl("j1", GJ_M); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_FIX)
         jl("j1", GJ_M); gj_at("j7", GJ_MISS, "j1"); J("jld j2, j7, 0", "jldi j10, 1", "jadd j2, j2, j10", "jst j2, j7, 0", "jldi j10, 4", "jsub j10, j2, j10", "jjn j10, gjr_wx")
         jl("j1", GJ_OPEN); dl("j2", MU_SIDE); J("jsub j10, j1, j2", "jjnn j10, gjr_wx", "jcall gj_open1")
         o("gjr_wx:")
