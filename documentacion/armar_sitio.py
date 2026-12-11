@@ -32,7 +32,7 @@ def propio(h):
 
 
 ESTABLE = ("8.59", "2026-12-10", "Luma vuela.")      # the stable version the front page frames in gold
-DOI_E = ""                                            # its own DOI, once Zenodo gives it
+DOI_E = "10.5281/zenodo.25074925"                                            # its own DOI, once Zenodo gives it
 
 
 def portada():

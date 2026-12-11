@@ -1,5 +1,7 @@
 # Luma Avanzada · v8.59: Luma vuela ★ primera versión estable
 
+DOI de esta versión: [10.5281/zenodo.25074925](https://doi.org/10.5281/zenodo.25074925). DOI de todas las versiones: [10.5281/zenodo.25053719](https://doi.org/10.5281/zenodo.25053719).
+
 **Primera versión estable de Luma Avanzada.** La v8.57 la abrió al público; ésta es la primera que se sostiene sola:
 juega, se mide, se hace la escuela a su medida y canta con su propio ritmo.
 
