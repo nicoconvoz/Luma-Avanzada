@@ -333,6 +333,19 @@ def tramo(rs):
     n = len(rs); return n, sum((a >> 16) & 1 for a, w in rs), best, (sum((a >> 24) & 0xFFFF for a, w in rs) / n if n else 0)
 
 
+def examen(rs, lleno):
+    """Where her exam begins in a stage (the Capitan, 2026-12-11: "los aciertos esos son de aprendizaje, los
+    verdaderos aciertos dan el 100%"). The exam is her run with no cuts: `lleno` right in a row, out of a first pass
+    (a round of a pass begins the count again: in the pass her run is not counted). -> (where it begins or None,
+    her run now). Before it, she is learning."""
+    cur = 0
+    for i, (a, w) in enumerate(rs):
+        if (a >> 50) & 1 or not (a >> 16) & 1: cur = 0; continue
+        cur += 1
+        if cur >= lleno: return i - lleno + 1, cur
+    return None, cur
+
+
 def pasada(rs, lleno):
     """How far her first pass of this stage is: the hits of the pass she is in now. A stage begun again (she was born
     in the middle of it) has an older pass before: only the rounds after the last one that was not of a pass count."""
@@ -361,7 +374,7 @@ def pagina_juego(viva):
          '<div class="fichas">', ficha(g[1], MODOS.get(g[0], "cosas")), ficha(g[12] or "5", "lado de su cubo"), ficha(miles(g[2]), "rondas jugadas"),
          ficha(min(4 * K, pasada([y for y in te if (y[0] >> 43) & 31 == (te[-1][0] >> 43) & 31] if te else pr, 4 * K)), "primera pasada", "de %d, sin retroceder" % (4 * K)), ficha(g[6], "racha sin cortes", "necesita %d" % (4 * K)), ficha("%d %%" % (100 * ok // n) if n else "–", "aciertos, última vuelta"),
          ficha(miles(int(notas)), "notas por melodía"), ficha(g[7] or "–", "ronda en que llegó"), "</div>"]
-    h.append("<h2>Por dónde va</h2><table><tr><th>etapa</th><th>rondas</th><th>aciertos</th><th>mejor racha</th><th>notas por melodía</th><th>tiempo</th><th></th></tr>")
+    h.append("<h2>Por dónde va</h2><table><tr><th>etapa</th><th>rondas</th><th>aprendiendo</th><th>examen</th><th>notas por melodía</th><th>tiempo</th><th></th></tr>")
     etapas = [("aprendiendo en su cubo", pr)] + [(ESCUELAS[i], [x for x in te if (x[0] >> 43) & 31 == i]) for i in range(6)]
     # How long each stage takes (the Capitan, 2026-12-11: "toma los tiempos que se demora en los desafios"). Her rounds
     # keep no hour, so the clock is here: when a stage's rounds were first seen and when they last grew. Kept beside
@@ -380,22 +393,37 @@ def pagina_juego(viva):
         except OSError: pass
     for i, (nombre, rs) in enumerate(etapas):
         if not rs: continue
-        n, ok, best, notas = tramo(rs)
-        est = '<span class="viva">llegó</span>' if best >= 4 * K else ""
+        n, ok, best, notas = tramo(rs); ini, cur = examen(rs, 4 * K)
+        est = '<span class="viva">llegó</span>' if ini is not None else ""
+        ap = rs[:ini] if ini is not None else rs; an, aok = len(ap), sum((a >> 16) & 1 for a, w in ap)
+        apr = "%s rondas, %d %%" % (miles(an), 100 * aok // an) if an else "–"
+        if ini is not None: exa = '<b class="viva">%d de %d (100 %%)</b>' % (4 * K, 4 * K)
+        elif rs and (rs[-1][0] >> 50) & 1: exa = "en la primera pasada"
+        else: exa = "en racha: %d de %d" % (cur, 4 * K)
         e = T.get(str(i)); seg = int(e["hasta"] - e["desde"]) if e and not e.get("sin") else -1
         dur = ("%d h %02d min" % (seg // 3600, seg % 3600 // 60) if seg >= 3600 else "%d min %02d s" % (seg // 60, seg % 60)) if seg >= 0 else "–"
-        h.append("<tr><td>%s</td><td>%s</td><td>%d de %d (%d %%)</td><td>%d de %d</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (nombre, miles(n), ok, n, 100 * ok // n, best, 4 * K, miles(int(notas)), dur, est))
+        h.append("<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (nombre, miles(n), apr, exa, miles(int(notas)), dur, est))
     h.append("</table>")
+    # one chart for each school: a bar each K rounds, learning in grey, her exam in green
     if r:
-        B = max(K, 1); bl = [r[i:i + B] for i in range(0, len(r), B)][-60:]
-        h.append("<h2>Aciertos por vuelta (cada %d rondas, las últimas %d vueltas)</h2>" % (B, len(bl)))
-        h.append('<div style="display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid var(--g)">')
-        for x in bl:
-            p = 100 * sum((a >> 16) & 1 for a, w in x) // len(x); otra = (x[-1][0] >> 42) & 1
-            h.append('<div title="%d %%" style="flex:1;height:%d%%;min-height:1px;background:var(--%s);border-radius:2px 2px 0 0"></div>' % (p, p, "bn" if otra else "bv"))
-        h.append('</div><p class="ley"><i style="background:var(--bv);margin-left:0"></i>aprendiendo en su cubo<i style="background:var(--bn)"></i>en otra escuela · pasá el mouse por una barra para ver el número</p>')
-    h.append('<p class="sub" style="margin-top:18px">Llega cuando acierta cada cosa cuatro veces seguidas. En las otras escuelas puede estar siendo preguntada sin '
-             'dejarla aprender, o jugando libre: lo dice la partida que se le pidió.</p></body></html>')
+        B = max(K, 1)
+        h.append("<h2>Aciertos por vuelta, escuela por escuela (cada barra son %d rondas)</h2>" % B)
+        for nombre, rs in etapas:
+            if not rs: continue
+            ini, cur = examen(rs, 4 * K); corte = ini if ini is not None else len(rs)
+            bl = [("bv", rs[i:min(i + B, corte)]) for i in range(0, corte, B)] + [("ok", rs[i:i + B]) for i in range(corte, len(rs), B)]
+            na = sum(1 for c, x in bl if c == "bv")
+            h.append('<p style="margin:16px 0 4px;font-size:13px"><b>%s</b> <span style="color:var(--t2)">· %d %s aprendiendo%s</span></p>'
+                     % (nombre, na, "vuelta" if na == 1 else "vueltas", " · examen %d de %d" % (4 * K, 4 * K) if ini is not None else ""))
+            h.append('<div style="display:flex;align-items:flex-end;gap:2px;height:64px;border-bottom:1px solid var(--g)">')
+            for c, x in bl:
+                p = 100 * sum((a >> 16) & 1 for a, w in x) // len(x)
+                h.append('<div title="%s: %d de %d (%d %%)" style="flex:1;max-width:28px;height:%d%%;min-height:1px;background:var(--%s);border-radius:2px 2px 0 0"></div>'
+                         % ("examen" if c == "ok" else "aprendiendo", sum((a >> 16) & 1 for a, w in x), len(x), p, p, c))
+            h.append("</div>")
+        h.append('<p class="ley"><i style="background:var(--bv);margin-left:0"></i>aprendiendo<i style="background:var(--ok)"></i>examen: la racha sin cortes · pasá el mouse por una barra para ver el número</p>')
+    h.append('<p class="sub" style="margin-top:18px">Aprendiendo: la primera pasada, donde falla y repara, y los intentos de racha que se cortaron. Examen: '
+             'cada cosa cuatro veces seguidas, al azar, sin un solo error; cuando llega, es el cien por ciento.</p></body></html>')
     tmp = JUE + ".tmp"; open(tmp, "w", encoding="utf-8").write(chr(10).join(h)); os.replace(tmp, JUE)
 
 
