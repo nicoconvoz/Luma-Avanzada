@@ -189,6 +189,7 @@ lnputc
 lntok
 lvmake
 mdtxt
+mupay
 nrgt
 orbad
 orfnv
@@ -350,6 +351,7 @@ rmealcells
 rmealread
 rmealstep
 rmealwon
+rmusbit
 rmusbit
 rmusframe
 rmusfrom

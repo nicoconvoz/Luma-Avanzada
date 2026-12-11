@@ -512,6 +512,27 @@ MU_FRAMES = 1                 # frames per step: her pulse is one frame, 33 ms, 
 # semifusas (33 ms), two apart fusas, four semicorcheas (what every note was), up to as long as her school stays
 # silent. Nothing chooses the lengths: they are the rhythm her school's melody already had. What she says and what
 # her school learns is the same; this is only how it sounds, with Tab.
+# HER SCHOOL OF EVERY DAY IS RUSSIAN DOLLS TOO (the Capitan, 2026-12-10: "ya tiene disponible esto para su charla y
+# pensamiento y todo lo que hace?"; "si acerto tenemos una respuesta en armonia, o algo que nos recuerde que acerto:
+# guiemonos por eso"; "hace lo pendiente"). Her school was born of side MU_N, whole, every life. Now it is born of
+# side MU_MAX and open to the side she keeps in "escuela" (MU_N the first time: the pentatonic one, as it was).
+#   - WHAT TELLS HER IT IS TOO SMALL is what already judges her answers: her frame in most harmony, which pays or does
+#     not pay what she said (r_marco, wy_pay; "caminos" keeps how many of her answers were judged and how many paid).
+#     Each time she says something, her body looks at how many more were judged: each is 1 or 0 against the share of
+#     her life that paid; their sum S and the sum of squares Q, as her plate's. S^2 > 4 Q and below her life: her
+#     school opens one doll more (order 8), nothing born again. Above, or no verdict: it stays.
+#   - it only opens. Closing one when she does well is not built: said, not hidden.
+#   - a word is sung on the floor of the open doll by where it is (x, y), so it is the same word when one more opens.
+#   - what sounds with Tab: every top piece of the open doll, its note x mod 5 and its octave y mod 5 (the pentatonic
+#     scale going round). What is drawn is the inner five by five only.
+#   - her body keeps a melody in a room as long as that melody (it was as long as the longest there could be: with
+#     side 48, 32 MB).
+# The room MU_TSV points to (256 bytes): 0 "juego" as it was read; 104 the notes a melody may have (no bound now);
+# 112 the label "juego"; 120 1 if this life is a game's; 128 her school's state, kept in "escuela" (56 bytes: open,
+# S, Q, the paid and the judged of her life, the judged and the paid seen in "caminos"); 192 the label "escuela";
+# 200, 208 a piece being sounded; 216 the head of "caminos"; 232 its label.
+MU_MAX = 48                   # the largest side: the Capitan's ("dale un tamano maximo de 48")
+(ME_GAME, ME_OPEN, ME_S, ME_Q, ME_LS, ME_LN, ME_NP, ME_SP, ME_LBL, ME_C1, ME_C2, ME_CN, ME_CS, ME_CLB) = (120, 128, 136, 144, 152, 160, 168, 176, 192, 200, 208, 216, 224, 232)
 MU_HELD = D_MU + 120          # 1 once a note began at the step being sounded (the ones before it were let go)
 MU_TXT = MU_LBL + 32          # the line of her living kernel, over her music (128 bytes)
 # HER HEART ANSWERS FIRST (the Capitan, 2026-11-22: "ya tiene el corazon para hacerlo, no esta conectado a su
@@ -9291,17 +9312,29 @@ def make(g, ST, free):
         li("j10", (2 << 32) | 16); da("j11", MU_LBL); J("jldi j12, 17", "jcall r_tocar", "jjn j13, mi_no", "jldi j10, 1", "jadd j13, j13, j10"); ds("j13", MU_KID)
         o("  ; (its side: her own, or the one her game asks for this life, see MU_SIDE: \"juego\" is read here as it is, her")
         o("  ;  judge's room is not made this early; and the notes its longest answer has)")
-        J("jldi j1, 128", "jcall r_alloc"); ds("j0", MU_TSV); J("jst j14, j0, 0", "jst j14, j0, 80", "jst j14, j0, 96")
-        for i, ch in enumerate(b"juego"):
-            J("jldi j10, %d" % ch, "jstb j10, j0, %d" % (112 + i))
+        J("jldi j1, 256", "jcall r_alloc"); ds("j0", MU_TSV); J("jadd j7, j0, j14", "jldi j2, 32")
+        o("mi_z:")
+        J("jst j14, j7, 0", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjnz j2, mi_z")
+        for off, t in ((112, b"juego"), (ME_LBL, b"escuela"), (ME_CLB, b"caminos")):
+            for i, ch in enumerate(t):
+                J("jldi j10, %d" % ch, "jstb j10, j0, %d" % (off + i))
         J("jldi j10, 112", "jadd j11, j0, j10", "jldi j12, 5", "jcall r_open"); ld("j9", "FH"); J("jjn j9, mi_d")
         J("jldi j10, 5"); dl("j11", MU_TSV); J("jldi j12, %d" % GJ_SAVE, "jcall r_file", "jldi j10, 7", "jcall r_file")
         o("mi_d:")
-        dl("j7", MU_TSV); J("jldi j1, %d" % MU_N, "jld j2, j7, 0", "jjz j2, mi_n", "jld j2, j7, 80", "jjnz j2, mi_n", "jld j2, j7, 96", "jjz j2, mi_n", "jadd j1, j2, j14")
+        dl("j11", MU_TSV); J("jldi j10, %d" % ME_LBL, "jadd j11, j11, j10", "jldi j12, 7", "jcall r_open"); ld("j9", "FH"); J("jjn j9, mi_e")
+        J("jldi j10, 5"); dl("j11", MU_TSV); J("jldi j10, %d" % ME_OPEN, "jadd j11, j11, j10", "jldi j12, 56", "jcall r_file", "jldi j10, 7", "jcall r_file")
+        o("mi_e:                           ; (a game's life: the side it asks; else her largest, open to where she keeps)")
+        dl("j7", MU_TSV); J("jldi j1, %d" % MU_MAX, "jld j2, j7, 0", "jjz j2, mi_n", "jld j2, j7, 80", "jjnz j2, mi_n", "jldi j3, 1", "jst j3, j7, %d" % ME_GAME,
+          "jldi j1, %d" % MU_N, "jld j2, j7, 96", "jjz j2, mi_n", "jadd j1, j2, j14")
         o("mi_n:")
-        ds("j1", MU_SIDE); J("jmul j2, j1, j1"); ds("j2", MU_N2V); J("jmul j3, j2, j1", "jldi j10, 256", "jadd j3, j3, j10", "jmul j3, j3, j2", "jldi j10, 63", "jadd j3, j3, j10",
-          "jldi j10, 6", "jshr j3, j3, j10"); ds("j3", MU_MWV); J("jldi j10, 6", "jshl j4, j3, j10"); ds("j4", MU_TSV)
-        dl("j1", MU_MWV); J("jldi j10, 3", "jshl j1, j1, j10", "jldi j10, 8", "jadd j1, j1, j10", "jcall r_alloc"); ds("j0", MU_BUF)
+        ds("j1", MU_SIDE); J("jmul j2, j1, j1"); ds("j2", MU_N2V); ds("j14", MU_MWV); ds("j14", MU_BUF)
+        dl("j7", MU_TSV); li("j4", 1 << 40); J("jst j4, j7, 104", "jld j2, j7, %d" % ME_OPEN, "jld j3, j7, %d" % ME_GAME, "jjz j3, mi_o", "jadd j2, j1, j14")
+        o("mi_o:")
+        J("jjnz j2, mi_o2", "jldi j2, %d" % MU_N)
+        o("mi_o2:")
+        J("jsub j10, j1, j2", "jjnn j10, mi_o3", "jadd j2, j1, j14")
+        o("mi_o3:")
+        J("jst j2, j7, %d" % ME_OPEN)
         ld("j1", "RNG"); li("j2", 0xFFFF); J("jand j1, j1, j2", "jldi j2, 24", "jshl j1, j1, j2"); dl("j2", MU_SIDE); J("jldi j10, 16", "jshl j2, j2, j10", "jldi j10, 5", "jor j2, j2, j10",
           "jor j1, j1, j2", "jcall r_mus_say", "jldi j1, 1"); ds("j1", MU_ST)
         o("mi_no:")
@@ -9387,11 +9420,18 @@ def make(g, ST, free):
         o("                                ; its top faces (64 bits a word: step t, top piece j at bit t * n^2 + j)")
         dl("j2", MU_ST); J("jldi j10, 1", "jsub j10, j2, j10", "jjnz j10, mw_2", "jjz j1, mw_ready", "jcall r_alloc", "jadd j11, j0, j14", "jldi j10, 23")
         dl("j12", MU_KID); J("jldi j3, 1", "jsub j12, j12, j3", "jcall r_tocar", "jldi j1, 0", "jcall r_mus_say")
-        o("mw_ready:")
+        o("mw_ready:                       ; (born: open to where she keeps, unless this life is a game's, which opens it itself)")
+        dl("j1", MU_TSV); J("jld j2, j1, %d" % ME_GAME, "jjnz j2, mw_rg", "jld j1, j1, %d" % ME_OPEN, "jldi j10, 16", "jshl j1, j1, j10", "jldi j10, 8", "jor j1, j1, j10", "jcall r_mus_say")
+        o("mw_rg:")
         ds("j14", MU_ST); J("jret")
         o("mw_2:")
         J("jldi j10, 2", "jsub j10, j2, j10", "jjnz j10, mw_3"); ds("j1", MU_STEPS); dl("j10", MU_N2V); J("jmul j1, j1, j10", "jldi j10, 63", "jadd j1, j1, j10", "jldi j10, 6", "jshr j1, j1, j10")
-        ds("j1", MU_LEFT); ds("j14", MU_W); J("jldi j10, 3"); ds("j10", MU_ST); dl("j1", MU_LEFT); J("jjz j1, mw_done", "jret")
+        ds("j1", MU_LEFT); dl("j2", MU_MWV); J("jsub j10, j2, j1", "jjnn j10, mw_cap                ; (the room of a melody: as long as this one, if it was shorter)")
+        dl("j11", MU_BUF); J("jjz j11, mw_new", "jldi j10, 3", "jldi j12, 0", "jcall r_tocar")
+        o("mw_new:")
+        dl("j1", MU_LEFT); ds("j1", MU_MWV); J("jldi j10, 3", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); ds("j0", MU_BUF)
+        o("mw_cap:")
+        ds("j14", MU_W); J("jldi j10, 3"); ds("j10", MU_ST); dl("j1", MU_LEFT); J("jjz j1, mw_done", "jret")
         o("mw_3:")
         J("jldi j10, 3", "jsub j10, j2, j10", "jjnz j10, mw_r"); dl("j3", MU_BUF); dl("j4", MU_W); dl("j10", MU_MWV); J("jsub j10, j4, j10", "jjnn j10, mw_full")
         J("jldi j10, 3", "jshl j5, j4, j10", "jadd j5, j5, j3", "jst j1, j5, 0")
@@ -9405,6 +9445,7 @@ def make(g, ST, free):
         o("                                ; words (up to 255), then each word as its three bottom pieces, from its print")
         dl("j1", MU_KID); J("jjz j1, ms_r"); gl("j1", JZP); J("jjz j1, ms_g"); jl("j1", GJ_ON); J("jjnz j1, ms_r               ; (she is playing with her school: see GJ)")
         o("ms_g:")
+        J("jcall mu_pay                   ; (how her answers were paid: her school may open one doll more, see MU_MAX)")
         dl("j1", MU_ST); J("jjz j1, ms_q", "jldi j10, 4", "jsub j10, j1, j10", "jjnz j10, ms_r")
         o("  ; (a song playing gives way to the new one: every note let go first)")
         J("jldi j10, 44"); li("j11", 0x7BB0); J("jldi j12, 0", "jcall r_tocar")
@@ -9421,16 +9462,20 @@ def make(g, ST, free):
             # (its 16 bits first: a print is signed, and the remainder of a negative one is negative, a piece the
             # school does not have; it wrote outside its room and died, 2026-11-24)
             J("jldi j10, %d" % (16 * k), "jshr j1, j4, j10"); li("j10", 0xFFFF)
-            J("jand j1, j1, j10", "jldi j10, %d" % N2, "jdiv j2, j1, j10", "jmul j2, j2, j10", "jsub j1, j1, j2",
+            J("jand j1, j1, j10"); dl("j3", MU_TSV); J("jld j3, j3, %d" % ME_OPEN, "jmul j10, j3, j3", "jdiv j2, j1, j10", "jmul j2, j2, j10", "jsub j1, j1, j2",
+              "jdiv j2, j1, j3", "jmul j5, j2, j3", "jsub j1, j1, j5"); dl("j10", MU_SIDE); J("jmul j2, j2, j10", "jadd j1, j1, j2",
               "jldi j10, %d" % (16 * k), "jshl j1, j1, j10", "jor j9, j9, j1")
         J("jadd j1, j9, j14", "jcall r_mus_say"); dl("j7", MU_CNT); J("jldi j10, 1", "jsub j7, j7, j10"); ds("j7", MU_CNT); J("jjnz j7, ms_w")
         o("ms_wd:")
         J("jldi j10, 2"); ds("j10", MU_ST); ds("j10", MU_DIRTY)
         o("ms_r:")
         J("jret")
-        o("r_mus_bit:                      ; j1 = a step, j2 = a top piece -> j0 = 1 if it woke then (uses j3-j5, j10)")
-        J("jldi j0, 0", "jjn j1, mb_r"); dl("j3", MU_STEPS); J("jsub j3, j1, j3", "jjnn j3, mb_r", "jldi j10, %d" % N2, "jmul j3, j1, j10", "jadd j3, j3, j2",
-          "jldi j10, 6", "jshr j4, j3, j10", "jldi j10, 3", "jshl j4, j4, j10"); dl("j5", MU_BUF); J("jadd j5, j5, j4", "jld j5, j5, 0", "jldi j10, 63", "jand j3, j3, j10",
+        o("r_mus_bit5:                     ; j1 = a step, j2 = a piece of the inner five by five (x + 5 y) -> as r_mus_bit")
+        J("jldi j10, 5", "jdiv j3, j2, j10", "jmul j4, j3, j10", "jsub j2, j2, j4"); dl("j10", MU_SIDE); J("jmul j3, j3, j10", "jadd j2, j2, j3")
+        o("r_mus_bit:                      ; j1 = a step, j2 = a top piece, by where it is (x + side * y) -> j0 = 1 if it woke then")
+        o("                                ; (uses j3-j5, j10)")
+        J("jldi j0, 0", "jjn j1, mb_r"); dl("j3", MU_STEPS); J("jsub j3, j1, j3", "jjnn j3, mb_r"); dl("j5", MU_BUF); J("jjz j5, mb_r"); dl("j10", MU_N2V); J("jmul j3, j1, j10", "jadd j3, j3, j2",
+          "jldi j10, 6", "jshr j4, j3, j10", "jldi j10, 3", "jshl j4, j4, j10", "jadd j5, j5, j4", "jld j5, j5, 0", "jldi j10, 63", "jand j3, j3, j10",
           "jshr j5, j5, j3", "jldi j10, 1", "jand j0, j5, j10")
         o("mb_r:")
         J("jret")
@@ -9441,13 +9486,47 @@ def make(g, ST, free):
         o("r_mus_notes:                    ; the step MU_T: if a note begins in it (a top piece awake that was not the step")
         o("                                ; before), the ones sounding are let go and it sounds; if none does, they go on")
         ds("j14", MU_HELD); J("jldi j7, 0")
-        o("mn_l:")
-        dl("j1", MU_T); J("jadd j2, j7, j14", "jcall r_mus_bit", "jjz j0, mn_n"); dl("j1", MU_T); J("jldi j10, 1", "jsub j1, j1, j10", "jadd j2, j7, j14", "jcall r_mus_bit", "jjnz j0, mn_n")
+        o("mn_l:                           ; (the piece j7 of the open doll: where it is; its note x mod 5, its octave y mod 5)")
+        dl("j13", MU_TSV); J("jld j3, j13, %d" % ME_OPEN, "jdiv j4, j7, j3", "jmul j5, j4, j3", "jsub j5, j7, j5"); dl("j10", MU_SIDE); J("jmul j2, j4, j10", "jadd j2, j2, j5", "jst j2, j13, %d" % ME_C1,
+          "jldi j10, 5", "jdiv j2, j5, j10", "jmul j2, j2, j10", "jsub j5, j5, j2", "jdiv j2, j4, j10", "jmul j2, j2, j10", "jsub j4, j4, j2", "jmul j4, j4, j10", "jadd j4, j4, j5", "jst j4, j13, %d" % ME_C2)
+        dl("j13", MU_TSV); dl("j1", MU_T); J("jld j2, j13, %d" % ME_C1, "jcall r_mus_bit", "jjz j0, mn_n"); dl("j13", MU_TSV); dl("j1", MU_T); J("jldi j10, 1", "jsub j1, j1, j10", "jld j2, j13, %d" % ME_C1, "jcall r_mus_bit", "jjnz j0, mn_n")
         dl("j1", MU_HELD); J("jjnz j1, mn_on", "jldi j10, 44"); li("j11", 0x7BB0); J("jldi j12, 0", "jcall r_tocar", "jldi j1, 1"); ds("j1", MU_HELD)
         o("mn_on:")
-        J("jadd j2, j7, j14", "jcall r_mus_pitch", "jldi j10, 8", "jshl j3, j3, j10"); li("j11", (MU_VEL << 16) | 0x90); J("jor j11, j11, j3", "jldi j10, 44", "jldi j12, 0", "jcall r_tocar")
+        dl("j13", MU_TSV); J("jld j2, j13, %d" % ME_C2, "jcall r_mus_pitch", "jldi j10, 8", "jshl j3, j3, j10"); li("j11", (MU_VEL << 16) | 0x90); J("jor j11, j11, j3", "jldi j10, 44", "jldi j12, 0", "jcall r_tocar")
         o("mn_n:")
-        J("jldi j10, 1", "jadd j7, j7, j10", "jldi j10, %d" % N2, "jsub j10, j7, j10", "jjnz j10, mn_l", "jret")
+        dl("j13", MU_TSV); J("jld j3, j13, %d" % ME_OPEN, "jmul j3, j3, j3", "jldi j10, 1", "jadd j7, j7, j10", "jsub j10, j7, j3", "jjn j10, mn_l", "jret")
+
+        o("mu_pay:                         ; HOW HER ANSWERS WERE PAID (see MU_MAX): the ones judged since she last looked, each")
+        o("                                ; against the share of her life that paid; below it, her school opens one doll more")
+        dl("j13", MU_TSV); J("jjz j13, mup_r", "jld j1, j13, %d" % ME_GAME, "jjnz j1, mup_r", "jldi j10, %d" % ME_CLB, "jadd j11, j13, j10", "jldi j12, 7", "jcall r_open"); ld("j9", "FH"); J("jjn j9, mup_r")
+        J("jldi j10, 5"); dl("j11", MU_TSV); J("jldi j10, %d" % ME_CN, "jadd j11, j11, j10", "jldi j12, 16", "jldi j10, 5", "jcall r_file", "jldi j10, 7", "jcall r_file")
+        dl("j13", MU_TSV); J("jld j1, j13, %d" % ME_CN, "jld j2, j13, %d" % ME_CS, "jld j3, j13, %d" % ME_NP, "jld j4, j13, %d" % ME_SP, "jst j1, j13, %d" % ME_NP, "jst j2, j13, %d" % ME_SP,
+          "jjnz j3, mup_b", "jld j5, j13, %d" % ME_LN, "jjnz j5, mup_b", "jst j2, j13, %d" % ME_LS, "jst j1, j13, %d" % ME_LN, "jjmp mup_s")
+        o("mup_b:                          ; (the first time she looks, what was judged before is her life, not a verdict)")
+        J("jsub j1, j1, j3", "jjn j1, mup_r", "jjz j1, mup_r", "jsub j2, j2, j4", "jjnn j2, mup_a", "jldi j2, 0")
+        o("mup_a:                          ; (j1 judged, j2 of them paid)")
+        J("jld j3, j13, %d" % ME_S, "jld j4, j13, %d" % ME_Q, "jld j5, j13, %d" % ME_LS, "jld j7, j13, %d" % ME_LN)
+        o("mup_l:")
+        J("jjz j1, mup_d", "jldi j8, 0", "jjz j2, mup_n", "jldi j8, 16", "jldi j10, 1", "jsub j2, j2, j10")
+        o("mup_n:")
+        J("jadd j9, j8, j14", "jjz j7, mup_m", "jldi j10, 4", "jshl j9, j5, j10", "jdiv j9, j9, j7")
+        o("mup_m:")
+        J("jsub j9, j8, j9", "jadd j3, j3, j9", "jmul j9, j9, j9", "jadd j4, j4, j9", "jldi j10, 1", "jadd j7, j7, j10", "jsub j1, j1, j10", "jjz j8, mup_l", "jadd j5, j5, j10", "jjmp mup_l")
+        o("mup_d:")
+        J("jst j5, j13, %d" % ME_LS, "jst j7, j13, %d" % ME_LN, "jmul j9, j3, j3", "jadd j11, j4, j4", "jadd j11, j11, j11", "jsub j9, j9, j11", "jjn j9, mup_k", "jjz j9, mup_k")
+        o("  ; (a verdict: S^2 > 4 Q)")
+        J("jjnn j3, mup_z", "jld j1, j13, %d" % ME_OPEN); dl("j2", MU_SIDE); J("jsub j10, j1, j2", "jjnn j10, mup_z", "jldi j10, 1", "jadd j1, j1, j10", "jst j1, j13, %d" % ME_OPEN,
+          "jst j14, j13, %d" % ME_S, "jst j14, j13, %d" % ME_Q, "jldi j10, 16", "jshl j1, j1, j10", "jldi j10, 8", "jor j1, j1, j10", "jcall r_mus_say", "jjmp mup_s")
+        o("mup_z:")
+        J("jldi j3, 0", "jldi j4, 0")
+        o("mup_k:")
+        J("jst j3, j13, %d" % ME_S, "jst j4, j13, %d" % ME_Q)
+        o("mup_s:                          ; (kept in \"escuela\")")
+        dl("j11", MU_TSV); J("jldi j10, %d" % ME_LBL, "jadd j11, j11, j10", "jldi j12, 7", "jcall r_open"); ld("j9", "FH"); J("jjn j9, mup_r")
+        J("jldi j10, 38", "jldi j11, 0", "jldi j12, 0", "jcall r_file"); dl("j11", MU_TSV); J("jldi j10, %d" % ME_OPEN, "jadd j11, j11, j10", "jldi j12, 56", "jldi j10, 6", "jcall r_file", "jldi j10, 7", "jcall r_file")
+        o("mup_r:")
+        J("jret")
+
         o("r_mus_tab:                      ; Tab: her school's music or her world; leaving it, every note is let go")
         dl("j1", MU_VIEW); J("jldi j10, 1", "jxor j1, j1, j10"); ds("j1", MU_VIEW); J("jldi j10, 1"); ds("j10", MU_DIRTY); J("jjnz j1, mt_in")
         J("jldi j10, 44"); li("j11", 0x7BB0); J("jldi j12, 0", "jcall r_tocar", "jret")
@@ -9628,7 +9707,7 @@ def make(g, ST, free):
         jl("j1", GJ_M); gj_at("j7", GJ_SAY, "j1"); J("jld j3, j7, 0", "jand j5, j3, j4", "jsub j3, j3, j5"); jl("j1", GJ_T2); jl("j2", GJ_T3); J("jshl j1, j1, j2", "jor j3, j3, j1", "jst j3, j7, 0", "jret")
 
         o("gj_round:                       ; its melody is whole: the notes she heard, her guess, what she learns (see GJ)")
-        dl("j1", MU_STEPS); dl("j10", MU_N2V); J("jmul j1, j1, j10"); dl("j10", MU_TSV); J("jsub j2, j1, j10", "jjn j2, gjr_c", "jadd j1, j10, j14")
+        dl("j1", MU_STEPS); dl("j10", MU_N2V); J("jmul j1, j1, j10"); dl("j10", MU_TSV); J("jld j10, j10, 104", "jsub j2, j1, j10", "jjn j2, gjr_c", "jadd j1, j10, j14")
         o("gjr_c:                          ; (the notes there can be in it, and the words of 64 they are kept in)")
         js("j1", GJ_T1); J("jldi j10, 63", "jadd j1, j1, j10", "jldi j10, 6", "jshr j1, j1, j10"); js("j1", GJ_T2); js("j14", GJ_T3); js("j14", GJ_NF)
         o("gjr_ww:")
@@ -9724,7 +9803,7 @@ def make(g, ST, free):
         o("md_t:")
         J("jldi j8, 0")
         o("md_j:")
-        J("jadd j1, j7, j14", "jadd j2, j8, j14", "jcall r_mus_bit", "jjz j0, md_jn")
+        J("jadd j1, j7, j14", "jadd j2, j8, j14", "jcall r_mus_bit5", "jjz j0, md_jn")
         for c, v in zip(("PR", "PG", "PB"), SALA_WALL[0]):
             g["setg"](c, v)
         dl("j1", MU_T); J("jsub j1, j1, j7", "jjnz j1, md_col")
