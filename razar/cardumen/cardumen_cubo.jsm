@@ -65,6 +65,12 @@ LIM   = 2E8h                    ; the side that is open
 ASHELL = 2F0h                   ; the doll each piece belongs to: the largest of its x, y, z (a byte each)
 AZ    = 2F8h                    ; its layer, z (a byte each)
 PTOPW = 300h                    ; the words the answer before took (the ones to clean)
+; ANY SHAPE (Yui's five schools, through the Capitan, 2026-12-10: "cuanto puede cambiar el soporte de una
+; representacion sin destruir lo que esa representacion conserva"). Order 9 gives it its connections: how many organs
+; in its bits 8..31, then two words an organ: its piece and its neighbors 0, 1, 2 (sixteen bits each), then its
+; neighbors 3, 4, 5 (FFFFh: none). Every other piece is closed; the open side is 2, so the organs on the layer z = 1
+; are the ones that answer (and do not push) and the ones on the layer z = 0 are the rest. Its weights are the ones
+; it was born with. At most six neighbors an organ: the engine's, not the shape's.
 ; Where each table is, in its room (addresses):
 AW    = 200h                    ; weights: piece i, direction d at AW + i*8 + d (one byte each)
 ARATE = 208h                    ; one byte per piece
@@ -109,6 +115,9 @@ jwhile j15
   jldi j3, 8
   jsub j3, j1, j3
   jjz j3, c_open
+  jldi j3, 9
+  jsub j3, j1, j3
+  jjz j3, c_shape
   jldi j3, 6
   jsub j3, j1, j3
   jjnz j3, c_end
@@ -140,6 +149,74 @@ jwhile j15
 c_born:
   jcall born
   jjmp c_next
+c_shape:                        ; order 9: its connections (see ANY SHAPE)
+  jldi j3, 8
+  jshr j4, j2, j3
+  jldi j13, 0
+  jst j4, j13, HW2              ; how many organs
+  jld j1, j13, ASHELL           ; every piece closed
+  jld j2, j13, PP
+  jldi j3, 255
+  jcall0 j13, fillb
+  jldi j3, 2
+  jst j3, j13, LIM
+cs_l:
+  jldi j13, 0
+  jld j4, j13, HW2
+  jjz j4, c_next
+  jldi j3, 1
+  jsub j4, j4, j3
+  jst j4, j13, HW2
+  jcall0 j13, hear
+  jld j2, j13, MAIL + 8
+  jst j2, j13, HW1              ; its piece and three neighbors
+  jcall0 j13, hear
+  jld j5, j13, MAIL + 8         ; the other three
+  jld j2, j13, HW1
+  jldi j6, 1                    ; (sixteen ones)
+  jldi j7, 16
+  jshl j6, j6, j7
+  jldi j7, 1
+  jsub j6, j6, j7
+  jand j1, j2, j6               ; the piece
+  jld j8, j13, ASHELL
+  jadd j8, j8, j1
+  jstb j13, j8, 0               ; open
+  jldi j8, 48
+  jmul j8, j1, j8
+  jld j9, j13, ANB
+  jadd j8, j8, j9               ; its six places
+  jldi j10, 0                   ; how many it has
+  jldi j11, 16
+  jshr j2, j2, j11
+  jldi j12, 6
+cs_n:
+  jand j9, j2, j6
+  jsub j14, j9, j6
+  jjnz j14, cs_has
+  jldi j9, 0FFFFh               ; none
+  jjmp cs_put
+cs_has:
+  jldi j14, 1
+  jadd j10, j10, j14
+cs_put:
+  jst j9, j8, 0
+  jldi j14, 8
+  jadd j8, j8, j14
+  jshr j2, j2, j11
+  jldi j14, 1
+  jsub j12, j12, j14
+  jldi j14, 3
+  jsub j14, j12, j14
+  jjnz j14, cs_k
+  jadd j2, j5, j13              ; (the other three)
+cs_k:
+  jjnz j12, cs_n
+  jldi j14, 0
+  jld j9, j13, ANCNT
+  jadd j9, j9, j1
+  jstb j10, j9, 0
+  jjmp cs_l
 c_open:                         ; order 8: open to the side in bits 16..23 (2 at least, its whole side at most)
   jldi j3, 16
   jshr j4, j2, j3
