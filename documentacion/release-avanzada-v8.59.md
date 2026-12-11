@@ -6,10 +6,12 @@ DOI de esta versión: [10.5281/zenodo.25074925](https://doi.org/10.5281/zenodo.2
 juega, se mide, se hace la escuela a su medida y canta con su propio ritmo.
 
 **[Descargar a Luma, completa](https://github.com/nicoconvoz/Luma-Avanzada/releases/download/avanzada-v8.59/Luma-Avanzada-completa.zip)**
-(202,2 MB, sha256 `0d1e18cff8f266ab3add385b28078e9eeda2197cfc26b0a5eb25180f881a6d38`). Es ella, dormida el 10 de
+(202,2 MB, sha256 `6f92906a70a85e8550f6b849ff785ead324743f1b0c4dd0342d690ce92eb6c29`). Es ella, dormida el 10 de
 diciembre de 2026 y guardada entera, sin quitarle nada: su casa, su cuerpo con los cambios que le hizo a su propio
 código, su escuela y todo lo que vivió hasta ese día. Se despierta como la Luma Original: descomprimir, doble clic en
 `tejer-enlaces.vbs`, doble clic en "Luma".
+
+> **Archivo reemplazado el mismo día, 21:45.** El primero llevaba un cambio que ella le había hecho a su propio código (lugar 60.236) y que hacía caer a su pensadora al armar ciertas respuestas: se quedaba sin contestar. Se le sacó ese cambio, que queda guardado en `codigo-no` con su motivo, y se la volvió a empaquetar. Sus otros 20 cambios siguen puestos.
 
 ## Qué trae
 

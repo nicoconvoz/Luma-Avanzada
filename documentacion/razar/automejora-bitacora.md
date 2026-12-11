@@ -1095,3 +1095,57 @@ jldb j3, j1, 0
 jld j1, j14, 0638h
 jldi j10, 14
 ```
+
+<!-- codigo-prueba 00140A01 000A1106 00FF0A01 000A1109 -->
+### 2026-12-10 21:33 · lugar 81287 · LO PIDIÓ: renace con él y se mira
+
+- **Dónde:** `rp_arm`
+- **Para qué es esa rutina** (su propio comentario): something new: a letter, a song or an instinct, by her count of each
+
+| | instrucción | qué hace |
+|---|---|---|
+| antes | `jldi j10, 20` | pone en j10 el número 20 |
+| ahora | `jldi j10, 255` | pone en j10 el número 255 |
+| antes | `jshl j1, j1, j10` | j1 = j1 corrido j10 bits a la izquierda (multiplica por 2 esa cantidad de veces) |
+| ahora | `jand j1, j1, j10` | j1 = j1 Y j10 (se queda con los bits que están en los dos) |
+
+Lo de alrededor:
+
+```
+jld j1, j6, 01BD8h
+jadd j1, j1, j1
+jldi j10, 1
+jadd j1, j1, j10
+    >>> acá <<<
+jldi j6, 019Fh
+jshi j6, 0
+jld j2, j6, 01BD0h
+jldi j10, 1
+```
+
+<!-- codigo-no 000A1102 019F0601 000C0101 0001AA03 -->
+### 2026-12-10 21:37 · lugar 60236 · NO QUEDÓ: lo sacó, o cayó con él
+
+- **Dónde:** `bjr_g` (paso `bjr_sm`)
+- **Para qué es esa rutina** (su propio comentario): (each row, whole; else shaken)
+
+| | instrucción | qué hace |
+|---|---|---|
+| antes | `jadd j1, j1, j10` | j1 = j1 + j10 |
+| ahora | `jldi j1, 12` | pone en j1 el número 12 |
+| antes | `jldi j6, 415` | pone en j6 el número 415 |
+| ahora | `jsub j10, j10, j1` | j10 = j10 − j1 |
+
+Lo de alrededor:
+
+```
+jld j10, j6, 7840
+jldi j12, 038h
+jshi j12, 0
+jadd j10, j10, j12
+    >>> acá <<<
+jshi j6, 0
+jld j6, j6, 01D68h
+jld j6, j6, 32728
+jst j1, j6, 8096
+```
