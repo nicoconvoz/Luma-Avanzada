@@ -98,6 +98,11 @@ fmbits
 fmget
 fminc
 fmkeys
+garg
+ggo
+glearn
+ground
+gsing
 gjfgrow
 gjfind
 gjframe
@@ -105,10 +110,12 @@ gjgrow
 gjinc
 gjinit
 gjname
+gjnotes
 gjopen
 gjpiezas
 gjrooms
 gjround
+gjsave
 gjsing
 gubook
 gufind

@@ -1067,6 +1067,24 @@ GJ_HCAP, GJ_HBITS, GJ_HUSED, GJ_FCAP, GJ_T6, GJ_T7, GJ_T8, GJ_T9, GJ_G1, GJ_G2, 
 #   - Nothing is born again: what the inner dolls learned stays. What she had heard of each thing is of melodies
 #     that answered on another layer, so her table of notes, what she heard of each and their misses begin again.
 #   - at her largest side nothing more opens: she plays on as before.
+# TEST 3, THINGS SHE NEVER PRACTISED (the Capitan, 2026-12-10, of the limits of Lewis's game nobody has passed: "anda
+# por el tercero"). A thing has two features, a of A and b of B (K = A B things; thing m is a = m / B, b = m mod B).
+# She practises only the things where (a + b) mod H is not 0, and when she has arrived (4 KT right in a row, KT the
+# things practised; or the ceiling) she is asked the others, 4 times each, WITHOUT LEARNING: nothing is renamed,
+# nothing is added to what she heard, and her school only hears the song (order 6, bit 16).
+#   - WHAT SHE IS GIVEN is the capacity to say a thing by its parts: a word for each value of each feature (A + B
+#     words), the thing sung as its two words, one a step. And to read it by its parts: for each word, the notes
+#     heard when it was in the song; her guess is the a-word and the b-word that had most of the notes.
+#   - WHAT IS NOT GIVEN is that it works: the two waves cross in her school, and the melody of a pair is not the sum
+#     of the melodies of its words. Razar's will, adding numbers it never practised, stayed at chance
+#     (documentacion/razar/cardumen.md, 2026-11-06). Chance here: 1 / K the thing, 1 / A and 1 / B each feature.
+#   - a miss in practice changes one piece of the word that was misread (both: one by her luck).
+# "juego" has ten words more for it, after the fourteen: A, B, H, the phase (0 practice, 1 asked), rounds asked, of
+# them right, right in a, right in b, KT, KH. A round's first word also keeps a right << 40, b right << 41 and the
+# phase << 42.
+G3 = GJ + 344
+(G3_A, G3_B, G3_H, G3_PH, G3_TR, G3_TH, G3_TA, G3_TB, G3_KT, G3_KH,
+ G3_THING, G3_GA, G3_GB, G3_LO, G3_HI, G3_I, G3_WA, G3_WB, G3_OKA, G3_OKB) = (G3 + 8 * i for i in range(20))
 GJ_SIZE, GJ_SAVE = 576, 112                                   # (the Capitan, 2026-12-10: "ahora 32 cosas". It was made for 16,
                                                               #  the bench's largest: now her rows and her table are made
                                                               #  as she is born, the size K asks. A round's line keeps the
@@ -9565,10 +9583,25 @@ def make(g, ST, free):
         o("gj_init:                        ; once in her life: is a game asked for? (\"juego\"; her body only: it has her school)")
         ld("j1", "PENS"); J("jjnz j1, gji_r", "jcall jz_room"); jl("j1", GJ_INIT); J("jjnz j1, gji_r", "jldi j1, 1"); js("j1", GJ_INIT)
         gl("j11", JZP); li("j10", GJ_LB); J("jadd j11, j11, j10", "jldi j12, 5", "jcall r_open"); ld("j9", "FH"); J("jjn j9, gji_off")
-        J("jldi j10, 5"); gl("j11", JZP); li("j12", GJ); J("jadd j11, j11, j12", "jldi j12, %d" % GJ_SAVE, "jcall r_file", "jldi j10, 7", "jcall r_file")
+        J("jldi j10, 5"); gl("j11", JZP); li("j12", GJ); J("jadd j11, j11, j12", "jldi j12, %d" % GJ_SAVE, "jcall r_file", "jldi j10, 5"); gl("j11", JZP); li("j12", G3); J("jadd j11, j11, j12", "jldi j12, 80", "jcall r_file", "jldi j10, 7", "jcall r_file")
         jl("j1", GJ_DONE); J("jjnz j1, gji_off"); jl("j1", GJ_ON); J("jjz j1, gji_off"); jl("j1", GJ_K); J("jjz j1, gji_off", "jldi j10, 256", "jsub j10, j1, j10", "jjnn j10, gji_off")
         for f in (GJ_R, GJ_ST, GJ_M, GJ_HITS, GJ_STREAK, GJ_ARR, GJ_MSG, GJ_BEST):
             js("j14", f)
+        jl("j1", GJ_ON); J("jldi j10, 3", "jsub j1, j1, j10", "jjnz j1, gji_m")
+        o("  ; (test 3: the things she practises and the ones she is asked, counted)")
+        for f in (G3_PH, G3_TR, G3_TH, G3_TA, G3_TB, G3_I):
+            js("j14", f)
+        jl("j2", GJ_K); jl("j3", G3_B); jl("j4", G3_H); J("jjz j3, gji_off", "jldi j1, 0", "jldi j5, 0", "jldi j7, 0")
+        o("g3i_l:")
+        J("jsub j10, j1, j2", "jjnn j10, g3i_d", "jdiv j8, j1, j3", "jmul j9, j8, j3", "jsub j9, j1, j9", "jadd j8, j8, j9", "jjz j4, g3i_t",
+          "jdiv j9, j8, j4", "jmul j9, j9, j4", "jsub j8, j8, j9", "jjnz j8, g3i_t", "jldi j10, 1", "jadd j7, j7, j10", "jjmp g3i_n")
+        o("g3i_t:")
+        J("jldi j10, 1", "jadd j5, j5, j10")
+        o("g3i_n:")
+        J("jldi j10, 1", "jadd j1, j1, j10", "jjmp g3i_l")
+        o("g3i_d:")
+        js("j5", G3_KT); js("j7", G3_KH); J("jjz j5, gji_off")
+        o("gji_m:")
         J("jret")
         o("gji_off:")
         js("j14", GJ_ON)
@@ -9641,12 +9674,16 @@ def make(g, ST, free):
         o("gjf_o:")
         J("jldi j10, 16", "jshl j1, j1, j10", "jldi j10, 8", "jor j1, j1, j10", "jcall r_mus_say")
         o("gjf_t:")
+        jl("j1", GJ_ON); J("jldi j10, 3", "jsub j1, j1, j10", "jjnz j1, gjf_t1", "jcall g3_go", "jret")
+        o("gjf_t1:")
         jl("j1", GJ_R); jl("j2", GJ_K); J("jdiv j3, j1, j2", "jmul j3, j3, j2", "jsub j1, j1, j3"); js("j1", GJ_M)
         gj_at("j7", GJ_WORD, "j1"); J("jld j2, j7, 0", "jjnz j2, gjf_s", "jcall gj_name")
         o("gjf_s:")
         J("jcall gj_sing", "jldi j1, 1"); js("j1", GJ_ST); J("jret")
         o("gjf_1:                          ; (waiting for its melody: all of it has come when her school's dance is at 4)")
-        J("jldi j10, 4", "jsub j10, j2, j10", "jjnz j10, gjf_r", "jldi j10, 1", "jsub j10, j1, j10", "jjnz j10, gjf_2", "jcall gj_round", "jret")
+        J("jldi j10, 4", "jsub j10, j2, j10", "jjnz j10, gjf_r", "jldi j10, 1", "jsub j10, j1, j10", "jjnz j10, gjf_2"); jl("j1", GJ_ON); J("jldi j10, 3", "jsub j1, j1, j10", "jjnz j1, gjf_1r", "jcall g3_round", "jret")
+        o("gjf_1r:")
+        J("jcall gj_round", "jret")
         o("gjf_2:                          ; (the song sung once more has been heard: nothing is read in it)")
         js("j14", GJ_ST)
         o("gjf_r:")
@@ -9667,7 +9704,7 @@ def make(g, ST, free):
         J("jadd j0, j9, j14", "jret")
 
         o("gj_name:                        ; the thing GJ_M is named (again): see GJ, test 1 and test 2")
-        jl("j1", GJ_ON); J("jldi j10, 1", "jsub j1, j1, j10", "jjnz j1, gjn_b")
+        jl("j1", GJ_ON); J("jldi j10, 2", "jsub j1, j1, j10", "jjz j1, gjn_b")
         o("  ; (a word of hers: two by her luck, the one whose sentences saved more bits for their work)")
         J("jcall jz_wn"); jl("j1", JZ_NW); J("jjz j1, gjn_d", "jcall r_randmod", "jldi j10, 1", "jadd j0, j0, j10"); js("j0", GJ_T1)
         J("jadd j1, j0, j14", "jcall jz_acc_get"); jl("j1", JZ_ACC); js("j1", GJ_T2); jl("j1", JZ_ACC + 8); js("j1", GJ_T3)
@@ -9699,14 +9736,14 @@ def make(g, ST, free):
         jl("j1", GJ_T5); J("jcall gj_piezas"); js("j0", GJ_T5); jl("j1", GJ_M); gj_at("j7", GJ_SAY, "j1"); jl("j2", GJ_T5); J("jst j2, j7, 0", "jret")
         o("gjn_one:")
         jl("j1", GJ_T5); li("j10", 0xFFFF); J("jand j1, j1, j10"); jl("j10", GJ_OPEN); J("jmul j11, j10, j10", "jdiv j3, j1, j11", "jmul j3, j3, j11", "jsub j1, j1, j3", "jdiv j3, j1, j10", "jmul j11, j3, j10", "jsub j1, j1, j11"); dl("j10", MU_SIDE); J("jmul j3, j3, j10", "jadd j1, j1, j3"); js("j1", GJ_T2)
-        jl("j1", GJ_ON); J("jldi j10, 1", "jsub j1, j1, j10", "jjnz j1, gjn_t", "jldi j1, 3", "jcall r_randmod", "jjmp gjn_w")
+        jl("j1", GJ_ON); J("jldi j10, 2", "jsub j1, j1, j10", "jjz j1, gjn_t", "jldi j1, 3", "jcall r_randmod", "jjmp gjn_w")
         o("gjn_t:")
         jl("j1", GJ_T1); J("jldi j10, 3", "jdiv j2, j1, j10", "jmul j2, j2, j10", "jsub j0, j1, j2")
         o("gjn_w:                          ; (j0 = which of the three)")
         J("jldi j10, 4", "jshl j2, j0, j10"); li("j4", 0xFFFF); J("jshl j4, j4, j2"); js("j2", GJ_T3)
         jl("j1", GJ_M); gj_at("j7", GJ_SAY, "j1"); J("jld j3, j7, 0", "jand j5, j3, j4", "jsub j3, j3, j5"); jl("j1", GJ_T2); jl("j2", GJ_T3); J("jshl j1, j1, j2", "jor j3, j3, j1", "jst j3, j7, 0", "jret")
 
-        o("gj_round:                       ; its melody is whole: the notes she heard, her guess, what she learns (see GJ)")
+        o("gj_notes:                       ; the melody that came: its notes into GJ_FEAT, how many into GJ_NF")
         dl("j1", MU_STEPS); dl("j10", MU_N2V); J("jmul j1, j1, j10"); dl("j10", MU_TSV); J("jld j10, j10, 104", "jsub j2, j1, j10", "jjn j2, gjr_c", "jadd j1, j10, j14")
         o("gjr_c:                          ; (the notes there can be in it, and the words of 64 they are kept in)")
         js("j1", GJ_T1); J("jldi j10, 63", "jadd j1, j1, j10", "jldi j10, 6", "jshr j1, j1, j10"); js("j1", GJ_T2); js("j14", GJ_T3); js("j14", GJ_NF)
@@ -9724,6 +9761,9 @@ def make(g, ST, free):
         o("gjr_wn:")
         jl("j1", GJ_T3); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_T3); J("jjmp gjr_ww")
         o("gjr_bd:")
+        J("jret")
+        o("gj_round:                       ; its melody is whole: the notes she heard, her guess, what she learns (see GJ)")
+        J("jcall gj_notes")
         o("  ; (the thing whose melodies had most of these notes, as a share of all she heard of it)")
         J("jldi j1, -1"); js("j1", GJ_BEST); js("j14", GJ_T1); J("jldi j1, 1"); js("j1", GJ_T2); js("j14", GJ_T3)
         o("gjr_g:")
@@ -9777,6 +9817,119 @@ def make(g, ST, free):
         o("gjr_x:")
         jl("j1", GJ_DONE); J("jjz j1, gjr_r"); js("j14", GJ_ON)
         o("gjr_r:")
+        J("jret")
+
+        # ---- TEST 3: THINGS SHE NEVER PRACTISED (see G3) ----
+        def g3_held(lab):                   # j1 = a thing -> j8 = 1 if it is one she is only asked (uses j3, j4, j9, j10)
+            jl("j3", G3_B); jl("j4", G3_H); J("jdiv j8, j1, j3", "jmul j9, j8, j3", "jsub j9, j1, j9", "jadd j9, j8, j9", "jldi j8, 0", "jjz j4, %s" % lab,
+              "jdiv j10, j9, j4", "jmul j10, j10, j4", "jsub j9, j9, j10", "jjnz j9, %s" % lab, "jldi j8, 1")
+            o("%s:" % lab)
+        o("g3_go:                          ; the next thing of this phase, its two words named if they are not, and sung")
+        jl("j1", G3_I); jl("j2", GJ_K); J("jldi j10, 1", "jadd j5, j1, j10", "jsub j10, j5, j2", "jjn j10, g3g_c", "jldi j5, 0")
+        o("g3g_c:")
+        js("j5", G3_I); g3_held("g3g_h"); jl("j2", G3_PH); J("jsub j8, j8, j2", "jjnz j8, g3_go")
+        js("j1", G3_THING); jl("j3", G3_B); J("jdiv j2, j1, j3", "jmul j4, j2, j3", "jsub j4, j1, j4"); js("j2", G3_WA); jl("j5", G3_A); J("jadd j4, j4, j5"); js("j4", G3_WB)
+        for w, lab in ((G3_WA, "g3g_a"), (G3_WB, "g3g_b")):
+            jl("j1", w); js("j1", GJ_M); gj_at("j7", GJ_WORD, "j1"); J("jld j2, j7, 0", "jjnz j2, %s" % lab, "jcall gj_name")
+            o("%s:" % lab)
+        J("jcall g3_sing", "jldi j1, 1"); js("j1", GJ_ST); J("jret")
+
+        o("g3_sing:                        ; the thing as its two words, one a step (order 6; only heard while she is asked)")
+        dl("j1", MU_ST); J("jldi j10, 4", "jsub j10, j1, j10", "jjnz j10, g3s_q", "jldi j10, 44"); li("j11", 0x7BB0); J("jldi j12, 0", "jcall r_tocar")
+        o("g3s_q:")
+        li("j1", (2 << 8) | 6); jl("j2", G3_PH); J("jjz j2, g3s_l"); li("j10", 1 << 16); J("jor j1, j1, j10")
+        o("g3s_l:")
+        J("jcall r_mus_say")
+        for w in (G3_WA, G3_WB):
+            jl("j1", w); gj_at("j7", GJ_SAY, "j1"); J("jld j1, j7, 0", "jcall r_mus_say")
+        J("jldi j10, 2"); ds("j10", MU_ST); ds("j10", MU_DIRTY)
+        jl("j1", GJ_MSG); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_MSG); J("jret")
+
+        o("g3_arg:                         ; the word of [G3_LO, G3_HI) whose songs had most of these notes, as a share of all")
+        o("                                ; she heard with it -> GJ_BEST (-1: none)")
+        J("jldi j1, -1"); js("j1", GJ_BEST); js("j14", GJ_T1); J("jldi j1, 1"); js("j1", GJ_T2); jl("j1", G3_LO); js("j1", GJ_T3)
+        o("g3a_g:")
+        jl("j1", GJ_T3); jl("j2", G3_HI); J("jsub j10, j1, j2", "jjnn j10, g3a_d")
+        jl("j7", GJ_HEARD); J("jldi j10, 3", "jshl j2, j1, j10", "jadd j7, j7, j2", "jld j9, j7, 0", "jjz j9, g3a_n"); js("j9", GJ_T9); js("j14", GJ_T7); js("j14", GJ_T8)
+        o("g3a_s:")
+        jl("j1", GJ_T7); jl("j2", GJ_NF); J("jsub j10, j1, j2", "jjnn j10, g3a_sd", "jldi j10, 1", "jadd j3, j1, j10"); js("j3", GJ_T7)
+        jl("j7", GJ_FEAT); J("jldi j10, 3", "jshl j1, j1, j10", "jadd j7, j7, j1", "jld j1, j7, 0"); jl("j2", GJ_T3); J("jldi j10, 40", "jshl j2, j2, j10", "jor j1, j1, j2", "jldi j10, 1", "jadd j1, j1, j10",
+          "jcall gj_find", "jjz j2, g3a_s", "jld j3, j7, 8"); jl("j4", GJ_T8); J("jadd j4, j4, j3"); js("j4", GJ_T8); J("jjmp g3a_s")
+        o("g3a_sd:")
+        jl("j4", GJ_T8); jl("j9", GJ_T9); jl("j2", GJ_T2); J("jmul j2, j4, j2"); jl("j3", GJ_T1); J("jmul j3, j3, j9", "jsub j2, j2, j3", "jjn j2, g3a_n", "jjz j2, g3a_n")
+        jl("j1", GJ_T3); js("j1", GJ_BEST); js("j4", GJ_T1); js("j9", GJ_T2)
+        o("g3a_n:")
+        jl("j1", GJ_T3); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_T3); J("jjmp g3a_g")
+        o("g3a_d:")
+        J("jret")
+
+        o("g3_learn:                       ; the word G3_LO was in this song: she learns what it sounded like with it")
+        js("j14", GJ_T7)
+        o("g3l_l:")
+        jl("j1", GJ_T7); jl("j2", GJ_NF); J("jsub j10, j1, j2", "jjnn j10, g3l_d", "jldi j10, 1", "jadd j3, j1, j10"); js("j3", GJ_T7)
+        jl("j7", GJ_FEAT); J("jldi j10, 3", "jshl j1, j1, j10", "jadd j7, j7, j1", "jld j1, j7, 0"); jl("j2", G3_LO); J("jldi j10, 40", "jshl j2, j2, j10", "jor j1, j1, j2", "jldi j10, 1", "jadd j1, j1, j10",
+          "jcall gj_inc", "jjmp g3l_l")
+        o("g3l_d:")
+        jl("j1", G3_LO); gj_at("j7", GJ_HEARD, "j1"); J("jld j2, j7, 0"); jl("j3", GJ_NF); J("jadd j2, j2, j3", "jst j2, j7, 0", "jret")
+
+        o("gj_save:                        ; her game, kept in \"juego\" (its fourteen words and the ten of test 3)")
+        gl("j11", JZP); li("j10", GJ_LB); J("jadd j11, j11, j10", "jldi j12, 5", "jcall r_open"); ld("j9", "FH"); J("jjn j9, gjv_r")
+        J("jldi j10, 38", "jldi j11, 0", "jldi j12, 0", "jcall r_file", "jldi j10, 6"); gl("j11", JZP); li("j12", GJ); J("jadd j11, j11, j12", "jldi j12, %d" % GJ_SAVE, "jcall r_file")
+        J("jldi j10, 6"); gl("j11", JZP); li("j12", G3); J("jadd j11, j11, j12", "jldi j12, 80", "jcall r_file", "jldi j10, 7", "jcall r_file")
+        o("gjv_r:")
+        J("jret")
+
+        o("g3_round:                       ; test 3: the melody of a pair is whole (see G3)")
+        J("jcall gj_notes")
+        js("j14", G3_LO); jl("j1", G3_A); js("j1", G3_HI); J("jcall g3_arg"); jl("j1", GJ_BEST); js("j1", G3_GA)
+        jl("j1", G3_A); js("j1", G3_LO); jl("j2", G3_B); J("jadd j1, j1, j2"); js("j1", G3_HI); J("jcall g3_arg"); jl("j1", GJ_BEST); js("j1", G3_GB)
+        for gss, w, ok, lab in ((G3_GA, G3_WA, G3_OKA, "g3r_a"), (G3_GB, G3_WB, G3_OKB, "g3r_b")):
+            jl("j1", gss); jl("j2", w); J("jsub j1, j1, j2", "jldi j3, 0", "jjnz j1, %s" % lab); jl("j2", GJ_NF); J("jjz j2, %s" % lab, "jldi j3, 1")
+            o("%s:" % lab)
+            js("j3", ok)
+        jl("j1", G3_PH); J("jjnz j1, g3r_nl"); jl("j1", G3_WA); js("j1", G3_LO); J("jcall g3_learn"); jl("j1", G3_WB); js("j1", G3_LO); J("jcall g3_learn")
+        o("g3r_nl:")
+        jl("j1", G3_OKA); jl("j2", G3_OKB); J("jand j4, j1, j2"); js("j4", GJ_T4); jl("j1", GJ_R); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_R)
+        o("  ; (the round, kept: the thing, her guess as a thing (255: none), right, notes; each feature right, the phase)")
+        J("jldi j2, 255"); jl("j1", G3_GA); J("jjn j1, g3r_g"); jl("j3", G3_GB); J("jjn j3, g3r_g"); jl("j5", G3_B); J("jmul j2, j1, j5", "jadd j2, j2, j3"); jl("j5", G3_A); J("jsub j2, j2, j5")
+        o("g3r_g:")
+        jl("j1", G3_THING); J("jldi j10, 8", "jshl j2, j2, j10", "jor j1, j1, j2"); jl("j2", GJ_T4); J("jldi j10, 16", "jshl j2, j2, j10", "jor j1, j1, j2")
+        jl("j2", GJ_NF); J("jldi j10, 24", "jshl j2, j2, j10", "jor j1, j1, j2"); jl("j2", G3_OKA); J("jldi j10, 40", "jshl j2, j2, j10", "jor j1, j1, j2")
+        jl("j2", G3_OKB); J("jldi j10, 41", "jshl j2, j2, j10", "jor j1, j1, j2"); jl("j2", G3_PH); J("jldi j10, 42", "jshl j2, j2, j10", "jor j1, j1, j2"); js("j1", GJ_T1)
+        jl("j1", G3_WA); gj_at("j7", GJ_WORD, "j1"); J("jld j2, j7, 0"); dl("j3", MU_STEPS); J("jldi j10, 40", "jshl j3, j3, j10", "jor j2, j2, j3"); jl("j3", GJ_OPEN); J("jldi j10, 56", "jshl j3, j3, j10", "jor j2, j2, j3"); js("j2", GJ_T2)
+        gl("j11", JZP); li("j10", GJ_LB2); J("jadd j11, j11, j10", "jldi j12, 12", "jcall r_open"); ld("j9", "FH"); J("jjn j9, g3r_k")
+        J("jldi j10, 38", "jldi j11, -1", "jldi j12, 0", "jcall r_file", "jldi j10, 6"); gl("j11", JZP); li("j12", GJ_T1); J("jadd j11, j11, j12", "jldi j12, 16", "jcall r_file", "jldi j10, 7", "jcall r_file")
+        o("g3r_k:")
+        jl("j1", G3_PH); J("jjz j1, g3r_p")
+        o("  ; (asked: counted, nothing else; 4 times each of the ones she never practised)")
+        jl("j1", G3_TR); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", G3_TR)
+        for src, dst in ((GJ_T4, G3_TH), (G3_OKA, G3_TA), (G3_OKB, G3_TB)):
+            jl("j1", dst); jl("j2", src); J("jadd j1, j1, j2"); js("j1", dst)
+        js("j14", GJ_ST); jl("j1", G3_TR); jl("j2", G3_KH); J("jldi j10, 2", "jshl j2, j2, j10", "jsub j1, j1, j2", "jjn j1, g3r_v", "jldi j1, 1"); js("j1", GJ_DONE); J("jjmp g3r_v")
+        o("g3r_p:")
+        jl("j4", GJ_T4); J("jjz j4, g3r_w")
+        jl("j1", GJ_HITS); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_HITS); jl("j1", GJ_STREAK); J("jadd j1, j1, j10"); js("j1", GJ_STREAK)
+        J("jcall g3_sing", "jldi j1, 2"); js("j1", GJ_ST)
+        jl("j1", GJ_STREAK); jl("j2", G3_KT); J("jldi j10, 2", "jshl j2, j2, j10", "jsub j3, j1, j2", "jjn j3, g3r_e")
+        jl("j1", GJ_R); J("jsub j1, j1, j2", "jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_ARR); js("j10", G3_PH); J("jjmp g3r_e")
+        o("g3r_w:                          ; (wrong: one piece of the word that was misread; both, one by her luck)")
+        js("j14", GJ_STREAK); js("j14", GJ_ST); jl("j1", G3_OKA); jl("j2", G3_OKB); J("jjnz j1, g3r_wb", "jjnz j2, g3r_wa", "jldi j1, 2", "jcall r_randmod", "jjnz j0, g3r_wb")
+        o("g3r_wa:")
+        jl("j1", G3_WA); J("jjmp g3r_wm")
+        o("g3r_wb:")
+        jl("j1", G3_WB)
+        o("g3r_wm:")
+        js("j1", GJ_M); gj_at("j7", GJ_MISS, "j1"); J("jld j2, j7, 0", "jldi j10, 1", "jadd j2, j2, j10", "jst j2, j7, 0", "jldi j10, 4", "jsub j10, j2, j10", "jjn j10, g3r_wx")
+        jl("j1", GJ_OPEN); dl("j2", MU_SIDE); J("jsub j10, j1, j2", "jjnn j10, g3r_wx", "jcall gj_open1")
+        o("g3r_wx:")
+        J("jcall gj_name")
+        o("g3r_e:                          ; (the ceiling of her practice: she is asked anyway)")
+        jl("j1", G3_PH); J("jjnz j1, g3r_v"); jl("j1", GJ_R); jl("j2", GJ_CEIL); J("jsub j1, j1, j2", "jjn j1, g3r_v", "jldi j1, 1"); js("j1", G3_PH)
+        o("g3r_v:")
+        jl("j1", G3_PH); J("jjz j1, g3r_s"); jl("j1", G3_KH); J("jjnz j1, g3r_s", "jldi j1, 1"); js("j1", GJ_DONE)
+        o("g3r_s:")
+        J("jcall gj_save"); jl("j1", GJ_DONE); J("jjz j1, g3r_r"); js("j14", GJ_ON)
+        o("g3r_r:")
         J("jret")
 
         o("r_mus_frame:                    ; every frame: her school's song goes on (a step every %d frames, sounded only while" % MU_FRAMES)
