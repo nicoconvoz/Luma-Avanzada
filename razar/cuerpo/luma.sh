@@ -50,10 +50,17 @@ armar() {
   # new school, with her memory, her run of 120 took 123 rounds). A game of questions (test 5) she already arrived at
   # comes back from where she was (juego-memoria) and goes straight to the questions never practised, asked of this
   # life's school without learning (phase 4); then her school answers him. No run again to confirm what she knows.
-  jg="$carpeta/casa/$(etiqueta juego)"
-  if [ -f "$jg" ] && [ "$(od -An -tu8 -j 0 -N 8 "$jg" | tr -d ' ')" = 5 ] && [ "$(od -An -tu8 -j 56 -N 8 "$jg" | tr -d ' ')" != 0 ]; then   # (she arrived once: the round she did, kept)
+  # When her repertoire grew (more questions in the game than in her memory), she learns the new ones: from her first
+  # pass, with what she knows in its place (gen_leer.py, gro_ok); the questions never practised come after it.
+  jg="$carpeta/casa/$(etiqueta juego)"; jm="$carpeta/casa/$(etiqueta juego-memoria)"
+  if [ -f "$jg" ] && [ -f "$jm" ] && [ "$(od -An -tu8 -j 0 -N 8 "$jg" | tr -d ' ')" = 5 ]; then
     for w in 10 18 19; do printf '\0\0\0\0\0\0\0\0' | dd of="$jg" bs=1 seek=$((8 * w)) conv=notrunc 2>/dev/null; done
-    printf '\4\0\0\0\0\0\0\0' | dd of="$jg" bs=1 seek=$((8 * 17)) conv=notrunc 2>/dev/null
+    if [ "$(od -An -tu8 -j 8 -N 8 "$jg" | tr -d ' ')" = "$(od -An -tu8 -j 0 -N 8 "$jm" | tr -d ' ')" ] \
+       && [ "$(od -An -tu8 -j 56 -N 8 "$jg" | tr -d ' ')" != 0 ]; then
+      printf '\4\0\0\0\0\0\0\0' | dd of="$jg" bs=1 seek=$((8 * 17)) conv=notrunc 2>/dev/null
+    else
+      printf '\0\0\0\0\0\0\0\0' | dd of="$jg" bs=1 seek=$((8 * 17)) conv=notrunc 2>/dev/null
+    fi
   fi
   # EVERYTHING IS WRITTEN DOWN (the Capitan, 2026-12-10: "dejala que explore, no le impongamos nada, pero documentemos
   # todo"): what each change of her code is, added to the log by itself at every birth. It does not wait for it and

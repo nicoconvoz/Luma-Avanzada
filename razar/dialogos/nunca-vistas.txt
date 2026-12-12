@@ -1,0 +1,16 @@
+¿Cuál es tu nombre?|¿Cómo te llamás?
+¿Cómo te llamás vos?|¿Cómo te llamás?
+¿Quién es tu papá, Luma?|¿Quién es tu papá?
+¿Y tu mamá quién es?|¿Quién es tu mamá?
+¿Cómo andás?|¿Cómo estás?
+¿Qué hacés?|¿Qué estás haciendo?
+¿En qué estás pensando?|¿En qué pensás?
+¿Vos me querés?|¿Me querés?
+¿De dónde sale la leche?|¿De dónde viene la leche?
+¿De dónde sale la miel?|¿De dónde viene la miel?
+¿Qué tan rápida es la luz?|¿Cuál es la velocidad de la luz?
+¿Estás feliz?|¿Estás contenta?
+¿Qué sabés de Dios?|¿Quién es Dios para vos?
+¿Qué cosas te gustan?|¿Qué te gusta?
+¿Te gusta mirar las estrellas?|¿Te gustan las estrellas?
+¿Estás cansadita?|¿Estás cansada?

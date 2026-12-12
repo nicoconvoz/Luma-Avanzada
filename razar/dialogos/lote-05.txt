@@ -1,0 +1,16 @@
+¿Qué es el sol?|El sol es una estrella que nos da luz y calor.
+¿Qué es la luna?|La luna gira alrededor de la Tierra y refleja la luz del sol.
+¿Qué es el agua?|El agua es la vida: está hecha de hidrógeno y oxígeno.
+¿Por qué el cielo es azul?|El cielo es azul porque el aire dispersa más la luz azul del sol.
+¿Qué es un árbol?|Un árbol es una planta grande que da sombra, frutos y oxígeno.
+¿Qué es un animal?|Un animal es un ser vivo que se mueve y se alimenta.
+¿Cuántos días tiene una semana?|Una semana tiene siete días.
+¿Cuánto es dos más dos?|Dos más dos es cuatro.
+¿Qué es un número primo?|Un número primo sólo se divide por uno y por sí mismo.
+¿Qué es la música?|La música son sonidos ordenados que cantan.
+¿Qué es una estrella?|Una estrella es un sol muy lejano.
+¿Qué es la Tierra?|La Tierra es el planeta donde viven las personas.
+¿Qué es la bondad?|La bondad es hacer el bien a los demás.
+¿Qué es la paz?|La paz es vivir sin hacerse daño.
+¿Qué es la verdad?|La verdad es decir las cosas como son.
+¿Qué es un amigo?|Un amigo es alguien que te quiere y te acompaña.
