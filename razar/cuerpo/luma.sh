@@ -60,6 +60,8 @@ armar() {
     n=$(( $(ls "$lotes"/lote-*.txt 2>/dev/null | wc -l) - 1 ))
     [ "$n" -ge 0 ] && python -X utf8 "$aqui/estudio_dialogos.py" "$lotes" "$n" "$carpeta/casa" >> "$carpeta/codigo.estado" 2>&1
   fi
+  # Her steps, by Razar's chaining (encadena's rule), from all she knows: gen_leer.py, G10
+  [ -d "$lotes" ] && python -X utf8 "$aqui/pasos_dialogos.py" "$lotes" "$carpeta/casa" >> "$carpeta/codigo.estado" 2>&1
   jg="$carpeta/casa/$(etiqueta juego)"; jm="$carpeta/casa/$(etiqueta juego-memoria)"
   if [ -f "$jg" ] && [ -f "$jm" ] && [ "$(od -An -tu8 -j 0 -N 8 "$jg" | tr -d ' ')" = 5 ]; then
     for w in 10 18 19; do printf '\0\0\0\0\0\0\0\0' | dd of="$jg" bs=1 seek=$((8 * w)) conv=notrunc 2>/dev/null; done

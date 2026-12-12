@@ -1265,6 +1265,14 @@ G9_AT, G9_AN, G9_AC = G8 + 240, G8 + 248, G8 + 256
 # what she had learned of it: at once (its answer in her text, and first in what she keeps for this life), and for her
 # next lives (the newest answer of a question wins in "dialogos-vivos", estudio_dialogos.py).
 G9_QBUF, G9_QLEN, G9_QPR, G9_REPL, G9_CB = G8 + 264, G8 + 272, G8 + 280, G8 + 288, G8 + 296
+# SHE CHAINS (the Capitan, 2026-12-12: "si sabe que su papa soy yo y que Nico vive en Junin, si le pregunto donde vive su
+# papa deberia saberlo"; "no reinventes la rueda": razar/cardumen/encadena.jsm). The steps of her repertoire are found by
+# encadena's rule (pasos_dialogos.py: two cases, one place that changes) and kept in "pasos": {the word before the
+# entity, the entity, the answer}. When her school does not know his line and it holds a step's word and entity (his
+# words: G10_WB), the entity is put in place of its answer, the answers of one step being the entities of the next; the
+# nearest question she knows to what is left, sharing two parts or more, answers him, and his line is learned with it.
+G10 = G8 + 304
+(G10_PB, G10_PN, G10_WB, G10_WN, G10_I, G10_SP, G10_BS, G10_BT, G10_LB, _g10a) = (G10 + 8 * i for i in range(10))
 GJ_SIZE, GJ_SAVE = 576, 112                                   # (the Capitan, 2026-12-10: "ahora 32 cosas". It was made for 16,
                                                               #  the bench's largest: now her rows and her table are made
                                                               #  as she is born, the size K asks. A round's line keeps the
@@ -9904,6 +9912,13 @@ def make(g, ST, free):
         o("g9a_n:")
         J("jldi j10, 1", "jadd j1, j1, j10", "jjmp g9a_l")
         o("g9a_e:")
+        o("  ; (her steps, if she has any: see G10)")
+        li("j1", int.from_bytes(b"pasos", "little")); js("j1", G10_LB)
+        gl("j11", JZP); li("j10", G10_LB); J("jadd j11, j11, j10", "jldi j12, 5", "jcall r_open"); ld("j9", "FH"); J("jjn j9, g10i_x")
+        J("jldi j10, 38", "jldi j11, -1", "jldi j12, 0", "jcall r_file"); js("j13", G10_PN); J("jldi j10, 38", "jldi j11, 0", "jldi j12, 0", "jcall r_file")
+        jl("j1", G10_PN); J("jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G10_PB); jl("j11", G10_PB); jl("j12", G10_PN); J("jldi j10, 5", "jcall r_file", "jldi j10, 7", "jcall r_file")
+        jl("j1", G10_PN); J("jldi j10, 24", "jdiv j1, j1, j10"); js("j1", G10_PN)
+        o("g10i_x:")
         o("  ; (and the context of each, if her repertoire has it: see G8)")
         jl("j1", GJ_K); J("jldi j10, 3", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G8_CTX)
         jl("j1", G3_KT); J("jldi j10, 3", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G8_PC)
@@ -10178,6 +10193,8 @@ def make(g, ST, free):
         jl("j1", GJ_MSG); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_MSG); J("jret")
 
         o("g7_print:                       ; G7_BUF (G7_LEN bytes) -> G7_PR and j0: his line said by its own words (see G7)")
+        o("  ; (and every word of it, sixteen bits each, see G10: its room as big as the line)")
+        jl("j1", G7_LEN); J("jldi j10, 8", "jadd j1, j1, j10", "jldi j10, 8", "jmul j1, j1, j10", "jcall r_alloc"); js("j0", G10_WB); js("j14", G10_WN)
         for k in range(3):
             js("j14", G7_S + 24 * k); li("j1", 1 << 40); js("j1", G7_S + 24 * k + 8); js("j14", G7_S + 24 * k + 16)
         js("j14", G7_ORD); jl("j1", G7_BUF); jl("j2", G7_LEN); J("jadd j2, j1, j2"); li("j4", 2166136261); li("j9", 16777619); li("j11", 4294967295); J("jldi j5, 0")
@@ -10214,7 +10231,10 @@ def make(g, ST, free):
         o("g7p_ok:")
         js("j1", G7_PR); J("jadd j0, j1, j14", "jret")
         o("g7p_word:                       ; a word ended: among her three longest, if it is (longer wins; the first, when as long)")
-        J("jjz j5, g7w_r", "jldi j10, 16", "jshr j8, j4, j10", "jxor j8, j8, j4"); li("j10", 0xFFFF); J("jand j8, j8, j10"); jl("j3", G7_ORD)
+        J("jjz j5, g7w_r", "jldi j10, 16", "jshr j8, j4, j10", "jxor j8, j8, j4"); li("j10", 0xFFFF); J("jand j8, j8, j10")
+        jl("j12", G10_WB); J("jjz j12, g7w_nb"); jl("j13", G10_WN); J("jldi j10, 3", "jshl j10, j13, j10", "jadd j12, j12, j10", "jst j8, j12, 0", "jldi j10, 1", "jadd j13, j13, j10"); js("j13", G10_WN)
+        o("g7w_nb:")
+        jl("j3", G7_ORD)
         for k in range(3):
             jl("j12", G7_S + 24 * k); J("jsub j10, j5, j12", "jjn j10, g7w_n%d" % k, "jjz j10, g7w_n%d" % k)
             for m in range(2, k, -1):
@@ -10286,6 +10306,10 @@ def make(g, ST, free):
         J("jldi j10, 2", "jsub j10, j5, j10", "jjn j10, g9_ask")
         jl("j2", G7_BUF); jl("j3", G7_LEN); jl("j4", G7_AP); jl("j5", G7_AL); J("jcall g9_live", "jjmp g7d_s")
         o("g9_ask:                         ; (not of its kind: she asks him to teach her, see G9)")
+        o("  ; (first she chains, see G10: what her steps make of his line, answered by the nearest she knows, and learned)")
+        J("jcall g10_chain", "jjz j0, g9_ch0"); jl("j2", G7_ANS); jl("j1", G10_BT); J("jldi j10, 4", "jshl j1, j1, j10", "jadd j2, j2, j1", "jld j3, j2, 8", "jld j1, j2, 0"); jl("j2", G9_AT); J("jadd j2, j2, j1")
+        js("j2", G7_AP); js("j3", G7_AL); J("jldi j1, 1"); js("j1", G7_HINT); jl("j2", G7_BUF); jl("j3", G7_LEN); jl("j4", G7_AP); jl("j5", G7_AL); J("jcall g9_live", "jjmp g7d_s")
+        o("g9_ch0:")
         o("  ; (a line that is not a question, after his last question: it speaks of her answer to it, see G9_QBUF)")
         jl("j1", G7_BUF); jl("j2", G7_LEN); J("jadd j1, j1, j2", "jldi j10, 1", "jsub j1, j1, j10", "jldb j1, j1, 0", "jldi j10, 63", "jsub j10, j1, j10", "jjz j10, g9_ask0"); jl("j1", G9_QLEN); J("jjz j1, g9_ask0")
         jl("j2", G9_QBUF); jl("j7", G9_TBUF); jl("j3", G9_QLEN); js("j3", G9_TLEN); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp", "jldi j1, 1"); js("j1", G9_TEACH); js("j1", G9_REPL)
@@ -10486,6 +10510,63 @@ def make(g, ST, free):
         o("g9g_r:")
         J("jret")
 
+        o("g10_has:                        ; j1 = a word's sixteen bits -> j0 = 1 if his line says it (G10_WB)")
+        J("jldi j0, 0"); jl("j7", G10_WB); J("jjz j7, g10h_r"); jl("j2", G10_WN)
+        o("g10h_l:")
+        J("jjz j2, g10h_r", "jld j3, j7, 0", "jsub j10, j3, j1", "jjz j10, g10h_y", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjmp g10h_l")
+        o("g10h_y:")
+        J("jldi j0, 1")
+        o("g10h_r:")
+        J("jret")
+        o("g10_chain:                      ; his line unknown: chained by her steps, see G10 -> j0 = 1 with G10_BT the thing that answers")
+        J("jldi j0, 0"); jl("j1", G10_PN); J("jjz j1, g10_r"); js("j14", G10_I)
+        o("g10_l:")
+        jl("j1", G10_I); jl("j2", G10_PN); J("jsub j10, j1, j2", "jjnn j10, g10_no")
+        jl("j7", G10_PB); J("jldi j10, 24", "jmul j3, j1, j10", "jadd j7, j7, j3", "jld j1, j7, 0", "jcall g10_has", "jjz j0, g10_n")
+        jl("j7", G10_PB); jl("j1", G10_I); J("jldi j10, 24", "jmul j3, j1, j10", "jadd j7, j7, j3", "jld j1, j7, 8", "jcall g10_has", "jjz j0, g10_n")
+        o("  ; (the entity's answer in its place, in his line's parts)")
+        jl("j7", G10_PB); jl("j1", G10_I); J("jldi j10, 24", "jmul j3, j1, j10", "jadd j7, j7, j3", "jld j4, j7, 8", "jld j5, j7, 16"); jl("j1", G7_PR); J("jldi j9, 0"); li("j8", 0xFFFF)
+        J("jldi j10, 0", "jshr j2, j1, j10", "jand j2, j2, j8", "jsub j10, j2, j4", "jjnz j10, g10_s0", "jadd j2, j5, j14")
+        o("g10_s0:")
+        J("jldi j10, 0", "jshl j2, j2, j10", "jor j9, j9, j2")
+        J("jldi j10, 16", "jshr j2, j1, j10", "jand j2, j2, j8", "jsub j10, j2, j4", "jjnz j10, g10_s1", "jadd j2, j5, j14")
+        o("g10_s1:")
+        J("jldi j10, 16", "jshl j2, j2, j10", "jor j9, j9, j2")
+        J("jldi j10, 32", "jshr j2, j1, j10", "jand j2, j2, j8", "jsub j10, j2, j4", "jjnz j10, g10_s2", "jadd j2, j5, j14")
+        o("g10_s2:")
+        J("jldi j10, 32", "jshl j2, j2, j10", "jor j9, j9, j2")
+        js("j9", G10_SP); js("j14", G10_BS); J("jldi j1, -1"); js("j1", G10_BT); js("j14", _g10a)
+        o("g10_t:                          ; (the nearest thing she knows, two parts or more in common)")
+        jl("j3", _g10a); jl("j2", GJ_K); J("jsub j10, j3, j2", "jjnn j10, g10_td"); jl("j7", G4_ROW); J("jldi j10, 3", "jshl j10, j3, j10", "jadd j7, j7, j10", "jld j2, j7, 0"); jl("j1", G10_SP); J("jldi j5, 0"); li("j8", 0xFFFF)
+        J("jldi j10, 0", "jshr j3, j1, j10", "jand j3, j3, j8", "jldi j10, 0", "jshr j4, j2, j10", "jand j4, j4, j8", "jsub j10, j3, j4", "jjnz j10, g10k_00", "jldi j10, 1", "jadd j5, j5, j10")
+        o("g10k_00:")
+        J("jldi j10, 0", "jshr j3, j1, j10", "jand j3, j3, j8", "jldi j10, 16", "jshr j4, j2, j10", "jand j4, j4, j8", "jsub j10, j3, j4", "jjnz j10, g10k_01", "jldi j10, 1", "jadd j5, j5, j10")
+        o("g10k_01:")
+        J("jldi j10, 0", "jshr j3, j1, j10", "jand j3, j3, j8", "jldi j10, 32", "jshr j4, j2, j10", "jand j4, j4, j8", "jsub j10, j3, j4", "jjnz j10, g10k_02", "jldi j10, 1", "jadd j5, j5, j10")
+        o("g10k_02:")
+        J("jldi j10, 16", "jshr j3, j1, j10", "jand j3, j3, j8", "jldi j10, 0", "jshr j4, j2, j10", "jand j4, j4, j8", "jsub j10, j3, j4", "jjnz j10, g10k_10", "jldi j10, 1", "jadd j5, j5, j10")
+        o("g10k_10:")
+        J("jldi j10, 16", "jshr j3, j1, j10", "jand j3, j3, j8", "jldi j10, 16", "jshr j4, j2, j10", "jand j4, j4, j8", "jsub j10, j3, j4", "jjnz j10, g10k_11", "jldi j10, 1", "jadd j5, j5, j10")
+        o("g10k_11:")
+        J("jldi j10, 16", "jshr j3, j1, j10", "jand j3, j3, j8", "jldi j10, 32", "jshr j4, j2, j10", "jand j4, j4, j8", "jsub j10, j3, j4", "jjnz j10, g10k_12", "jldi j10, 1", "jadd j5, j5, j10")
+        o("g10k_12:")
+        J("jldi j10, 32", "jshr j3, j1, j10", "jand j3, j3, j8", "jldi j10, 0", "jshr j4, j2, j10", "jand j4, j4, j8", "jsub j10, j3, j4", "jjnz j10, g10k_20", "jldi j10, 1", "jadd j5, j5, j10")
+        o("g10k_20:")
+        J("jldi j10, 32", "jshr j3, j1, j10", "jand j3, j3, j8", "jldi j10, 16", "jshr j4, j2, j10", "jand j4, j4, j8", "jsub j10, j3, j4", "jjnz j10, g10k_21", "jldi j10, 1", "jadd j5, j5, j10")
+        o("g10k_21:")
+        J("jldi j10, 32", "jshr j3, j1, j10", "jand j3, j3, j8", "jldi j10, 32", "jshr j4, j2, j10", "jand j4, j4, j8", "jsub j10, j3, j4", "jjnz j10, g10k_22", "jldi j10, 1", "jadd j5, j5, j10")
+        o("g10k_22:")
+        jl("j4", G10_BS); J("jsub j10, j5, j4", "jjn j10, g10_tn", "jjz j10, g10_tn"); js("j5", G10_BS); jl("j3", _g10a); js("j3", G10_BT)
+        o("g10_tn:")
+        jl("j3", _g10a); J("jldi j10, 1", "jadd j3, j3, j10"); js("j3", _g10a); J("jjmp g10_t")
+        o("g10_td:")
+        jl("j1", G10_BS); J("jldi j10, 2", "jsub j10, j1, j10", "jjn j10, g10_n", "jldi j0, 1", "jret")
+        o("g10_n:")
+        jl("j1", G10_I); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", G10_I); J("jjmp g10_l")
+        o("g10_no:")
+        J("jldi j0, 0")
+        o("g10_r:")
+        J("jret")
         o("gj_piezas:                      ; j1 = a print -> j0 = three bottom pieces of it, sixteen bits each")
         J("jldi j9, 0")
         for k in range(3):
