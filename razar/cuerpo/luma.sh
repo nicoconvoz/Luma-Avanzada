@@ -51,7 +51,7 @@ armar() {
   # comes back from where she was (juego-memoria) and goes straight to the questions never practised, asked of this
   # life's school without learning (phase 4); then her school answers him. No run again to confirm what she knows.
   jg="$carpeta/casa/$(etiqueta juego)"
-  if [ -f "$jg" ] && [ "$(od -An -tu8 -j 0 -N 8 "$jg" | tr -d ' ')" = 5 ] && [ "$(od -An -tu8 -j 80 -N 8 "$jg" | tr -d ' ')" = 1 ]; then
+  if [ -f "$jg" ] && [ "$(od -An -tu8 -j 0 -N 8 "$jg" | tr -d ' ')" = 5 ] && [ "$(od -An -tu8 -j 56 -N 8 "$jg" | tr -d ' ')" != 0 ]; then   # (she arrived once: the round she did, kept)
     for w in 10 18 19; do printf '\0\0\0\0\0\0\0\0' | dd of="$jg" bs=1 seek=$((8 * w)) conv=notrunc 2>/dev/null; done
     printf '\4\0\0\0\0\0\0\0' | dd of="$jg" bs=1 seek=$((8 * 17)) conv=notrunc 2>/dev/null
   fi
