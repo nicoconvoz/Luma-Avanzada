@@ -878,7 +878,7 @@ JZP, JZOK, JZMEAN, JZDEV = 0x1720, 0x1728, 0x1730, 0x1738
 JZ_LB3 = 304                 # the label of "armonia"
 JZ_NW, JZ_WB, JZ_AS = 296, 328, 344   # how many words she ascended, a word being written (sixteen bytes), 1 = this reading ascends
 JZ_G, JZ_GH, JZ_SVM = 272, 280, 288   # the genome being asked, its synapse, what the mutant saved in this reading
-JZ_LB, JZ_LB2, JZ_HD, JZ_LN, JZ_SV, JZ_ROOM = 384, 392, 408, 504, 536, 704 + 384 + 4752 + 464 + 1024  # (the last ones: her preface, PJ, and its way into her body, PB)
+JZ_LB, JZ_LB2, JZ_HD, JZ_LN, JZ_SV, JZ_ROOM = 384, 392, 408, 504, 536, 704 + 384 + 4752 + 464 + 1280  # (the last ones: her preface, PJ, and its way into her body, PB)
 # HER PREFACE: SHE MENDS HOW SHE READS, ALONE (the Capitan, 2026-12-09: "quiero que el taller sea ella misma
 # regenerandose y mejorando siempre, con un backup del diff a cuestas"; "se autoregenera y mejora guardando el diff
 # solo de la mejora; si pasa la prueba se vuelve a mejorar y queda guardado en la carpeta de diff de cambios";
@@ -1215,6 +1215,12 @@ GJ_LMISS = G7 + 248                     # misses in this lap of her first pass
 # and a step of her luck coprime with K (GJ_RST, GJ_ROF), so the K rounds of a lap are the K things. A run she already
 # had when this came (longer than a lap) counts: it ends at her next hit.
 GJ_RST, GJ_ROF = G7 + 256, G7 + 264
+# HER LAPS GO THROUGH WHAT IS NEW (the Capitan, 2026-12-12: "lo aprendido tambien ayuda a lo que aprende nuevo"; measured
+# that day, lot 2: the questions she knew, 261 rounds and no miss; the new ones, all 20 misses, and 16 of 34 right at
+# first sight). When her repertoire grew, the things she already knew are proven (and the questions never practised
+# still look at them); her first pass goes only through the new ones: G3_TA is where they begin (the K of her memory,
+# kept in "juego"), GJ_KN how many they are (gj_setkn). In every other game it is K and nothing changes.
+GJ_KN = G7 + 272
 GJ_SIZE, GJ_SAVE = 576, 112                                   # (the Capitan, 2026-12-10: "ahora 32 cosas". It was made for 16,
                                                               #  the bench's largest: now her rows and her table are made
                                                               #  as she is born, the size K asks. A round's line keeps the
@@ -9857,13 +9863,22 @@ def make(g, ST, free):
         jl("j1", GJ_T2); J("jjz j1, gro_x")
         for f in (GJ_PASS, GJ_PST, GJ_POF, GJ_STREAK, GJ_ARR, G3_PH, G3_TR, G3_TH, GJ_FIX):
             js("j14", f)
+        jl("j1", GJ_T1); js("j1", G3_TA)
         o("gro_x:")
-        J("jret")
+        J("jcall gj_setkn", "jret")
         o("gro_bad:                        ; (nothing kept of it, or of another game: it begins)")
         for f in (GJ_R, GJ_HITS, GJ_STREAK, GJ_ARR, GJ_MSG, G3_PH, G3_TH, G5_SI, G5_OFF, G5_RES, GJ_PASS, GJ_PST, GJ_POF):
             js("j14", f)
         o("gro_r:")
-        J("jret")
+        J("jcall gj_setkn", "jret")
+        o("gj_setkn:                       ; GJ_KN = how many things her first pass goes through (see G3_TA above GJ_RST)")
+        jl("j1", GJ_K); jl("j2", G3_TA); jl("j3", GJ_ON); J("jldi j10, 5", "jsub j10, j3, j10", "jjz j10, gsk_5", "jldi j2, 0")
+        o("gsk_5:")
+        J("jsub j3, j1, j2", "jjn j3, gsk_a", "jjnz j3, gsk_s")
+        o("gsk_a:")
+        J("jadd j3, j1, j14")
+        o("gsk_s:")
+        js("j3", GJ_KN); J("jret")
 
         o("gj_lrn:                         ; j0: 1 where she learns (her cube, or a school where she is let be: G3_H)")
         J("jldi j0, 1"); jl("j1", G3_PH); J("jjz j1, gjl_r", "jldi j0, 0", "jldi j10, 4", "jsub j1, j1, j10", "jjnz j1, gjl_r"); jl("j1", G3_H); J("jjz j1, gjl_r", "jldi j0, 1")
@@ -9871,7 +9886,7 @@ def make(g, ST, free):
         J("jret")
         o("gj_inpass:                      ; j0: 1 in her first pass of where she is (the Capitan, 2026-12-11: in every school")
         o("                                ; she plays as she plays: \"con el cubo y con todo lo que dijimos de como funcionaba\")")
-        J("jcall gj_lrn", "jjz j0, gjp_r", "jldi j0, 0"); jl("j1", GJ_PASS); jl("j2", GJ_K); J("jldi j10, 2", "jshl j2, j2, j10", "jsub j3, j1, j2", "jjnn j3, gjp_r", "jldi j0, 1")
+        J("jcall gj_lrn", "jjz j0, gjp_r", "jldi j0, 0"); jl("j1", GJ_PASS); jl("j2", GJ_KN); J("jldi j10, 2", "jshl j2, j2, j10", "jsub j3, j1, j2", "jjnn j3, gjp_r", "jldi j0, 1")
         o("gjp_r:")
         J("jret")
 
@@ -9987,20 +10002,20 @@ def make(g, ST, free):
         o("gjf_pk:")
         jl("j1", GJ_FIX); J("jjz j1, gjf_pl", "jldi j10, 1", "jsub j1, j1, j10"); js("j1", GJ_M); J("jjmp gjf_nm                 ; (what broke her run, first: see GJ_FIX)")
         o("gjf_pl:                         ; (her first pass, see GJ_PASS: none escapes her)")
-        J("jcall gj_inpass", "jjz j0, gjf_po"); jl("j1", GJ_PASS); jl("j2", GJ_K)
+        J("jcall gj_inpass", "jjz j0, gjf_po"); jl("j1", GJ_PASS); jl("j2", GJ_KN)
         jl("j4", GJ_PST); J("jjz j4, gjf_ps", "jdiv j3, j1, j2", "jmul j3, j3, j2", "jsub j3, j1, j3", "jjnz j3, gjf_pg")
         o("gjf_ps:                         ; (a lap begins: a beginning and a step of her luck)")
-        jl("j1", GJ_K); J("jcall r_randmod"); js("j0", GJ_POF); jl("j1", GJ_K); J("jcall r_randmod", "jldi j10, 1", "jadd j0, j0, j10"); js("j0", GJ_PST)
+        jl("j1", GJ_KN); J("jcall r_randmod"); js("j0", GJ_POF); jl("j1", GJ_KN); J("jcall r_randmod", "jldi j10, 1", "jadd j0, j0, j10"); js("j0", GJ_PST)
         o("gjf_pc:                         ; (the step has nothing in common with K, or the next one that has not)")
-        jl("j1", GJ_PST); jl("j2", GJ_K)
+        jl("j1", GJ_PST); jl("j2", GJ_KN)
         o("gjf_pd:")
         J("jjz j2, gjf_pe", "jdiv j3, j1, j2", "jmul j3, j3, j2", "jsub j3, j1, j3", "jadd j1, j2, j14", "jadd j2, j3, j14", "jjmp gjf_pd")
         o("gjf_pe:")
-        J("jldi j10, 1", "jsub j1, j1, j10", "jjz j1, gjf_pg"); jl("j1", GJ_PST); J("jldi j10, 1", "jadd j1, j1, j10"); jl("j2", GJ_K); J("jsub j3, j2, j1", "jjnn j3, gjf_pf", "jldi j1, 1")
+        J("jldi j10, 1", "jsub j1, j1, j10", "jjz j1, gjf_pg"); jl("j1", GJ_PST); J("jldi j10, 1", "jadd j1, j1, j10"); jl("j2", GJ_KN); J("jsub j3, j2, j1", "jjnn j3, gjf_pf", "jldi j1, 1")
         o("gjf_pf:")
         js("j1", GJ_PST); J("jjmp gjf_pc")
         o("gjf_pg:")
-        jl("j1", GJ_PASS); jl("j2", GJ_PST); J("jmul j1, j1, j2"); jl("j2", GJ_POF); J("jadd j1, j1, j2", "jjmp gjf_pm")
+        jl("j1", GJ_PASS); jl("j2", GJ_PST); J("jmul j1, j1, j2"); jl("j2", GJ_POF); J("jadd j1, j1, j2"); jl("j2", GJ_KN); J("jdiv j3, j1, j2", "jmul j3, j3, j2", "jsub j1, j1, j3"); jl("j2", G3_TA); J("jadd j1, j1, j2"); js("j1", GJ_M); J("jjmp gjf_nm")
         o("gjf_po:")
         jl("j1", GJ_ON); J("jldi j10, 5", "jsub j1, j1, j10", "jjnz j1, gjf_po0")
         o("  ; (test 5: her run is laps in an order of her luck, see GJ_RST)")
@@ -10324,11 +10339,11 @@ def make(g, ST, free):
         o("  ; (in her first pass: one more, and it does not go back; her run has not begun)")
         J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_PASS); jl("j1", GJ_HITS); J("jadd j1, j1, j10"); js("j1", GJ_HITS)
         o("  ; (a lap ended: with no miss in it, her first pass is over, see GJ_LMISS)")
-        jl("j1", GJ_PASS); jl("j2", GJ_K); J("jdiv j3, j1, j2", "jmul j3, j3, j2", "jsub j3, j1, j3", "jjnz j3, gjr_ok"); jl("j3", GJ_LMISS); js("j14", GJ_LMISS); J("jjnz j3, gjr_ok")
-        jl("j2", GJ_K); J("jldi j10, 2", "jshl j2, j2, j10"); js("j2", GJ_PASS)
+        jl("j1", GJ_PASS); jl("j2", GJ_KN); J("jdiv j3, j1, j2", "jmul j3, j3, j2", "jsub j3, j1, j3", "jjnz j3, gjr_ok"); jl("j3", GJ_LMISS); js("j14", GJ_LMISS); J("jjnz j3, gjr_ok")
+        jl("j2", GJ_KN); J("jldi j10, 2", "jshl j2, j2, j10"); js("j2", GJ_PASS)
         o("  ; (STUDYING, A PERFECT LAP AND THAT IS ALL (the Capitan, 2026-12-12: \"esto es aprendizaje rapido, no me importa que")
         o("  ;  algo no se le quede\"; \"hace una vuelta perfecta y ya\"): in test 5 the lap is her arrival; no run after it)")
-        jl("j1", GJ_ON); J("jldi j10, 5", "jsub j1, j1, j10", "jjnz j1, gjr_ok"); jl("j3", GJ_ARR); J("jjnz j3, gjr_ok"); jl("j2", GJ_K); J("jjmp gjr_arr")
+        jl("j1", GJ_ON); J("jldi j10, 5", "jsub j1, j1, j10", "jjnz j1, gjr_ok"); jl("j3", GJ_ARR); J("jjnz j3, gjr_ok"); jl("j2", GJ_KN); J("jjmp gjr_arr")
         o("gjr_kr:")
         jl("j1", GJ_HITS); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_HITS); jl("j1", GJ_STREAK); J("jadd j1, j1, j10"); js("j1", GJ_STREAK)
         jl("j2", GJ_K); jl("j4", GJ_ON); J("jldi j10, 5", "jsub j10, j4, j10", "jjz j10, gjr_kk", "jldi j10, 2", "jshl j2, j2, j10")
