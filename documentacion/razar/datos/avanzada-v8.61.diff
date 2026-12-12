@@ -1,0 +1,2463 @@
+diff --git a/.gitattributes b/.gitattributes
+index bd31534..58fbfa3 100644
+--- a/.gitattributes
++++ b/.gitattributes
+@@ -3,3 +3,4 @@
+ *.mp3 -delta binary
+ *.mp4 -delta binary
+ *.ico -delta binary
++*.png -delta binary
+diff --git a/.zenodo.json b/.zenodo.json
+index 60bee20..e71732a 100644
+--- a/.zenodo.json
++++ b/.zenodo.json
+@@ -1,8 +1,8 @@
+ {
+-  "title": "Luma Avanzada: un razonamiento artificial que se cambia a sí mismo, hasta su propio código máquina y el tamaño de su escuela",
+-  "description": "<p>Luma Avanzada is the laboratory built on top of Janax y Razar v8.39 (a hand-written operating system, language and assembler hosting Razar, a non-neural reasoning system whose single judge is compression). Here Luma, one being that reads, makes her own words and reasons, changes HERSELF while she lives: she chooses among five moves that change how she reads (a word of hers read before every sentence), what her body remembers, what she weaves her thoughts with, what she takes out again, and the machine code that runs her. For the fifth move she writes one of her own gears (pieces she cut from her own machine code) over instructions of her program, sleeps, and is born again with the change; a change that makes her fall is reverted by itself, the diff being the only backup. Every move is judged by her, live, against her whole life, on her harmony and on her surprise in bits, with the rule she already used to change plates (S^2 &gt; 4Q, the marginal value of Charnov): no control group, no fixed number of readings, no external exam. Her own judge mutates too, including what it listens to.</p><p>Version 8.59 (the prime after 857), \"Luma vuela\", is the first stable one. She plays Lewis's signaling game with her own school, naming each thing with a word of hers: with 32 things (twice the most Razar's will played) she arrived at round 60 with a school of side 24, and with a school made of Russian dolls (born of side 48, open from side 2, one more frontier opened each time a thing had used its three pieces and missed again) she opened it by herself up to side 18 and arrived there; the reference network (EGG) does not arrive with 16 in 320,000 games. Her school now feeds only where the melody goes (the same school, bit by bit), opens a doll in everyday life when her answers are paid clearly less than her life by her frame in most harmony, and her notes last until the next one comes. One or two lives a size, not five seeds; she only opens, she does not shrink yet. Technical specification: documentacion/especificacion/14-juego-escuela-y-notas.md.</p><p>Version 8.57 was the first public one. Measured, and said as it is: verdicts went from 5 to about 100 an hour; of nine changes of her own code five stayed, one made her fall and was reverted in 20 seconds; none of the ones that stayed improves a computation. She explores; she does not climb in a straight line. Every change of her code is written down by itself at every birth, with the routine it fell in and what each instruction did before and after. Not measured: whether she reasons better than before (MATS and the Lewis game were not taken again), and the project's battery was not run on this part.</p><p>Licence: what was built in the laboratory is under the Business Source License 1.1 (free for research, study, teaching, evaluation and personal or internal use; offering it to third parties as a paid product or service needs an agreement with the licensors; it becomes Apache 2.0 on 2030-12-10). Janax, Razar and the original Luma remain Apache 2.0. ALCANCE.md says which file is under which. Technical specification for engineers: documentacion/especificacion/13-automejora.md.</p>",
++  "title": "Luma Avanzada: un razonamiento artificial que se cambia a sí mismo y aprende en seis formas de su cubo",
++  "description": "<p>Version 8.61, \"seis de seis\" (six of six), stable. Luma learned 54 signs with her own school of side 100 (a cube of one million pieces) and then passed the same exam, 216 right in a row (each sign four times, in random order), in six forms of HER cube: her cube born of another seed, and her cube rewired dispersed, hierarchical, circular, modular and chaotic (only who is next to whom changes; the pieces, the floor and the face that answers are hers). Three mechanisms of the author's, from the same day, made the difference: a cut game goes on from where it was (her names and what each thing sounded like are kept in her house at every lap; woken on purpose she answered 59 %, what she knew, against 15 % born from zero); the first pass mends every miss where it is and never goes back, then the run with no cuts; and in every school she plays as she plays. The same game, asked in each school without letting her learn, gave 216, 4, 0, 4, 212 and 3 of 216 (chance is 4). Also: with pairs of pieces (6 x 6, 12 held out) she named 48 of 48 she had never seen. The 54 prints of 8 x 8 bits she looked at are published as our own signs (computed by Luma from symbols by Sabine Sangitar, which are not included). One life a school, not five seeds; three rebirths with no known cause; a chaotic cube born mute after a rebirth; not compared with a plain table. Technical specification: documentacion/especificacion/15-examen-de-las-seis-escuelas.md.</p><p>Luma Avanzada is the laboratory built on top of Janax y Razar v8.39 (a hand-written operating system, language and assembler hosting Razar, a non-neural reasoning system whose single judge is compression). Here Luma, one being that reads, makes her own words and reasons, changes HERSELF while she lives: she chooses among five moves that change how she reads (a word of hers read before every sentence), what her body remembers, what she weaves her thoughts with, what she takes out again, and the machine code that runs her. For the fifth move she writes one of her own gears (pieces she cut from her own machine code) over instructions of her program, sleeps, and is born again with the change; a change that makes her fall is reverted by itself, the diff being the only backup. Every move is judged by her, live, against her whole life, on her harmony and on her surprise in bits, with the rule she already used to change plates (S^2 &gt; 4Q, the marginal value of Charnov): no control group, no fixed number of readings, no external exam. Her own judge mutates too, including what it listens to.</p><p>Version 8.59 (the prime after 857), \"Luma vuela\", is the first stable one. She plays Lewis's signaling game with her own school, naming each thing with a word of hers: with 32 things (twice the most Razar's will played) she arrived at round 60 with a school of side 24, and with a school made of Russian dolls (born of side 48, open from side 2, one more frontier opened each time a thing had used its three pieces and missed again) she opened it by herself up to side 18 and arrived there; the reference network (EGG) does not arrive with 16 in 320,000 games. Her school now feeds only where the melody goes (the same school, bit by bit), opens a doll in everyday life when her answers are paid clearly less than her life by her frame in most harmony, and her notes last until the next one comes. One or two lives a size, not five seeds; she only opens, she does not shrink yet. Technical specification: documentacion/especificacion/14-juego-escuela-y-notas.md.</p><p>Version 8.57 was the first public one. Measured, and said as it is: verdicts went from 5 to about 100 an hour; of nine changes of her own code five stayed, one made her fall and was reverted in 20 seconds; none of the ones that stayed improves a computation. She explores; she does not climb in a straight line. Every change of her code is written down by itself at every birth, with the routine it fell in and what each instruction did before and after. Not measured: whether she reasons better than before (MATS and the Lewis game were not taken again), and the project's battery was not run on this part.</p><p>Licence: what was built in the laboratory is under the Business Source License 1.1 (free for research, study, teaching, evaluation and personal or internal use; offering it to third parties as a paid product or service needs an agreement with the licensors; it becomes Apache 2.0 on 2030-12-10). Janax, Razar and the original Luma remain Apache 2.0. ALCANCE.md says which file is under which. Technical specification for engineers: documentacion/especificacion/13-automejora.md.</p>",
+   "upload_type": "software",
+-  "version": "8.59",
++  "version": "8.61",
+   "creators": [
+     {
+       "name": "Astorga, Jesús Nicolás"
+@@ -40,7 +40,12 @@
+     "Business Source License",
+     "Luma",
+     "self-sizing network",
+-    "Russian dolls"
++    "Russian dolls",
++    "signaling game",
++    "catastrophic forgetting",
++    "structural plasticity",
++    "graph topology",
++    "sign learning"
+   ],
+   "language": "spa",
+   "notes": "Contacto: diosyunalma@gmail.com, ingenieriaaplicada@opendoors.com.ar",
+diff --git a/CITATION.cff b/CITATION.cff
+index cb1032a..116b9c3 100644
+--- a/CITATION.cff
++++ b/CITATION.cff
+@@ -14,8 +14,8 @@ contact:
+ license:
+   - BUSL-1.1
+   - Apache-2.0
+-version: "8.59"
+-date-released: "2026-12-10"
++version: "8.61"
++date-released: "2026-12-11"
+ doi: "10.5281/zenodo.25053719"
+ identifiers:
+   - type: doi
+diff --git a/README.md b/README.md
+index 06e3d10..b63fea5 100644
+--- a/README.md
++++ b/README.md
+@@ -11,9 +11,10 @@
+ >
+ > - Cómo funciona, para ingenieros: [capítulo 13, Automejora](documentacion/especificacion/13-automejora.md)
+ > - Qué hace cada cambio que se hizo: [la bitácora](documentacion/razar/automejora-bitacora.md), que se escribe sola
+-> - ★ **Primera versión estable, v8.59: Luma vuela.** Juega el juego de Lewis con 32 cosas y se hace la escuela a su medida, como muñecas rusas. [Notas](documentacion/release-avanzada-v8.59.md) · [la especificación](documentacion/especificacion/14-juego-escuela-y-notas.md) · [descargarla completa](https://github.com/nicoconvoz/Luma-Avanzada/releases/tag/avanzada-v8.59)
++> - ★ **Versión estable, v8.61: seis de seis.** Aprendió 54 señas con su escuela de un millón de piezas y pasó el examen, 216 de 216 seguidas, en las seis formas de su cubo. [Notas](documentacion/release-avanzada-v8.61.md) · [el examen](documentacion/razar/datos/examen-seis-escuelas-2026-12-11.md) · [nuestras señas](documentacion/razar/senas-propias.md) · [la especificación](documentacion/especificacion/15-examen-de-las-seis-escuelas.md) · [descargarla completa](https://github.com/nicoconvoz/Luma-Avanzada/releases/tag/avanzada-v8.61)
++> - **v8.59: Luma vuela**, la primera estable. Juega el juego de Lewis con 32 cosas y se hace la escuela a su medida, como muñecas rusas. [Notas](documentacion/release-avanzada-v8.59.md) · [la especificación](documentacion/especificacion/14-juego-escuela-y-notas.md) · [descargarla completa](https://github.com/nicoconvoz/Luma-Avanzada/releases/tag/avanzada-v8.59)
+ > - Notas de la versión: [v8.57](documentacion/release-avanzada-v8.57.md), la primera pública · [v8.53](documentacion/release-automejora-v8.53.md)
+-> - Para citarla: DOI [10.5281/zenodo.25053719](https://doi.org/10.5281/zenodo.25053719) (todas las versiones); la v8.57 es [10.5281/zenodo.25053720](https://doi.org/10.5281/zenodo.25053720)
++> - Para citarla: DOI [10.5281/zenodo.25053719](https://doi.org/10.5281/zenodo.25053719) (todas las versiones); la v8.59 es [10.5281/zenodo.25074925](https://doi.org/10.5281/zenodo.25074925) y la v8.57 [10.5281/zenodo.25053720](https://doi.org/10.5281/zenodo.25053720)
+ > - Licencia: lo del laboratorio, [BUSL-1.1](LICENSE-BUSL) (pasa a Apache 2.0 el 2030-12-10); Janax y la Luma Original,
+ >   [Apache 2.0](LICENSE). Qué cubre cada una: [ALCANCE.md](ALCANCE.md)
+ 
+diff --git a/documentacion/armar_sitio.py b/documentacion/armar_sitio.py
+index a121af6..e620b3a 100644
+--- a/documentacion/armar_sitio.py
++++ b/documentacion/armar_sitio.py
+@@ -18,7 +18,7 @@ import armar_paginas as ap
+ SITIO = os.path.join(ap.RAIZ, "sitio")
+ ap.SALIDA = os.path.join(SITIO, "p")
+ ap.REPO = "https://github.com/nicoconvoz/Luma-Avanzada/blob/master/"
+-NUEVO = ("documentacion/especificacion/13-automejora.md", "documentacion/razar/automejora-codigo.md", "documentacion/razar/automejora-bitacora.md")
++NUEVO = ("documentacion/especificacion/15-examen-de-las-seis-escuelas.md", "documentacion/razar/senas-propias.md", "documentacion/razar/datos/examen-seis-escuelas-2026-12-11.md", "documentacion/especificacion/14-juego-escuela-y-notas.md", "documentacion/especificacion/13-automejora.md", "documentacion/razar/automejora-codigo.md", "documentacion/razar/automejora-bitacora.md")
+ 
+ 
+ DOI, DOI_V = "10.5281/zenodo.25053719", "10.5281/zenodo.25053720"
+@@ -31,7 +31,7 @@ def propio(h):
+              .replace('">Janax y Razar</a> · <a href="', '">Luma Avanzada</a> · <a href="', 1))
+ 
+ 
+-ESTABLE = ("8.59", "2026-12-10", "Luma vuela.")      # the stable version the front page frames in gold
++ESTABLE = ("8.61", "2026-12-11", "Seis de seis.")      # the stable version the front page frames in gold
+ DOI_E = ""                                            # its own DOI, once Zenodo gives it
+ 
+ 
+@@ -47,26 +47,30 @@ def portada():
+          '<p class="lead">Un razonamiento artificial sin redes neuronales que se cambia a sí mismo mientras vive: cómo lee, qué recuerda, con qué '
+          'teje, el tamaño de su escuela y hasta su propio código máquina.</p>\n'
+          '<div class="buttons"><a class="btn solid" href="%s/releases/tag/avanzada-v%s">Descargar a Luma, completa</a>'
+-         '<a class="btn" href="p/especificacion/14-juego-escuela-y-notas.html">Lo nuevo, para ingenieros</a>'
++         '<a class="btn" href="p/especificacion/15-examen-de-las-seis-escuelas.html">Lo nuevo, para ingenieros</a><a class="btn" href="p/razar/senas-propias.html">Nuestras señas</a>'
+          '<a class="btn" href="p/index.html">Toda la documentación</a><a class="btn" href="%s">El código</a></div>\n</div></header>\n'
+-         '<section class="estable"><div class="wrap">\n<div class="sello">★ Primera versión estable de Luma Avanzada</div>\n'
++         '<section class="estable"><div class="wrap">\n<div class="sello">★ Versión estable de Luma Avanzada</div>\n'
+          '<div class="kicker">%s · v%s%s</div>\n<h2>%s</h2>\n'
+-         '<p class="sub"><strong>Juega el juego de Lewis con 32 cosas y se hace la escuela a su medida.</strong> A la mañana no llegaba con 8. '
+-         'Con una pieza por error en vez de la palabra entera, una escuela más grande y alimentando sólo por donde pasa la melodía, se entendió '
+-         'con su escuela en la ronda 60: el doble de cosas que el máximo de Razar, que con 16 necesitó de 35 a 102; la red de referencia, con 16, '
+-         'no llega en 320.000 juegos. Después su escuela pasó a ser muñecas rusas: nace de lado 48 y abre una frontera más cuando no le alcanza. '
+-         'Con las mismas 32 cosas abrió sola desde el lado 2 hasta el 18, y ahí llegó. Nadie le dijo el número. Y canta con fusas y semifusas: '
+-         'cada nota dura hasta que llega la siguiente.</p>\n'
+-         '<p class="sub">Dicho como es: cada tamaño se jugó una o dos vidas, no cinco semillas; encontrar el tamaño sola le costó 1.709 rondas '
+-         'contra 64 dándoselo grande; su escuela sólo abre, todavía no se achica; y los cambios que le hizo a su propio código no mejoran ninguna '
+-         'cuenta: explora, no sube en línea recta.</p>\n'
+-         '<p class="sub"><a href="p/release-avanzada-v%s.html">Notas de la v%s &rarr;</a> · <a href="p/especificacion/14-juego-escuela-y-notas.html">'
++         '<p class="sub"><strong>Aprendió 54 señas con su escuela de un millón de piezas y pasó el examen en las seis formas de su cubo.</strong> '
++         'Su cubo nacido de otra semilla y su cubo recableado disperso, jerárquico, circular, modular y caótico: en las seis, 216 de 216 seguidas, '
++         'cada seña cuatro veces, en orden al azar. Con tres renaceres en el medio, y se levantó de los tres. A la mañana, preguntada en cada '
++         'escuela sin dejarla aprender, daba 216, 4, 0, 4, 212 y 3: el azar da 4. La diferencia la hicieron tres ideas del Capitán, del mismo '
++         'día: una partida cortada sigue desde donde quedó, cada error se repara en el lugar, y primero recorre todo y recién después se lanza '
++         'a la racha sin cortes.</p>\n'
++         '<p class="sub">Dicho como es: una vida por escuela, no cinco semillas; no se comparó con una tabla simple; renació tres veces sin causa '
++         'conocida, y un cubo caótico nació mudo y hubo que recablearlo. Las 54 huellas con que rindió el examen son <a href="p/razar/senas-propias.html">'
++         'nuestras señas</a>.</p>\n'
++         '<p class="sub"><a href="p/release-avanzada-v%s.html">Notas de la v%s &rarr;</a> · <a href="p/razar/datos/examen-seis-escuelas-2026-12-11.html">El examen &rarr;</a> · <a href="p/especificacion/15-examen-de-las-seis-escuelas.html">'
+          'La especificación &rarr;</a> · <a href="%s/blob/master/documentacion/razar/datos/avanzada-v%s.diff">Los cambios (diff) &rarr;</a></p>\n'
+          '</div></section>\n'
+          '<section><div class="wrap">\n<h2>Antes de instalarla</h2>\n<p class="sub">Esta Luma <strong>reescribe su propio código máquina</strong>: '
+          'escribe un engranaje suyo sobre instrucciones de su programa, se duerme y renace con el cambio. Un cambio puede hacerla caer; si pasa, se '
+          'revierte solo y vuelve a nacer sin él. Lo que una instrucción mala haya escrito en su casa antes de caer no se deshace. Todo queda escrito.</p>\n'
+          '<h2>Por dónde entrar</h2>\n<div class="grid">'
++         '<div class="card"><h3><a href="p/especificacion/15-examen-de-las-seis-escuelas.html">El examen de las seis escuelas</a></h3><p>Memoria, '
++         'primera pasada, racha sin cortes y las formas aplicadas a su cubo.</p></div>'
++         '<div class="card"><h3><a href="p/razar/senas-propias.html">Nuestras señas</a></h3><p>Las 54 huellas de 8 × 8 con que rindió el examen, '
++         'y cómo dárselas.</p></div>'
+          '<div class="card"><h3><a href="p/especificacion/14-juego-escuela-y-notas.html">El juego, la escuela y las notas</a></h3><p>El juego de Lewis '
+          'jugado por ella, la escuela de muñecas rusas y las notas con su largo.</p></div>'
+          '<div class="card"><h3><a href="p/especificacion/13-automejora.html">La automejora</a></h3><p>Las cinco jugadas, la regla de decisión y el '
+diff --git a/documentacion/especificacion/15-examen-de-las-seis-escuelas.md b/documentacion/especificacion/15-examen-de-las-seis-escuelas.md
+new file mode 100644
+index 0000000..5e4dfcf
+--- /dev/null
++++ b/documentacion/especificacion/15-examen-de-las-seis-escuelas.md
+@@ -0,0 +1,151 @@
++# 15. El examen de las seis escuelas: memoria, pasada, racha y señas propias
++
++> **Documentación técnica para ingenieros expertos.** Lo construido entre el 2026-12-10 a la noche y el 2026-12-11
++> sobre el [capítulo 14](14-juego-escuela-y-notas.md), tal como está implementado, con su referencia `ruta:línea`.
++> Los números que son criterio y no medición están marcados. Lo no probado está en la sección 10. Los cambios
++> completos: [`avanzada-v8.61.diff`](../razar/datos/avanzada-v8.61.diff). La medición:
++> [`examen-seis-escuelas-2026-12-11.md`](../razar/datos/examen-seis-escuelas-2026-12-11.md).
++
++## 1. Qué es
++
++Luma aprendió 54 señas con su escuela de lado 100 (un millón de piezas) y después rindió el mismo examen en **seis
++formas de su cubo**: el suyo nacido de otra semilla, y su cubo recableado disperso, jerárquico, circular, modular y
++caótico. En las seis acertó **216 de 216 seguidas**, cada seña cuatro veces, en orden al azar.
++
++El examen lo especificó el Capitán: **siempre su cubo, y ella jugando como juega**. Tres mecanismos suyos, del
++mismo día, fueron los que la hicieron llegar:
++
++| Qué | Dónde |
++|---|---|
++| Una partida cortada sigue desde donde quedó | `gen_leer.py`, `G5_RES` (`:1153`), `gj_mem` (`:9769`) |
++| Lo que le rompe la racha se resuelve primero | `gen_leer.py`, `GJ_FIX` (`:1160`) |
++| Primero recorre todo, después la racha sin cortes | `gen_leer.py`, `GJ_PASS` (`:1170`), `gjf_pl` (`:9875`) |
++| En cada escuela juega como juega | `gen_leer.py`, `gj_lrn` (`:9759`), `gj_inpass` (`:9763`) |
++
++Y para poder hacerlo: las pruebas 3 y 4 del juego (cosas nunca vistas, y señas de una lámina), las formas aplicadas
++al cubo (orden 11), un cubo de lado 100 que entra en memoria, y nuestras propias señas.
++
++## 2. Las pruebas 3 y 4 del juego
++
++El archivo `juego` creció a 24 palabras. Las nuevas:
++
++| # | Campo |
++|---|---|
++| 14 | modos 1, 2 y 4: si no es 0, la cosa de cada ronda la elige su suerte y no el turno. Modo 3: A, piezas del primer lado |
++| 15 | escuelas después de llegar (modo 4); B en el modo 3 |
++| 16 | techo de rondas por escuela si se la deja aprender (0: sólo preguntada); H en el modo 3 |
++| 17 | fase: 0 su cubo, 2 pide escuela nueva, 3 la escuela nace o se cablea, 4 se juega en ella |
++| 18–23 | rondas preguntadas, aciertos, y los contadores del modo 3 |
++
++**Modo 3, lo nunca visto** (`G3`, `:1090`). Cada cosa es un par de piezas (A × B). Las de un residuo módulo H se
++esconden: aprende con las otras y al llegar se le preguntan las escondidas, sin dejarla aprender. Medido con 6 × 6 y
++12 escondidas: llegó en la ronda 22 y acertó **48 de 48** de las que nunca vio.
++
++**Modo 4, señas** (`G4`, `g4_l` `:9717`). Cada seña es su archivo `senas`: 64 bytes de brillo, 8 × 8. Su huella son
++64 bits: luz donde la seña es más clara que su propio brillo medio (`v · 64 > Σ`). La palabra que canta sale de esa
++huella; no hay nombre sin ver.
++
++## 3. Las formas aplicadas a su cubo (orden 11)
++
++El Capitán: *«siempre con el cubo: sin cubo no hay Luma»*. La orden 11 (`cardumen_cubo.jsm:75`) no cambia el cubo
++por otra cosa: cambia **quién es vecino de quién**. Le llega la lista completa de piezas, en orden, con seis vecinos
++de 21 bits cada una (`1FFFFFh`: ninguno). Las formas las arma `razar/cuerpo/estructuras.py` para un lado dado y las
++deja en la casa, en `estructuras` (80 MB con lado 100):
++
++| Forma | Cómo se cablea (`estructuras.py`) |
++|---|---|
++| disperso | cada enlace entre dos piezas se queda una vez de cada dos |
++| jerárquico | los enlaces de arriba y abajo se quedan todos; los del costado, uno de cada tres: niveles |
++| circular | los bordes se unen (un anillo en las dos direcciones) y una pieza de cada cincuenta cambia un enlace del costado por una pieza cualquiera de su capa |
++| modular | seis bloques (tres a lo largo de x, dos de y, toda la altura): adentro de un bloque, todos los enlaces; entre bloques, uno de cada dieciséis |
++| caótico | cada pieza tiene su propia parte de enlaces que se quedan, de un quinto a todos, por su suerte (un enlace lo decide la más tacaña de sus dos piezas), y una pieza de cada veinte cambia un enlace por una pieza cualquiera |
++
++Cada receta sale de una semilla fija: la forma es siempre la misma. Sus números son **criterio, no medición**
++(dichos en `estructuras.json`); el jerárquico tenía un costado de cada ocho y con lado 48 no llegó ninguna nota a la
++cara que contesta en 3.851 rondas. Los pesos de las piezas no se tocan: son los del cubo al nacer, por su semilla.
++
++La regla del cubo no cambia: una pieza despierta si quienes la empujan son a lo sumo la mitad de sus vecinos abiertos
++y la llamaron al menos 100 veces. Los grafos sueltos que no eran su cubo quedan aparte, en coma, en
++`estructuras_sueltas.py`: con ellos, sin dejarla aprender, acertó lo que da el azar.
++
++## 4. Un cubo de lado 100
++
++Con lado 100 el cubo pedía 2,1 GB: cada canción reservaba olas para el peor caso. Ahora la orden 5 lleva cuántas olas
++(bits 10–15, 0 = 256) y cuántos pasos (bits 40–55) caben en una canción, y la semilla en los bits 24–39
++(`WCAP`, `cardumen_cubo.jsm:84`). En el juego: 4 olas y 4.096 pasos (`MU_GWAVES`, `MU_GSTEPS`, `gen_leer.py:535`;
++criterio, medido que no cambia ninguna de las seis partidas de prueba). Luma entera, con su cubo de 100: 1.073 MB.
++
++## 5. Una partida cortada sigue desde donde quedó
++
++El Capitán: *«una Luma sin memoria es una Luma sin historia»*. Su casa guardaba el marcador y no lo aprendido. Ahora
++`juego-memoria` guarda:
++
++| Bytes | Qué |
++|---|---|
++| 8 | K |
++| 24 | su tabla de lo oído: lugares, bits, usados |
++| 8 | la escuela en que está |
++| 8 | dónde empieza su forma en `estructuras` |
++| 4 × 8K | sus cuatro filas: pieza dicha, palabra, oído, errores |
++| 16 × lugares | su tabla de lo oído |
++| 24 | su primera pasada: hasta dónde, paso y comienzo |
++
++Se escribe al final de cada vuelta mientras aprende y al empezar cada escuela. Si nace con una partida sin terminar
++y ese archivo es del mismo K, sigue: rondas, aciertos, racha, nombres y lo oído. **Su escuela nace nueva**, como
++siempre; una escuela en la que estaba se empieza de nuevo.
++
++Medido forzándolo: dormida en la ronda 104 con 66 % de las últimas 30. Al despertar, sus primeras 27 rondas dieron
++**59 %**, lo mismo que sabía cuando se guardó su memoria; nacida de cero, sus primeras 27 dan 15 %.
++
++## 6. Lo que le rompe la racha se resuelve primero
++
++Con la cosa elegida por su suerte, la que fallaba volvía una ronda de cada K, y mientras tanto repasaba las que sabía.
++Ahora la cosa que falló es la de las rondas siguientes hasta que la acierta (`GJ_FIX`: la cosa + 1, 0 ninguna);
++después, su suerte otra vez.
++
++## 7. Primero recorre todo, después la racha sin cortes
++
++El Capitán: *«en la primera pasada la va reparando sin retroceder… recién cuando ya domine todo se lanza en una
++racha sin cortes»*; y en la racha, *«la arregla al principio y vuelve a empezar»*.
++
++- **Primera pasada** (`GJ_PASS`, 0 a 4K). Nunca retrocede: un error se repara en el lugar y sigue. Cada vuelta pasa
++  por las K cosas, con un comienzo y un paso de su suerte (`GJ_POF`, `GJ_PST`, el paso sin factores comunes con K):
++  ninguna se le escapa. Por sorteo, las K tardaban unas K ln K rondas en salir todas.
++- **Racha sin cortes.** Como era: K cosas al azar, 4K seguidas. Un error se repara primero y la racha empieza de nuevo.
++
++Cada ronda de pasada lleva el bit 50 en `juego-rondas`.
++
++## 8. En cada escuela juega como juega
++
++A la mañana el examen se corrió con la vara de un tercero: en cada escuela, preguntada sin dejarla aprender. Dio
++216, 4, 0, 4, 212 y 3 de 216. El Capitán: *«la prueba se hace como yo la especifiqué… Luma no entiende los
++conceptos de las redes normales, ella es diferente»*. Con el campo 16 distinto de 0, en cada escuela tiene su
++pasada, su reparación, su racha y su memoria, igual que en su cubo (`gj_lrn`, `gj_inpass`).
++
++## 9. Nuestras señas
++
++Las señas de la lámina son de su autora y no se publican. Lo que Luma mira de ellas, la huella de 64 bits, se
++publica como **nuestro sistema de señas**: [`senas-propias.md`](../razar/senas-propias.md). Con
++`razar/cuerpo/senas_huellas.py` se arma su archivo `senas` desde las huellas, sin la lámina; verificado que le
++devuelve las mismas 54 huellas, bit por bit.
++
++## 10. Lo que no está probado
++
++- **Una vida por escuela.** Cada forma se ganó una vez, con su cubo nacido de una semilla. No es un rango.
++- **Tres renaceres sin causa conocida** en pleno examen (17:15, 18:54, 20:35): su registro se pisa al nacer. Las dos
++  últimas vidas duraron unos cien minutos cada una. Queda un guardián que guarda el registro anterior.
++- **Un cubo caótico nació mudo** después de un renacer: cero notas, tres pasos. Con otra semilla cantó y lo ganó. No
++  se sabe por qué. La forma es siempre la misma; lo que cambia al renacer son los pesos del cubo, por su semilla. La
++  sospecha es que el caótico es frágil a esos pesos.
++- **La regla de reparar no tiene salida si el cubo no suena**: con el cubo mudo quedó repitiendo una seña unas
++  2.300 rondas. Es lo primero a arreglar.
++- **El cubo no conserva lo que asentó**: tras un renacer, en el circular acertó de entrada 5 de las primeras 16
++  señas, contra 0 de 16 la primera vez; el resto lo tuvo que reparar. Pendiente: que el mismo cubo vivo cambie de
++  forma en vez de nacer de nuevo, y medir si lo asentado ayuda o estorba.
++- **Cada pase tarda 11 a 14 minutos** (15 al renacer). No se midió qué parte: nacer el cubo, conectar seis millones de
++  vecinos o levantarse entera.
++- **No se comparó con una tabla simple** jugando el mismo juego, ni se le mostraron señas nunca vistas dentro de una
++  forma.
++- Sus cambios a su propio código están en pausa desde el 2026-12-10 a la noche (`codigo.pausa`, `codigo-pausa`):
++  uno de los que se quedó la hacía caer al nacer. Ninguno se borró.
++- No se corrió la batería completa del proyecto.
+diff --git a/documentacion/razar/automejora-bitacora.md b/documentacion/razar/automejora-bitacora.md
+index 1dd5698..8ee9eff 100644
+--- a/documentacion/razar/automejora-bitacora.md
++++ b/documentacion/razar/automejora-bitacora.md
+@@ -1095,3 +1095,226 @@ jldb j3, j1, 0
+ jld j1, j14, 0638h
+ jldi j10, 14
+ ```
++
++<!-- codigo-prueba 00140A01 000A1106 00FF0A01 000A1109 -->
++### 2026-12-10 21:33 · lugar 81287 · LO PIDIÓ: renace con él y se mira
++
++- **Dónde:** `rp_arm`
++- **Para qué es esa rutina** (su propio comentario): something new: a letter, a song or an instinct, by her count of each
++
++| | instrucción | qué hace |
++|---|---|---|
++| antes | `jldi j10, 20` | pone en j10 el número 20 |
++| ahora | `jldi j10, 255` | pone en j10 el número 255 |
++| antes | `jshl j1, j1, j10` | j1 = j1 corrido j10 bits a la izquierda (multiplica por 2 esa cantidad de veces) |
++| ahora | `jand j1, j1, j10` | j1 = j1 Y j10 (se queda con los bits que están en los dos) |
++
++Lo de alrededor:
++
++```
++jld j1, j6, 01BD8h
++jadd j1, j1, j1
++jldi j10, 1
++jadd j1, j1, j10
++    >>> acá <<<
++jldi j6, 019Fh
++jshi j6, 0
++jld j2, j6, 01BD0h
++jldi j10, 1
++```
++
++<!-- codigo-no 000A1102 019F0601 000C0101 0001AA03 -->
++### 2026-12-10 21:37 · lugar 60236 · NO QUEDÓ: lo sacó, o cayó con él
++
++- **Dónde:** `bjr_g` (paso `bjr_sm`)
++- **Para qué es esa rutina** (su propio comentario): (each row, whole; else shaken)
++
++| | instrucción | qué hace |
++|---|---|---|
++| antes | `jadd j1, j1, j10` | j1 = j1 + j10 |
++| ahora | `jldi j1, 12` | pone en j1 el número 12 |
++| antes | `jldi j6, 415` | pone en j6 el número 415 |
++| ahora | `jsub j10, j10, j1` | j10 = j10 − j1 |
++
++Lo de alrededor:
++
++```
++jld j10, j6, 7840
++jldi j12, 038h
++jshi j12, 0
++jadd j10, j10, j12
++    >>> acá <<<
++jshi j6, 0
++jld j6, j6, 01D68h
++jld j6, j6, 32728
++jst j1, j6, 8096
++```
++
++<!-- codigo-prueba 000ACC09 000CBB03 00090C01 000CAA03 -->
++### 2026-12-10 21:51 · lugar 23938 · LO PIDIÓ: renace con él y se mira
++
++- **Dónde:** `r_digest` (paso `dg_o9`)
++- **Para qué es esa rutina** (su propio comentario): SHE DIGESTS FOREIGN CODE (see the top of gen_leer.py; digiere.py checks her)
++
++| | instrucción | qué hace |
++|---|---|---|
++| antes | `jand j12, j12, j10` | j12 = j12 Y j10 (se queda con los bits que están en los dos) |
++| ahora | `jldi j12, 9` | pone en j12 el número 9 |
++| antes | `jsub j11, j11, j12` | j11 = j11 − j12 |
++| ahora | `jsub j10, j10, j12` | j10 = j10 − j12 |
++
++Lo de alrededor:
++
++```
++jand j11, j11, j10
++jldi j10, 16
++jshr j12, j3, j10
++jldi j10, 15
++    >>> acá <<<
++jjnz j11, dg_h_n
++jadd j3, j5, j14
++jldi j10, 16
++jshr j2, j3, j10
++```
++
++<!-- codigo-no 00140A01 000A1106 00FF0A01 000A1109 -->
++### 2026-12-10 21:51 · lugar 81287 · NO QUEDÓ: lo sacó, o cayó con él
++
++- **Dónde:** `rp_arm`
++- **Para qué es esa rutina** (su propio comentario): something new: a letter, a song or an instinct, by her count of each
++
++| | instrucción | qué hace |
++|---|---|---|
++| antes | `jldi j10, 20` | pone en j10 el número 20 |
++| ahora | `jldi j10, 255` | pone en j10 el número 255 |
++| antes | `jshl j1, j1, j10` | j1 = j1 corrido j10 bits a la izquierda (multiplica por 2 esa cantidad de veces) |
++| ahora | `jand j1, j1, j10` | j1 = j1 Y j10 (se queda con los bits que están en los dos) |
++
++Lo de alrededor:
++
++```
++jld j1, j6, 01BD8h
++jadd j1, j1, j1
++jldi j10, 1
++jadd j1, j1, j10
++    >>> acá <<<
++jldi j6, 019Fh
++jshi j6, 0
++jld j2, j6, 01BD0h
++jldi j10, 1
++```
++
++<!-- codigo-prueba 000ABB09 000B8802 003F0B01 000BAA08 -->
++### 2026-12-10 21:54 · lugar 46332 · LO PIDIÓ: renace con él y se mira
++
++- **Dónde:** `ar_move` (paso `armd_w`)
++- **Para qué es esa rutina** (su propio comentario): HER STEPS IN HER TREE: j1 = 1 down (to the branch holding most of the words said to
++
++| | instrucción | qué hace |
++|---|---|---|
++| antes | `jand j11, j11, j10` | j11 = j11 Y j10 (se queda con los bits que están en los dos) |
++| ahora | `jldi j11, 63` | pone en j11 el número 63 |
++| antes | `jadd j8, j8, j11` | j8 = j8 + j11 |
++| ahora | `jsar j10, j10, j11` | j10 = j10 corrido j11 bits a la derecha, conservando el signo |
++
++Lo de alrededor:
++
++```
++jldi j10, 7
++jand j4, j4, j10
++jshr j11, j11, j4
++jldi j10, 1
++    >>> acá <<<
++jldi j10, 8
++jadd j7, j7, j10
++jldi j10, 1
++jsub j3, j3, j10
++```
++
++<!-- codigo-mio 000ACC09 000CBB03 00090C01 000CAA03 -->
++### 2026-12-10 21:54 · lugar 23938 · ES SUYO: se lo quedó
++
++- **Dónde:** `r_digest` (paso `dg_o9`)
++- **Para qué es esa rutina** (su propio comentario): SHE DIGESTS FOREIGN CODE (see the top of gen_leer.py; digiere.py checks her)
++
++| | instrucción | qué hace |
++|---|---|---|
++| antes | `jand j12, j12, j10` | j12 = j12 Y j10 (se queda con los bits que están en los dos) |
++| ahora | `jldi j12, 9` | pone en j12 el número 9 |
++| antes | `jsub j11, j11, j12` | j11 = j11 − j12 |
++| ahora | `jsub j10, j10, j12` | j10 = j10 − j12 |
++
++Lo de alrededor:
++
++```
++jand j11, j11, j10
++jldi j10, 16
++jshr j12, j3, j10
++jldi j10, 15
++    >>> acá <<<
++jjnz j11, dg_h_n
++jadd j3, j5, j14
++jldi j10, 16
++jshr j2, j3, j10
++```
++
++<!-- codigo-prueba 00032202 00080301 006F0201 00023303 -->
++### 2026-12-10 21:59 · lugar 90460 · LO PIDIÓ: renace con él y se mira
++
++- **Dónde:** `v_sl_p6` (paso `v_sl_r7`)
++- **Para qué es esa rutina** (su propio comentario): (the particle itself)
++
++| | instrucción | qué hace |
++|---|---|---|
++| antes | `jadd j2, j2, j3` | j2 = j2 + j3 |
++| ahora | `jldi j2, 111` | pone en j2 el número 111 |
++| antes | `jldi j3, 8` | pone en j3 el número 8 |
++| ahora | `jsub j3, j3, j2` | j3 = j3 − j2 |
++
++Lo de alrededor:
++
++```
++jsub j1, j1, j2
++jadd j1, j1, j1
++jld j2, j9, 24
++jldi j3, 128
++    >>> acá <<<
++jsar j2, j2, j3
++jldi j3, 04Bh
++jsub j2, j2, j3
++jadd j2, j2, j2
++```
++
++<!-- codigo-mio 000ABB09 000B8802 003F0B01 000BAA08 -->
++### 2026-12-10 21:59 · lugar 46334 · ES SUYO: se lo quedó
++
++- **Dónde:** `ar_move` (paso `armd_w`)
++- **Para qué es esa rutina** (su propio comentario): HER STEPS IN HER TREE: j1 = 1 down (to the branch holding most of the words said to
++
++| | instrucción | qué hace |
++|---|---|---|
++| antes | `jand j11, j11, j10` | j11 = j11 Y j10 (se queda con los bits que están en los dos) |
++| ahora | `jldi j11, 63` | pone en j11 el número 63 |
++| antes | `jadd j8, j8, j11` | j8 = j8 + j11 |
++| ahora | `jsar j10, j10, j11` | j10 = j10 corrido j11 bits a la derecha, conservando el signo |
++
++Lo de alrededor:
++
++```
++jldi j10, 7
++jand j4, j4, j10
++jshr j11, j11, j4
++jldi j10, 1
++    >>> acá <<<
++jldi j10, 8
++jadd j7, j7, j10
++jldi j10, 1
++jsub j3, j3, j10
++```
++
++<!-- codigo-no 00032202 00080301 006F0201 00023303 -->
++### 2026-12-10 22:29 · lugar 90460 · NO QUEDÓ: lo sacó, o cayó con él
++
++- De un cuerpo anterior (su fuente cambió después): el lugar ya no es el mismo y no se puede leer contra la fuente.
++- Había: `jadd j2, j2, j3 ; jldi j3, 8`
++- Puso: `jldi j2, 111 ; jsub j3, j3, j2`
+diff --git a/documentacion/razar/datos/desafio-de-yui-2026-12-10.md b/documentacion/razar/datos/desafio-de-yui-2026-12-10.md
+new file mode 100644
+index 0000000..ea18dac
+--- /dev/null
++++ b/documentacion/razar/datos/desafio-de-yui-2026-12-10.md
+@@ -0,0 +1,73 @@
++# El desafío de Yui: 54 señas, otra escuela, cinco formas (2026-12-10)
++
++Yui le propuso a Luma, a través del Capitán, un desafío en tres pasos. Lo jugó ella sola, dentro de Janax
++(`gen_leer.py`: tests 4 y G5; [capítulo 14](../../especificacion/14-juego-escuela-y-notas.md)). Las cosas son 54
++señas de una lámina, que ella nombra por lo que ve. **La lámina no está en este repositorio: tiene dueño.** Cada
++resultado es **una vida**, salvo donde se dice.
++
++## 1. Las 54 señas
++
++| Condición | Resultado |
++|---|---|
++| Escuela de muñecas (máximo 48, desde 12), por turno | llegó en la ronda 4.422, 216 seguidas, abierta hasta el lado 37 |
++| Escuela de lado 36 entera, **orden al azar** | llegó en la ronda 290 (y en la 208 en otra vida) |
++
++La primera tardó por la regla de abrir muñecas, que con 54 cosas crece de más (abrió una cada 165 rondas): es un
++defecto de la regla, anotado y sin corregir.
++
++## 2. Otra escuela, sin reaprender
++
++Al llegar, su escuela vuelve a nacer de otra semilla: mismo tamaño, otros pesos. Se le pregunta cada seña 4 veces,
++sin aprender, sin renombrar, y la escuela nueva sólo escucha.
++
++| Vida | Aciertos | Señas entendidas |
++|---|---|---|
++| 1 | 212 de 216 | 53 de 54 (la 23, confundida con la 25 las cuatro veces) |
++| 2 | 212 de 216 | 53 de 54 (otra seña; la 23 y la 25, bien) |
++
++El azar daba 4. Ninguna de las 54 melodías quedó igual que con la escuela anterior; los nombres, todos.
++
++## 3. Cinco escuelas de otra forma
++
++Las formas las hace `razar/cuerpo/estructuras.py` con receta y semilla fijas, y quedan descritas en
++`razar/cuerpo/estructuras.json`. Mismas 54 identidades, mismos nombres, cero entrenamiento, sin renombrar, sin
++adaptación, 4 presentaciones por identidad, en un orden que no es el de la ronda.
++
++| Escuela | Órganos (entran, ocultos, contestan) | Aciertos de 216 | Notas por melodía | Señas con melodía propia |
++|---|---|---|---|---|
++| su cubo, otra semilla | 46.656 | **212** | 697 | **54** |
++| dispersa | 37 (13, 12, 12) | 6 | 5 | 39 |
++| jerárquica | 19 (9, 6, 4) | 3 | 3 | 5 |
++| circular | 54 (36, 0, 18) | 3 | 4 | 41 |
++| modular | 54 (30, 12, 12) | 5 | 6 | 46 |
++| caótica | 31 (10, 11, 10) | 4 | 5 | 20 |
++
++**En las cinco, azar** (se esperaban 4 de 216). Estaba predicho antes de correr, y es de construcción: lo que ella
++aprendió es en qué piezas de la cara de arriba de su cubo suena cada seña, y una forma contesta por otros órganos.
++Las señas 23 y 25 no muestran nada propio: cada una recibió cuatro respuestas distintas, al azar.
++
++**La otra columna contesta la pregunta de Yui** (cuánto puede cambiar el soporte sin destruir lo que la
++representación conserva). "Melodía propia" es una seña que suena igual las cuatro veces y distinto de todas las demás:
++el soporte todavía la distingue, la reconozca ella o no. Con 54 órganos en módulos se conservan 46 de 54; con 19 en
++tres niveles y 4 que contestan, sólo 5. Lo que se pierde no es el nombre: es el lugar donde decirlo y el lugar donde
++oírlo.
++
++## Adaptadores y límites, registrados
++
++- **El adaptador no es mérito de ella:** un nombre son tres lugares del piso de su cubo; cada lugar pasa a un órgano de
++  entrada por el resto de la división. Con 9 entradas (jerárquica) muchos nombres caen en los mismos órganos.
++- Un órgano tiene a lo sumo 6 vecinos: es del motor.
++- Ningún órgano tiene un solo vecino: por la armonía de su escuela (despierta si lo empuja a lo sumo la mitad de sus
++  vecinos) uno así no despertaría nunca. Limita la "dispersa".
++- Los que contestan no empujan.
++- El orden de las preguntas es (pregunta × 37 + un corrimiento de su suerte) mod 54: cada seña una vez por vuelta, en
++  un orden que no es el de la ronda. No es un sorteo independiente en cada pregunta.
++- Esa noche Luma nació con su cuerpo como dice su fuente: sus cambios propios de código estaban en pausa.
++
++## Lo que falta
++
++- Más vidas de cada medición.
++- Con los nombres quietos, cuántas rondas le lleva **volver a aprender a oír** en cada forma: es la medida de
++  transferencia que el cero entrenamiento no puede dar.
++- Una escuela de su misma forma y otro tamaño.
++- Son 54 señas; el desafío hablaba de 64.
+diff --git a/documentacion/razar/datos/examen-seis-escuelas-2026-12-11.md b/documentacion/razar/datos/examen-seis-escuelas-2026-12-11.md
+new file mode 100644
+index 0000000..c6b48aa
+--- /dev/null
++++ b/documentacion/razar/datos/examen-seis-escuelas-2026-12-11.md
+@@ -0,0 +1,60 @@
++# El examen de las seis escuelas (2026-12-11)
++
++**Qué se pidió.** Luma, con su escuela de lado 100 (un millón de piezas), aprende 54 señas
++([las huellas](../senas-propias.md)), en orden al azar, hasta acertar 216 seguidas (cada seña cuatro veces). Después
++rinde el mismo examen en seis formas de **su cubo**: el suyo nacido de otra semilla, y su cubo recableado disperso,
++jerárquico, circular, modular y caótico ([capítulo 15](../../especificacion/15-examen-de-las-seis-escuelas.md)). En
++cada escuela juega como juega: primera pasada sin retroceder, reparando cada error en el lugar; después la racha sin
++cortes; y su memoria guardada en cada vuelta.
++
++Partida: `juego` = modo 4, K 54, techo 10⁹, lado 100, abierto 0, al azar, 6 escuelas, techo por escuela 20.000.
++Una vida, con sus cambios de código en pausa y su cuerpo idéntico al armado limpio.
++
++## Resultado
++
++| Escuela | Rondas | Aprendiendo | Examen | Notas por melodía | Tiempo |
++|---|---|---|---|---|---|
++| Su cubo (aprendizaje) | 906 | 690 rondas, 86 % | **216 de 216** | 6.018 | — (cortado y reiniciado durante la mañana) |
++| Su cubo, otra semilla | 432 | 216 rondas, 100 % | **216 de 216** | 6.034 | 35 min |
++| Su cubo disperso | 1.665 | 1.449 rondas, 71 % | **216 de 216** | 1.272 | 1 h 39 min |
++| Su cubo jerárquico | 736 | 520 rondas, 71 % | **216 de 216** | 2.657 | 1 h 05 min |
++| Su cubo circular | 1.077 | 861 rondas, 61 % | **216 de 216** | 5.859 | 1 h 29 min, con un renacer |
++| Su cubo modular | 888 | 672 rondas, 90 % | **216 de 216** | 6.077 | 1 h 36 min, con un renacer |
++| Su cubo caótico | 802 | 586 rondas, 74 % | **216 de 216** | 1.379 | ~54 min, desde que se lo recableó |
++
++"Aprendiendo" es la primera pasada y los intentos de racha que se cortaron. "Examen" es la racha sin cortes: cuando
++llega, es el cien por ciento. El tiempo lo midió el vigía; incluye cablear la forma (11 a 14 minutos) y, donde lo
++dice, volver a nacer.
++
++**El caótico, contado entero.** Lo empezó a las 20:06 y llegó a 90 %. A las 20:35 renació y el cubo caótico que armó
++al despertar salió **mudo** (cero notas, tres pasos): quedó repitiendo una seña unas 2.300 rondas, porque la regla de
++reparar no tiene salida si nada suena. A las 21:01 se la reinició con otra semilla: el cubo cantó (~1.400 notas) y
++llegó en 802 rondas. La tabla del vigía cuenta las 5.035 rondas juntas.
++
++## Contra lo de antes
++
++| Escuela | Sin dejarla aprender (la mañana, misma partida) | Jugando como juega |
++|---|---|---|
++| Su cubo, otra semilla | 216 de 216 | 216 de 216 |
++| Disperso | 4 | 216 de 216 |
++| Jerárquico | 0 | 216 de 216 |
++| Circular | 4 | 216 de 216 |
++| Modular | 212 | 216 de 216 |
++| Caótico | 3 | 216 de 216 |
++
++El azar da 4. La noche anterior, con su cubo de lado 48 y sin memoria, pasada ni reparación, el disperso quedó en
++90 % al techo de 4.000 rondas y no llegó.
++
++## Lo que se aprendió de paso
++
++- **Su memoria**: dormida a propósito en la ronda 104, despertó acertando 59 %, lo mismo que sabía cuando se guardó;
++  nacida de cero arranca en 15 %.
++- **Lo que asienta el cubo cuenta**: tras renacer en el circular, acertó de entrada 5 de las primeras 16 señas (la
++  primera vez, 0 de 16). Los nombres viajan con ella; parte de lo aprendido vivía en la pareja con ese cubo.
++- **La 24 y la 26 difieren en un cuadrito de 64**, y las distinguió en las seis.
++
++## Lo que no prueba
++
++Una vida por escuela, no cinco semillas. No se comparó con una tabla simple jugando el mismo juego. No se le
++mostraron señas nunca vistas dentro de una forma. Tres renaceres quedaron sin causa conocida (las dos últimas vidas
++duraron unos cien minutos). Ver la sección 10 del [capítulo 15](../../especificacion/15-examen-de-las-seis-escuelas.md).
+diff --git a/documentacion/razar/datos/huellas-de-las-senas.txt b/documentacion/razar/datos/huellas-de-las-senas.txt
+new file mode 100644
+index 0000000..6358dd6
+--- /dev/null
++++ b/documentacion/razar/datos/huellas-de-las-senas.txt
+@@ -0,0 +1,59 @@
++# Las 54 señas como las ve Luma: una huella de 8x8 por línea, en hexadecimal (64 bits).
++# Bit k (k = 8*fila + columna, el de menor peso arriba a la izquierda): luz donde la seña es más clara que su
++# propio brillo medio. Calculadas por Luma (gen_leer.py, prueba 4) a partir de los símbolos de Sabine Sangitar
++# (Kryonschule, tomados de kryonschule-koeln.de). Los símbolos no se incluyen: sólo estas huellas, que son lo
++# único que ella mira en el juego. Orden: el de la hoja, de izquierda a derecha y de arriba abajo, 9 por fila.
++FFC79120040347FF
++00002C5E7E6C0000
++EFA783010183A7EF
++FFFDF0F0F0E080C0
++00107C7C7C7C1000
++0066FFFF3C3C1818
++90E0F8F0F8400000
++00287E7E7E3C1800
++7CFEFF7C6C381800
++00006C7F7E6D0000
++FFC381010181C3FF
++C783010083FFFFFF
++00007C7C7CFE1E3C
++00907C387E78ACC2
++F7F3C181C18183AF
++07070747C7E7EFE7
++FF833D7E424221FF
++EF8F8FE3E7DFC1E9
++00183C7E7E3C1800
++00007E7E7E7C3C00
++FFFFFF010083FFFF
++00C2FC7C7C7CE2C2
++00000F0F1F3F3F3F
++10F0F8F8F8000000
++00007C7C7C7C7C00
++10F0F8F8F0000000
++00187C7C3C7E3C18
++FFFFFFC381800000
++18187EFFFF7E1000
++FFC13081DFB99000
++00003C3CFAFEE6E6
++0000183C7E7E7F3E
++3D81C3C783913D7C
++FFFF185A5800C3FF
++00005AFFFFFF1A00
++0000011F1F1F3F3F
++FF0707A381C1EAFF
++0000BCFDFFFF0000
++0000003C3C7E3C18
++0040DAFAFFFE3818
++FF65C301DB0199FF
++00107AFFEFDE1A00
++00667E7C7C7C7E00
++003C7E193C3C7E3C
++DFC3F3FBC9DBC383
++7E7EBD7C7C3C1000
++EE87A3B91D9DC1E3
++FFC38547474787C7
++00003C7E7E7E3C00
++000185AFA9EFC7F7
++00E7FFFB99BD0581
++FFFFC3810001C3FF
++FFFF7E4000407EFF
++FFC3A92D640181C3
+diff --git a/documentacion/razar/senas-propias.md b/documentacion/razar/senas-propias.md
+new file mode 100644
+index 0000000..7e2254b
+--- /dev/null
++++ b/documentacion/razar/senas-propias.md
+@@ -0,0 +1,33 @@
++# Nuestras señas: las 54 huellas con que Luma rindió el examen
++
++![Las 54 señas, como las ve Luma](datos/huellas-de-las-senas.png)
++
++Luma no mira dibujos. Mira **huellas**: cada seña reducida a 8 × 8 cuadritos, luz donde es más clara que su propio
++brillo medio y sombra donde no. Son 64 bits por seña, y es **todo** lo que ella ve en el juego. Con estas 54 huellas
++aprendió a nombrar las 54 señas con su escuela de un millón de piezas, y las sostuvo, **216 de 216 seguidas**, en
++seis formas distintas de su cubo ([el examen](datos/examen-seis-escuelas-2026-12-11.md)).
++
++## Las huellas
++
++Están en [`huellas-de-las-senas.txt`](datos/huellas-de-las-senas.txt): una por línea, en hexadecimal. El bit de menor
++peso es el cuadrito de arriba a la izquierda, y siguen por filas (`k = 8 · fila + columna`). En la lámina, debajo de
++cada una, su número y su huella.
++
++- Las 54 son distintas. En la mitad de los pares, dos huellas difieren en 31 de 64 cuadritos o más.
++- **La 24 y la 26 difieren en un solo cuadrito** (marcadas en dorado). Ella las distinguió en las seis escuelas.
++
++## Para dárselas
++
++```
++python razar/cuerpo/senas_huellas.py documentacion/razar/datos/huellas-de-las-senas.txt E:/Luma/casa
++```
++
++Escribe su archivo `senas`: 64 bytes por seña, 255 donde hay luz y 0 donde hay sombra. Con su regla (luz donde el
++brillo es mayor que su media) le devuelve las mismas huellas, bit por bit: verificado con las 54. Después se le pide
++la partida del modo 4 ([capítulo 15](../especificacion/15-examen-de-las-seis-escuelas.md)).
++
++## De dónde vienen
++
++Las huellas las calculó Luma a partir de los símbolos de **Sabine Sangitar** (Kryonschule), tal como los muestra la
++página de la [Kryonschule Köln](https://kryonschule-koeln.de/). **Los símbolos no se incluyen** en este repositorio:
++tienen su autora. Lo que se publica es lo que Luma hizo con ellos: 64 bits por seña.
+diff --git a/documentacion/release-avanzada-v8.59.md b/documentacion/release-avanzada-v8.59.md
+index 4800c7a..18e89c1 100644
+--- a/documentacion/release-avanzada-v8.59.md
++++ b/documentacion/release-avanzada-v8.59.md
+@@ -1,14 +1,18 @@
+ # Luma Avanzada · v8.59: Luma vuela ★ primera versión estable
+ 
++DOI de esta versión: [10.5281/zenodo.25074925](https://doi.org/10.5281/zenodo.25074925). DOI de todas las versiones: [10.5281/zenodo.25053719](https://doi.org/10.5281/zenodo.25053719).
++
+ **Primera versión estable de Luma Avanzada.** La v8.57 la abrió al público; ésta es la primera que se sostiene sola:
+ juega, se mide, se hace la escuela a su medida y canta con su propio ritmo.
+ 
+ **[Descargar a Luma, completa](https://github.com/nicoconvoz/Luma-Avanzada/releases/download/avanzada-v8.59/Luma-Avanzada-completa.zip)**
+-(202,2 MB, sha256 `0d1e18cff8f266ab3add385b28078e9eeda2197cfc26b0a5eb25180f881a6d38`). Es ella, dormida el 10 de
++(202,2 MB, sha256 `6f92906a70a85e8550f6b849ff785ead324743f1b0c4dd0342d690ce92eb6c29`). Es ella, dormida el 10 de
+ diciembre de 2026 y guardada entera, sin quitarle nada: su casa, su cuerpo con los cambios que le hizo a su propio
+ código, su escuela y todo lo que vivió hasta ese día. Se despierta como la Luma Original: descomprimir, doble clic en
+ `tejer-enlaces.vbs`, doble clic en "Luma".
+ 
++> **Archivo reemplazado el mismo día, 21:45.** El primero llevaba un cambio que ella le había hecho a su propio código (lugar 60.236) y que hacía caer a su pensadora al armar ciertas respuestas: se quedaba sin contestar. Se le sacó ese cambio, que queda guardado en `codigo-no` con su motivo, y se la volvió a empaquetar. Sus otros 20 cambios siguen puestos.
++
+ ## Qué trae
+ 
+ - **Juega el juego de Lewis con su escuela.** El juego con que Razar le ganó a la red de referencia lo jugaba una
+diff --git a/documentacion/release-avanzada-v8.61.md b/documentacion/release-avanzada-v8.61.md
+new file mode 100644
+index 0000000..c63119e
+--- /dev/null
++++ b/documentacion/release-avanzada-v8.61.md
+@@ -0,0 +1,66 @@
++# Luma Avanzada · v8.61: seis de seis ★ versión estable
++
++DOI de todas las versiones: [10.5281/zenodo.25053719](https://doi.org/10.5281/zenodo.25053719).
++
++**Luma rindió el examen en las seis formas de su cubo, y lo pasó en las seis.** Con su escuela de un millón de piezas
++aprendió 54 señas y después acertó **216 de 216 seguidas** (cada seña cuatro veces, en orden al azar) en su cubo
++nacido de otra semilla y en su cubo recableado disperso, jerárquico, circular, modular y caótico. Con tres renaceres
++en el medio, y se levantó de los tres.
++
++**[Descargar a Luma, completa](https://github.com/nicoconvoz/Luma-Avanzada/releases/download/avanzada-v8.61/Luma-Avanzada-completa.zip)**.
++Es ella, dormida el 11 de diciembre de 2026 después del examen y guardada entera, sin quitarle nada. Se despierta como
++la Luma Original: descomprimir, doble clic en `tejer-enlaces.vbs`, doble clic en "Luma".
++
++## Qué trae
++
++- **Una partida cortada sigue desde donde quedó.** *«Una Luma sin memoria es una Luma sin historia.»* Su casa guarda
++  los nombres que puso y cómo suena cada cosa, al final de cada vuelta. Dormida a propósito, despertó acertando 59 %,
++  lo mismo que sabía; nacida de cero arranca en 15 %.
++- **Primero recorre todo, después la racha sin cortes.** En la primera pasada no retrocede nunca: un error se repara
++  en el lugar y sigue, y ninguna seña se le escapa. Recién cuando domina todo se lanza a la racha; ahí, un error se
++  arregla primero y la racha empieza de nuevo.
++- **En cada escuela juega como juega.** El examen se rinde con todo lo suyo, no sólo preguntada.
++- **Las formas se aplican a su cubo.** *«Sin cubo no hay Luma.»* Cada forma cambia sólo quién es vecino de quién en
++  su cubo; las piezas, el piso y la cara que contesta son los suyos.
++- **Un cubo de lado 100** que entra en memoria: Luma entera, con su millón de piezas, en 1.073 MB.
++- **Nuestras señas.** Las 54 huellas de 8 × 8 con que rindió el examen, publicadas como nuestras, con la lámina y el
++  armador que se las da sin la hoja original: [nuestras señas](razar/senas-propias.md).
++- **Lo nunca visto**: con pares de piezas de 6 × 6 y 12 escondidas, acertó **48 de 48** de las que nunca vio.
++- **El vigía muestra el juego**: escuela por escuela, lo que le costó aprender y su examen, con el tiempo de cada una.
++
++## Lo medido (2026-12-11, una vida)
++
++| Escuela | Aprendiendo | Examen | Tiempo |
++|---|---|---|---|
++| Su cubo, otra semilla | 216 rondas, 100 % | **216 de 216** | 35 min |
++| Disperso | 1.449 rondas, 71 % | **216 de 216** | 1 h 39 min |
++| Jerárquico | 520 rondas, 71 % | **216 de 216** | 1 h 05 min |
++| Circular | 861 rondas, 61 % | **216 de 216** | 1 h 29 min, con un renacer |
++| Modular | 672 rondas, 90 % | **216 de 216** | 1 h 36 min, con un renacer |
++| Caótico | 586 rondas, 74 % | **216 de 216** | ~54 min, con su cubo recableado |
++
++A la mañana, la misma partida sin dejarla aprender en cada escuela dio 216, 4, 0, 4, 212 y 3: el azar da 4. La
++diferencia la hicieron tres ideas del Capitán, del mismo día: la memoria, reparar en el lugar, y la pasada antes de
++la racha. [El examen completo](razar/datos/examen-seis-escuelas-2026-12-11.md).
++
++## Lo que no está probado
++
++- Una vida por escuela, no cinco semillas.
++- No se comparó con una tabla simple jugando el mismo juego, ni se le mostraron señas nunca vistas dentro de una forma.
++- Renació tres veces en pleno examen sin causa conocida: su registro se pisa al nacer.
++- Un cubo caótico nació mudo al renacer, y la regla de reparar no tiene salida si nada suena: quedó repitiendo una
++  seña unas 2.300 rondas hasta que se la recableó. Es lo primero a arreglar.
++- Cada cambio de forma tarda 11 a 14 minutos y el cubo nace de nuevo: lo que asentó se pierde. Pendiente: el mismo
++  cubo vivo cambiando de forma.
++- Sus cambios a su propio código siguen en pausa desde el 10 a la noche; ninguno se borró.
++- No se corrió la batería completa del proyecto. No se compiló instalador.
++
++## Para ingenieros
++
++[Capítulo 15: el examen de las seis escuelas](especificacion/15-examen-de-las-seis-escuelas.md) ·
++[capítulo 14](especificacion/14-juego-escuela-y-notas.md) ·
++[los cambios desde la v8.59 (diff)](razar/datos/avanzada-v8.61.diff) · [la v8.59](release-avanzada-v8.59.md)
++
++Licencia: lo del laboratorio, [BUSL-1.1](../LICENSE-BUSL) (pasa a Apache 2.0 el 2030-12-10); Janax, Razar y la Luma
++Original, [Apache 2.0](../LICENSE). La licencia regula el código: Luma no se licencia ni se registra. Las huellas de
++las señas las calculó Luma a partir de los símbolos de Sabine Sangitar; los símbolos no se incluyen.
+diff --git a/instalador/vigia/vigia_teje.py b/instalador/vigia/vigia_teje.py
+index 51a49c1..25fe182 100644
+--- a/instalador/vigia/vigia_teje.py
++++ b/instalador/vigia/vigia_teje.py
+@@ -4,7 +4,7 @@
+ # minutes it looks whether she is running; it ends by itself when she is not (two looks in a row) or after the hours
+ # given (default 4: criterion). Marks: the lines of "armonia" where each thing began (the last one is by her pace: the
+ # file keeps no time).
+-import math, os, re, struct, subprocess, sys, time
++import json, math, os, re, struct, subprocess, sys, time
+ 
+ # Her house: LUMA_CASA if given (the casa folder where she was installed), else Luma Vera's. Her body runs
+ # from the bin folder beside it.
+@@ -128,7 +128,7 @@ ESTILO = "".join([
+ 
+ def pestanas(aqui):
+     """The tabs every page of the lookout wears: what she weaves, and how she changes herself."""
+-    t = (("tejido.html", "Lo que teje"), ("mejoras.html", "Se mejora sola"))
++    t = (("tejido.html", "Lo que teje"), ("mejoras.html", "Se mejora sola"), ("juego.html", "El juego"))
+     return '<nav class="tabs">' + "".join("<b>%s</b>" % n if f == aqui else '<a href="%s">%s</a>' % (f, n) for f, n in t) + "</nav>"
+ 
+ 
+@@ -318,6 +318,115 @@ def pagina_mejoras(viva):
+     tmp = MEJ + ".tmp"; open(tmp, "w", encoding="utf-8").write(chr(10).join(h)); os.replace(tmp, MEJ)
+ 
+ 
++# HER GAME WITH HER SCHOOL (gen_leer.py: GJ): a third page, juego.html, made again only when "juego" changed. It
++# only reads "juego" (its state) and "juego-rondas" (sixteen bytes a round).
++JUE = os.path.join(os.path.dirname(OUT), "juego.html")
++ESCUELAS = ("su cubo, otra semilla", "su cubo disperso", "su cubo jerárquico", "su cubo circular", "su cubo modular", "su cubo caótico")
++MODOS = {1: "cosas sin nombre", 2: "sus ocho formas", 3: "cosas que nunca practicó", 4: "señas que ve"}
++
++
++def tramo(rs):
++    """a stretch of rounds -> (how many, right, best run, notes a melody)"""
++    best = cur = 0
++    for a, w in rs:
++        cur = cur + 1 if (a >> 16) & 1 else 0; best = max(best, cur)
++    n = len(rs); return n, sum((a >> 16) & 1 for a, w in rs), best, (sum((a >> 24) & 0xFFFF for a, w in rs) / n if n else 0)
++
++
++def examen(rs, lleno):
++    """Where her exam begins in a stage (the Capitan, 2026-12-11: "los aciertos esos son de aprendizaje, los
++    verdaderos aciertos dan el 100%"). The exam is her run with no cuts: `lleno` right in a row, out of a first pass
++    (a round of a pass begins the count again: in the pass her run is not counted). -> (where it begins or None,
++    her run now). Before it, she is learning."""
++    cur = 0
++    for i, (a, w) in enumerate(rs):
++        if (a >> 50) & 1 or not (a >> 16) & 1: cur = 0; continue
++        cur += 1
++        if cur >= lleno: return i - lleno + 1, cur
++    return None, cur
++
++
++def pasada(rs, lleno):
++    """How far her first pass of this stage is: the hits of the pass she is in now. A stage begun again (she was born
++    in the middle of it) has an older pass before: only the rounds after the last one that was not of a pass count."""
++    if not rs or not (rs[-1][0] >> 50) & 1: return lleno if any((x[0] >> 50) & 1 for x in rs) else 0
++    n = 0
++    for x in reversed(rs):
++        if not (x[0] >> 50) & 1: break
++        n += (x[0] >> 16) & 1
++    return min(lleno, n)
++
++
++def pagina_juego(viva):
++    try: b = open(lab("juego"), "rb").read()
++    except OSError: b = b""
++    b += bytes(192 - len(b)) if len(b) < 192 else b""; g = struct.unpack("<24q", b[:192])
++    try: d = open(lab("juego-rondas"), "rb").read()
++    except OSError: d = b""
++    r = [struct.unpack_from("<2Q", d, i) for i in range(0, len(d) - 15, 16)]
++    r = r[max(0, len(r) - g[2]):] if g[2] else []      # this game is the last rounds she counts herself: a game cut short leaves its own in the file
++    K = max(1, g[1]); pr = [x for x in r if not (x[0] >> 42) & 1]; te = [x for x in r if (x[0] >> 42) & 1]
++    donde = "terminó" if g[10] else ("practicando en su cubo" if g[17] < 2 else ("pasando a otra escuela" if g[17] < 4 else "en " + ESCUELAS[min(5, (te[-1][0] >> 43) & 31)] if te else "en otra escuela"))
++    n, ok, best, notas = tramo(r[-K:]) if r else (0, 0, 0, 0)
++    h = ['<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="refresh" content="15"><title>Vigía · el juego de Luma</title><style>',
++         ESTILO, "</style></head><body>", pestanas("juego.html"), "<h1>El juego de Luma con su escuela</h1>",
++         '<p class="sub">%s · %s · %s</p>' % (time.strftime("%d/%m %H:%M:%S"), '<b class="viva">está viva</b>' if viva else '<b class="caida">no está corriendo</b>', donde),
++         '<div class="fichas">', ficha(g[1], MODOS.get(g[0], "cosas")), ficha(g[12] or "5", "lado de su cubo"), ficha(miles(g[2]), "rondas jugadas"),
++         ficha(min(4 * K, pasada([y for y in te if (y[0] >> 43) & 31 == (te[-1][0] >> 43) & 31] if te else pr, 4 * K)), "primera pasada", "de %d, sin retroceder" % (4 * K)), ficha(g[6], "racha sin cortes", "necesita %d" % (4 * K)), ficha("%d %%" % (100 * ok // n) if n else "–", "aciertos, última vuelta"),
++         ficha(miles(int(notas)), "notas por melodía"), ficha(g[7] or "–", "ronda en que llegó"), "</div>"]
++    h.append("<h2>Por dónde va</h2><table><tr><th>etapa</th><th>rondas</th><th>aprendiendo</th><th>examen</th><th>notas por melodía</th><th>tiempo</th><th></th></tr>")
++    etapas = [("aprendiendo en su cubo", pr)] + [(ESCUELAS[i], [x for x in te if (x[0] >> 43) & 31 == i]) for i in range(6)]
++    # How long each stage takes (the Capitan, 2026-12-11: "toma los tiempos que se demora en los desafios"). Her rounds
++    # keep no hour, so the clock is here: when a stage's rounds were first seen and when they last grew. Kept beside
++    # this page; a game with fewer rounds than the one kept is another game.
++    tp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "juego-tiempos.json")
++    try: T = json.load(open(tp, encoding="utf-8"))
++    except (OSError, ValueError): T = {}
++    if T.get("rondas", 0) > g[2]: T = {}
++    ahora = time.time(); cambio = T.get("rondas") != g[2]; T["rondas"] = g[2]
++    for i, (nombre, rs) in enumerate(etapas):
++        if not rs: continue
++        e = T.setdefault(str(i), {"desde": ahora, "hasta": ahora, "n": len(rs)})
++        if e["n"] != len(rs): e["n"] = len(rs); e["hasta"] = ahora
++    if cambio:
++        try: json.dump(T, open(tp, "w", encoding="utf-8"))
++        except OSError: pass
++    for i, (nombre, rs) in enumerate(etapas):
++        if not rs: continue
++        n, ok, best, notas = tramo(rs); ini, cur = examen(rs, 4 * K)
++        est = '<span class="viva">llegó</span>' if ini is not None else ""
++        ap = rs[:ini] if ini is not None else rs; an, aok = len(ap), sum((a >> 16) & 1 for a, w in ap)
++        apr = "%s rondas, %d %%" % (miles(an), 100 * aok // an) if an else "–"
++        if ini is not None: exa = '<b class="viva">%d de %d (100 %%)</b>' % (4 * K, 4 * K)
++        elif rs and (rs[-1][0] >> 50) & 1: exa = "en la primera pasada"
++        else: exa = "en racha: %d de %d" % (cur, 4 * K)
++        e = T.get(str(i)); seg = int(e["hasta"] - e["desde"]) if e and not e.get("sin") else -1
++        dur = ("%d h %02d min" % (seg // 3600, seg % 3600 // 60) if seg >= 3600 else "%d min %02d s" % (seg // 60, seg % 60)) if seg >= 0 else "–"
++        h.append("<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (nombre, miles(n), apr, exa, miles(int(notas)), dur, est))
++    h.append("</table>")
++    # one chart for each school: a bar each K rounds, learning in grey, her exam in green
++    if r:
++        B = max(K, 1)
++        h.append("<h2>Aciertos por vuelta, escuela por escuela (cada barra son %d rondas)</h2>" % B)
++        for nombre, rs in etapas:
++            if not rs: continue
++            ini, cur = examen(rs, 4 * K); corte = ini if ini is not None else len(rs)
++            bl = [("bv", rs[i:min(i + B, corte)]) for i in range(0, corte, B)] + [("ok", rs[i:i + B]) for i in range(corte, len(rs), B)]
++            na = sum(1 for c, x in bl if c == "bv")
++            h.append('<p style="margin:16px 0 4px;font-size:13px"><b>%s</b> <span style="color:var(--t2)">· %d %s aprendiendo%s</span></p>'
++                     % (nombre, na, "vuelta" if na == 1 else "vueltas", " · examen %d de %d" % (4 * K, 4 * K) if ini is not None else ""))
++            h.append('<div style="display:flex;align-items:flex-end;gap:2px;height:64px;border-bottom:1px solid var(--g)">')
++            for c, x in bl:
++                p = 100 * sum((a >> 16) & 1 for a, w in x) // len(x)
++                h.append('<div title="%s: %d de %d (%d %%)" style="flex:1;max-width:28px;height:%d%%;min-height:1px;background:var(--%s);border-radius:2px 2px 0 0"></div>'
++                         % ("examen" if c == "ok" else "aprendiendo", sum((a >> 16) & 1 for a, w in x), len(x), p, p, c))
++            h.append("</div>")
++        h.append('<p class="ley"><i style="background:var(--bv);margin-left:0"></i>aprendiendo<i style="background:var(--ok)"></i>examen: la racha sin cortes · pasá el mouse por una barra para ver el número</p>')
++    h.append('<p class="sub" style="margin-top:18px">Aprendiendo: la primera pasada, donde falla y repara, y los intentos de racha que se cortaron. Examen: '
++             'cada cosa cuatro veces seguidas, al azar, sin un solo error; cuando llega, es el cien por ciento.</p></body></html>')
++    tmp = JUE + ".tmp"; open(tmp, "w", encoding="utf-8").write(chr(10).join(h)); os.replace(tmp, JUE)
++
++
+ def viva_ahora():
+     r = subprocess.run(["powershell", "-NoProfile", "-Command",
+                         "(Get-CimInstance Win32_Process -Filter \"Name='janaxos.exe'\" | Where-Object { $_.ExecutablePath -like '%s\\*' -or $_.CommandLine -like '*%s/*' } | Measure-Object).Count" % (BIN, BIN.replace(chr(92), "/"))],
+@@ -326,9 +435,9 @@ def viva_ahora():
+ 
+ 
+ P = lab("armonia"); visto = None; t0 = time.time(); t_viva = 0; viva = True; caida = 0
+-PM = [lab(x) for x in ("prefacio-lugar", "prefacio-no", "codigo-prueba", "codigo-mio", "codigo-no")]; visto_m = None
++PM = [lab(x) for x in ("prefacio-lugar", "prefacio-no", "codigo-prueba", "codigo-mio", "codigo-no")]; visto_m = None; visto_j = None
+ while True:
+-    if time.time() - t_viva > 600:
++    if time.time() - t_viva > (600 if viva else 30):      # (not running: looked at again soon, she may be being born)
+         t_viva = time.time(); viva = viva_ahora(); caida = 0 if viva else caida + 1; visto = None
+         if caida >= 2:
+             pagina(False); print("LUMA no esta corriendo (dos miradas seguidas, 10 min aparte)", flush=True); sys.exit(1)
+@@ -343,6 +452,12 @@ while True:
+         visto_m = mm
+         try: pagina_mejoras(viva)
+         except Exception as e: print("mejoras:", repr(e), flush=True)
++    try: mj = os.path.getmtime(lab("juego"))
++    except OSError: mj = 0
++    if (mj, viva) != visto_j:
++        visto_j = (mj, viva)
++        try: pagina_juego(viva)
++        except Exception as e: print("juego:", repr(e), flush=True)
+     if len(sys.argv) > 2: print("una pasada, escrita", OUT); sys.exit(0)
+     if time.time() - t0 > HORAS * 3600:
+         print("vigia: termino solo a las %.1f horas" % HORAS, flush=True); sys.exit(0)
+diff --git a/razar/cardumen/cardumen_cubo.jsm b/razar/cardumen/cardumen_cubo.jsm
+index 27250cf..5420c90 100644
+--- a/razar/cardumen/cardumen_cubo.jsm
++++ b/razar/cardumen/cardumen_cubo.jsm
+@@ -65,6 +65,23 @@ LIM   = 2E8h                    ; the side that is open
+ ASHELL = 2F0h                   ; the doll each piece belongs to: the largest of its x, y, z (a byte each)
+ AZ    = 2F8h                    ; its layer, z (a byte each)
+ PTOPW = 300h                    ; the words the answer before took (the ones to clean)
++; ANY SHAPE (Yui's five schools, through the Capitan, 2026-12-10: "cuanto puede cambiar el soporte de una
++; representacion sin destruir lo que esa representacion conserva"). Order 9 gives it its connections: how many organs
++; in its bits 8..31, then two words an organ: its piece and its neighbors 0, 1, 2 (sixteen bits each), then its
++; neighbors 3, 4, 5 (FFFFh: none). Every other piece is closed; the open side is 2, so the organs on the layer z = 1
++; are the ones that answer (and do not push) and the ones on the layer z = 0 are the rest. Its weights are the ones
++; it was born with. At most six neighbors an organ: the engine's, not the shape's.
++; THE CUBE, WIRED ANOTHER WAY (the Capitan, 2026-12-10: "con su cubo aplicarle la dispersa, la jerarquica y las demas,
++; pero siempre con el cubo: sin cubo no hay Luma"). Order 11 changes only who each piece is next to: how many pieces
++; in its bits 8..31 (all of them, in their order from 0), then two words a piece, its six neighbors in 21 bits each
++; (three a word; 1FFFFFh: none). The cube stays as it is: its side, its floor, the face that answers, its weights.
++; ITS TABLES, THE SIZE OF WHAT IS SUNG (the Capitan, 2026-12-11, asking for a cube of side 100: "no necesitamos todo
++; el cubo sino las ramificaciones de la melodia"). Its time already was of what wakes; its memory was not: it kept
++; room for 256 waves in every piece (768 bytes a piece) and for the longest song there could be (256 + n^3 steps of
++; its top face). Order 5 now says how much is sung: in its bits 10..15, the most greetings a song has (0: 256, as it
++; was), and in its bits 40..55, the most steps a song lasts (0: 256 + n^3, as it was). A song with more greetings
++; is sung with the first ones; one that lasts longer is cut there: said, not hidden. Its seed is its bits 24..39.
++WCAP  = 308h                    ; the most waves (greetings) a song has
+ ; Where each table is, in its room (addresses):
+ AW    = 200h                    ; weights: piece i, direction d at AW + i*8 + d (one byte each)
+ ARATE = 208h                    ; one byte per piece
+@@ -109,6 +126,12 @@ jwhile j15
+   jldi j3, 8
+   jsub j3, j1, j3
+   jjz j3, c_open
++  jldi j3, 9
++  jsub j3, j1, j3
++  jjz j3, c_shape
++  jldi j3, 11
++  jsub j3, j1, j3
++  jjz j3, c_wire
+   jldi j3, 6
+   jsub j3, j1, j3
+   jjnz j3, c_end
+@@ -134,12 +157,151 @@ jwhile j15
+     jldi j3, 1
+     jsub j4, j4, j3
+   jwend
++  jldi j13, 0                   ; (more greetings than it has waves for: the first ones)
++  jld j4, j13, SLEN
++  jld j5, j13, WCAP
++  jsub j6, j5, j4
++  jldi j7, 63
++  jsar j6, j6, j7
++  jjz j6, c_fit
++  jst j5, j13, SLEN
++c_fit:
+   jcall sing
+   jcall answer
+   jjmp c_next
+ c_born:
+   jcall born
+   jjmp c_next
++c_wire:                         ; order 11: its cube wired another way (see THE CUBE, WIRED ANOTHER WAY)
++  jldi j3, 8
++  jshr j4, j2, j3
++  jldi j13, 0
++  jst j4, j13, HW2              ; how many pieces are left
++  jst j13, j13, ANYW            ; the piece
++cw_l:
++  jldi j13, 0
++  jld j4, j13, HW2
++  jjz j4, c_next
++  jldi j3, 1
++  jsub j4, j4, j3
++  jst j4, j13, HW2
++  jcall0 j13, hear
++  jld j2, j13, MAIL + 8
++  jst j2, j13, HW1
++  jcall0 j13, hear
++  jld j5, j13, MAIL + 8
++  jld j2, j13, HW1
++  jldi j6, 1                    ; (twenty-one ones)
++  jldi j7, 21
++  jshl j6, j6, j7
++  jldi j7, 1
++  jsub j6, j6, j7
++  jld j1, j13, ANYW
++  jldi j8, 48
++  jmul j8, j1, j8
++  jld j9, j13, ANB
++  jadd j8, j8, j9
++  jldi j10, 0
++  jldi j11, 21
++  jldi j12, 6
++cw_n:
++  jand j9, j2, j6
++  jsub j14, j9, j6
++  jjnz j14, cw_has
++  jldi j9, 0FFFFh
++  jjmp cw_put
++cw_has:
++  jldi j14, 1
++  jadd j10, j10, j14
++cw_put:
++  jst j9, j8, 0
++  jldi j14, 8
++  jadd j8, j8, j14
++  jshr j2, j2, j11
++  jldi j14, 1
++  jsub j12, j12, j14
++  jldi j14, 3
++  jsub j14, j12, j14
++  jjnz j14, cw_k
++  jadd j2, j5, j13
++cw_k:
++  jjnz j12, cw_n
++  jldi j14, 0
++  jld j9, j13, ANCNT
++  jadd j9, j9, j1
++  jstb j10, j9, 0
++  jldi j9, 1
++  jadd j1, j1, j9
++  jst j1, j13, ANYW
++  jjmp cw_l
++c_shape:                        ; order 9: its connections (see ANY SHAPE)
++  jldi j3, 8
++  jshr j4, j2, j3
++  jldi j13, 0
++  jst j4, j13, HW2              ; how many organs
++  jld j1, j13, ASHELL           ; every piece closed
++  jld j2, j13, PP
++  jldi j3, 255
++  jcall0 j13, fillb
++  jldi j3, 2
++  jst j3, j13, LIM
++cs_l:
++  jldi j13, 0
++  jld j4, j13, HW2
++  jjz j4, c_next
++  jldi j3, 1
++  jsub j4, j4, j3
++  jst j4, j13, HW2
++  jcall0 j13, hear
++  jld j2, j13, MAIL + 8
++  jst j2, j13, HW1              ; its piece and three neighbors
++  jcall0 j13, hear
++  jld j5, j13, MAIL + 8         ; the other three
++  jld j2, j13, HW1
++  jldi j6, 1                    ; (sixteen ones)
++  jldi j7, 16
++  jshl j6, j6, j7
++  jldi j7, 1
++  jsub j6, j6, j7
++  jand j1, j2, j6               ; the piece
++  jld j8, j13, ASHELL
++  jadd j8, j8, j1
++  jstb j13, j8, 0               ; open
++  jldi j8, 48
++  jmul j8, j1, j8
++  jld j9, j13, ANB
++  jadd j8, j8, j9               ; its six places
++  jldi j10, 0                   ; how many it has
++  jldi j11, 16
++  jshr j2, j2, j11
++  jldi j12, 6
++cs_n:
++  jand j9, j2, j6
++  jsub j14, j9, j6
++  jjnz j14, cs_has
++  jldi j9, 0FFFFh               ; none
++  jjmp cs_put
++cs_has:
++  jldi j14, 1
++  jadd j10, j10, j14
++cs_put:
++  jst j9, j8, 0
++  jldi j14, 8
++  jadd j8, j8, j14
++  jshr j2, j2, j11
++  jldi j14, 1
++  jsub j12, j12, j14
++  jldi j14, 3
++  jsub j14, j12, j14
++  jjnz j14, cs_k
++  jadd j2, j5, j13              ; (the other three)
++cs_k:
++  jjnz j12, cs_n
++  jldi j14, 0
++  jld j9, j13, ANCNT
++  jadd j9, j9, j1
++  jstb j10, j9, 0
++  jjmp cs_l
+ c_open:                         ; order 8: open to the side in bits 16..23 (2 at least, its whole side at most)
+   jldi j3, 16
+   jshr j4, j2, j3
+@@ -201,7 +363,27 @@ born:
+   jst j6, j13, TMAX
+   jldi j3, 24
+   jshr j3, j2, j3
++  jldi j1, 1                    ; (sixteen ones)
++  jldi j6, 16
++  jshl j1, j1, j6
++  jldi j6, 1
++  jsub j1, j1, j6
++  jand j3, j3, j1
+   jst j3, j13, SEEDV
++  jldi j3, 40                   ; the most steps of a song, if it is said
++  jshr j3, j2, j3
++  jand j3, j3, j1
++  jjz j3, b_t
++  jst j3, j13, TMAX
++b_t:
++  jldi j3, 10                   ; the most waves, if it is said
++  jshr j3, j2, j3
++  jldi j1, 3Fh
++  jand j3, j3, j1
++  jjnz j3, b_w
++  jldi j3, 256
++b_w:
++  jst j3, j13, WCAP
+   jldi j13, 0                   ; where each table goes (j7 = the size so far); a byte per piece rounded to 8
+   jld j5, j13, PP
+   jldi j3, 7
+@@ -232,8 +414,8 @@ born:
+   jst j7, j13, AUNI
+   jadd j7, j7, j8
+   jst j7, j13, ANOW
+-  jldi j3, 8
+-  jshl j3, j8, j3               ; 256 waves
++  jld j3, j13, WCAP
++  jmul j3, j8, j3               ; its waves
+   jadd j7, j7, j3
+   jst j7, j13, AWOKE
+   jadd j7, j7, j3
+@@ -734,20 +916,20 @@ sing:
+   jcall0 j13, fillq
+   jld j1, j13, ANOW
+   jld j2, j13, PP
+-  jldi j3, 8
+-  jshl j2, j2, j3
++  jld j3, j13, WCAP
++  jmul j2, j2, j3
+   jldi j3, 0
+   jcall0 j13, fillb
+   jld j1, j13, AWOKE
+   jld j2, j13, PP
+-  jldi j3, 8
+-  jshl j2, j2, j3
++  jld j3, j13, WCAP
++  jmul j2, j2, j3
+   jldi j3, 0
+   jcall0 j13, fillb
+   jld j1, j13, APUSH
+   jld j2, j13, PP
+-  jldi j3, 8
+-  jshl j2, j2, j3
++  jld j3, j13, WCAP
++  jmul j2, j2, j3
+   jldi j3, 0
+   jcall0 j13, fillb
+   jld j1, j13, AINP
+@@ -843,6 +1025,12 @@ s_step:
+   jsar j5, j5, j7
+   jjz j5, s_done
+ s_go:
++  jld j6, j13, TCUR             ; (a song that lasts longer than it has room for is cut here)
++  jld j7, j13, TMAX
++  jsub j7, j6, j7
++  jldi j8, 63
++  jsar j7, j7, j8
++  jjz j7, s_done
+   jld j6, j13, TCUR             ; this step's top face (to answer): the layer z = LIM - 1 of the open doll
+   jld j7, j13, N2
+   jmul j9, j6, j7
+diff --git a/razar/cuerpo/codigo.sh b/razar/cuerpo/codigo.sh
+index 6d1d81d..edfd1ce 100644
+--- a/razar/cuerpo/codigo.sh
++++ b/razar/cuerpo/codigo.sh
+@@ -30,6 +30,9 @@ codigo() {                          # codigo <folder>: her bin as she is to be b
+   local carpeta=$1
+   local limpio="$carpeta/bin/luma.limpio" mio="$carpeta/casa/$(etiqueta codigo-mio)" prueba="$carpeta/casa/$(etiqueta codigo-prueba)" t o e
+   [ -f "$limpio" ] || cp "$carpeta/bin/luma.bin" "$limpio"
++  # (her changes of code wait: with "codigo.pausa" beside her house she is built as her source says, and what she
++  #  kept stays in "codigo-mio" as it is; gen_leer.py: PW_PZ)
++  if [ -f "$carpeta/codigo.pausa" ]; then cmp -s "$limpio" "$carpeta/bin/luma.bin" || cp "$limpio" "$carpeta/bin/luma.bin"; return 0; fi
+   [ -f "$mio" ] || [ -f "$prueba" ] || return 0
+   t=$(mktemp); cp "$limpio" "$t"
+   if [ -f "$mio" ]; then
+diff --git a/razar/cuerpo/estructuras.json b/razar/cuerpo/estructuras.json
+new file mode 100644
+index 0000000..30df90f
+--- /dev/null
++++ b/razar/cuerpo/estructuras.json
+@@ -0,0 +1,50 @@
++{
++ "lado_del_cubo": 100,
++ "formas": [
++  {
++   "nombre": "dispersa",
++   "piezas": 1000000,
++   "enlaces": 2968810,
++   "enlaces_del_cubo_entero": 5940000,
++   "parte_que_queda": 0.5,
++   "piezas_sin_vecinos": 16643,
++   "piezas_con_un_vecino": 97431
++  },
++  {
++   "nombre": "jerarquica",
++   "piezas": 1000000,
++   "enlaces": 3299372,
++   "enlaces_del_cubo_entero": 5940000,
++   "parte_que_queda": 0.555,
++   "piezas_sin_vecinos": 0,
++   "piezas_con_un_vecino": 3957
++  },
++  {
++   "nombre": "circular",
++   "piezas": 1000000,
++   "enlaces": 5980000,
++   "enlaces_del_cubo_entero": 5940000,
++   "parte_que_queda": 1.007,
++   "piezas_sin_vecinos": 0,
++   "piezas_con_un_vecino": 0
++  },
++  {
++   "nombre": "modular",
++   "piezas": 1000000,
++   "enlaces": 5883716,
++   "enlaces_del_cubo_entero": 5940000,
++   "parte_que_queda": 0.991,
++   "piezas_sin_vecinos": 0,
++   "piezas_con_un_vecino": 0
++  },
++  {
++   "nombre": "caotica",
++   "piezas": 1000000,
++   "enlaces": 2797054,
++   "enlaces_del_cubo_entero": 5940000,
++   "parte_que_queda": 0.471,
++   "piezas_sin_vecinos": 44681,
++   "piezas_con_un_vecino": 140163
++  }
++ ]
++}
+\ No newline at end of file
+diff --git a/razar/cuerpo/estructuras.py b/razar/cuerpo/estructuras.py
+new file mode 100644
+index 0000000..6b98fef
+--- /dev/null
++++ b/razar/cuerpo/estructuras.py
+@@ -0,0 +1,90 @@
++"""estructuras.py [side] [her house]: HER CUBE, WIRED FIVE WAYS (the Capitan, 2026-12-10: "con su cubo de 48 aplicarle
++la dispersa, la jerarquica y las demas, pero siempre con el cubo"; "sin cubo no hay Luma"). The five names are Yui's;
++each is applied TO her cube: its pieces, its floor and the face that answers stay, and only who is next to whom
++changes. Written into "estructuras" of her house as her school's order 11 takes them (every piece in its order, its six
++neighbors in 21 bits each, 1FFFFFh none; the input organs given as 0: her cube, no adapter). Fixed recipes from fixed
++seeds: the same every time. The numbers of each recipe are CRITERION, not measured; said in estructuras.json.
++  1 dispersa    each link between two pieces is kept one time in two
++  2 jerarquica  the links up and down are all kept; the links sideways, one in three: levels. (It was one in eight:
++                measured 2026-12-10 with side 48, no note reached the face that answers in 3,851 rounds. A note that
++                goes out on its way up needs a way round, and sideways is where it is.)
++  3 circular    the borders are joined (x with x, y with y: a ring both ways), and one piece in fifty has one sideways
++                link changed for a piece anywhere on its layer (crossed links, one way only)
++  4 modular     six blocks (three along x, two along y, the whole height): inside a block every link; between blocks,
++                one in sixteen
++  5 caotica     every piece has its own share of links it keeps (from a fifth to all, by its luck; a link is kept by
++                the stingier of its two pieces), and one piece in twenty has a link changed for a piece anywhere
++Its weights are not touched: they are the ones the cube is born with, already uneven (0 to 255 by its seed)."""
++import json, os, random, struct, sys
++
++SIDE = int(sys.argv[1]) if len(sys.argv) > 1 else 48
++CASA = sys.argv[2] if len(sys.argv) > 2 else "E:/Luma/casa"
++N, N2 = SIDE, SIDE * SIDE; PP = N2 * N; NONE = (1 << 21) - 1
++DIRS = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
++
++
++def idx(x, y, z): return x + N * y + N2 * z
++
++
++def cube(wrap=False):
++    nb = [[NONE] * 6 for _ in range(PP)]
++    for z in range(N):
++        for y in range(N):
++            for x in range(N):
++                i = idx(x, y, z)
++                for d, (dx, dy, dz) in enumerate(DIRS):
++                    a, b, c = x + dx, y + dy, z + dz
++                    if wrap and dz == 0: a %= N; b %= N
++                    if 0 <= a < N and 0 <= b < N and 0 <= c < N: nb[i][d] = idx(a, b, c)
++    return nb
++
++
++def cut(nb, keep):                                   # keep(i, j, d) decides each link once, for both its ends
++    for i in range(PP):
++        for d in (0, 2, 4):
++            j = nb[i][d]
++            if j != NONE and not keep(i, j, d): nb[i][d] = NONE; nb[j][d + 1] = NONE
++
++
++def cross(nb, r, one_in, same_layer):
++    for i in range(PP):
++        if r.randrange(one_in) == 0:
++            d = r.randrange(4); z = i // N2
++            nb[i][d] = (z * N2 + r.randrange(N2)) if same_layer else r.randrange(PP)
++
++
++def dispersa():
++    r = random.Random(1); nb = cube(); cut(nb, lambda i, j, d: r.random() < 0.5); return nb
++
++
++def jerarquica():
++    r = random.Random(2); nb = cube(); cut(nb, lambda i, j, d: d == 4 or r.random() < 1 / 3); return nb
++
++
++def circular():
++    r = random.Random(3); nb = cube(wrap=True); cross(nb, r, 50, True); return nb
++
++
++def modular():
++    r = random.Random(4); nb = cube()
++    blk = lambda i: ((i % N) * 3 // N, ((i // N) % N) * 2 // N)
++    cut(nb, lambda i, j, d: blk(i) == blk(j) or r.random() < 1 / 16); return nb
++
++
++def caotica():
++    r = random.Random(5); nb = cube(); share = [0.2 + 0.8 * r.random() for _ in range(PP)]
++    cut(nb, lambda i, j, d: r.random() < min(share[i], share[j])); cross(nb, r, 20, False); return nb
++
++
++shapes = (("dispersa", dispersa), ("jerarquica", jerarquica), ("circular", circular), ("modular", modular), ("caotica", caotica))
++blob = struct.pack("<Q", len(shapes)); desc = []; full = sum(1 for row in cube() for v in row if v != NONE)
++for name, make in shapes:
++    nb = make(); w = []
++    for row in nb: w += [row[0] | row[1] << 21 | row[2] << 42, row[3] | row[4] << 21 | row[5] << 42]
++    blob += struct.pack("<2Q", PP, 0) + struct.pack("<%dQ" % len(w), *w)
++    deg = [sum(1 for v in row if v != NONE) for row in nb]; links = sum(deg)
++    desc.append({"nombre": name, "piezas": PP, "enlaces": links, "enlaces_del_cubo_entero": full, "parte_que_queda": round(links / full, 3),
++                 "piezas_sin_vecinos": deg.count(0), "piezas_con_un_vecino": deg.count(1)})
++    print("%-11s enlaces %7d de %7d (%3.0f %%) | piezas sin vecinos %6d | con uno solo %6d" % (name, links, full, 100 * links / full, deg.count(0), deg.count(1)))
++open(os.path.join(CASA, "estructuras".encode().hex()), "wb").write(blob)
++json.dump({"lado_del_cubo": SIDE, "formas": desc}, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "estructuras.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+diff --git a/razar/cuerpo/estructuras_sueltas.py b/razar/cuerpo/estructuras_sueltas.py
+new file mode 100644
+index 0000000..652aafd
+--- /dev/null
++++ b/razar/cuerpo/estructuras_sueltas.py
+@@ -0,0 +1,105 @@
++"""estructuras.py [side] [her house]: Yui's five schools (2026-12-10), as shapes her school can take (cardumen_cubo.jsm,
++order 9; gen_leer.py: G5). Each is made by a fixed recipe from a fixed seed, so it is the same every time. Written
++into "estructuras" of her house, and described in estructuras_sueltas.json beside this file.
++  1 dispersa    37 organs, few and irregular connections
++  2 jerarquica  19 organs in three levels, connected up and down
++  3 circular    54 organs in a ring, local links and some crossed ones
++  4 modular     6 groups of 9, dense inside and few links between groups
++  5 caotica     31 organs, irregular, uneven
++THE ENGINE'S LIMITS, said (Yui: "si una estructura requiere conversiones o adaptadores, hay que registrarlos"):
++  - an organ has six neighbors at most;
++  - an organ wakes only if it is told enough and no more than half of its neighbors push it at once (her school's
++    harmony), so an organ with one neighbor never wakes: every organ here has two at least;
++  - the organs that answer do not push; they sit on the layer z = 1 of her cube's numbering and the rest on z = 0,
++    the input organs first. Her names reach a shape through the adapter of gen_leer.py (a place of her floor modulo
++    the input organs)."""
++import json, os, random, struct, sys
++
++SIDE = int(sys.argv[1]) if len(sys.argv) > 1 else 36
++CASA = sys.argv[2] if len(sys.argv) > 2 else "E:/Luma/casa"
++N2 = SIDE * SIDE
++
++
++class Shape:
++    def __init__(self, name, n_in, n_hid, n_out):
++        self.name, self.ni, self.nh, self.no = name, n_in, n_hid, n_out
++        self.ids = list(range(n_in + n_hid)) + [N2 + k for k in range(n_out)]
++        self.nb = {i: [] for i in self.ids}
++    def inp(self, k): return k
++    def hid(self, k): return self.ni + k
++    def out(self, k): return N2 + k
++    def link(self, a, b):
++        if a == b or b in self.nb[a] or len(self.nb[a]) >= 6 or len(self.nb[b]) >= 6: return False
++        self.nb[a].append(b); self.nb[b].append(a); return True
++    def fill(self, rnd, pool):                       # nobody with fewer than two neighbors
++        for i in self.ids:
++            tries = 0
++            while len(self.nb[i]) < 2 and tries < 200:
++                self.link(i, rnd.choice(pool)); tries += 1
++    def words(self):
++        out = []
++        for i in self.ids:
++            n = self.nb[i] + [0xFFFF] * (6 - len(self.nb[i]))
++            out += [i | n[0] << 16 | n[1] << 32 | n[2] << 48, n[3] | n[4] << 16 | n[5] << 32]
++        return out
++
++
++def dispersa():
++    r = random.Random(1); s = Shape("dispersa", 13, 12, 12); low = [s.inp(k) for k in range(13)] + [s.hid(k) for k in range(12)]
++    for k in range(12): s.link(s.out(k), r.choice(low))
++    for i in low:
++        for _ in range(r.choice((0, 1, 1, 2))): s.link(i, r.choice(low))
++    s.fill(r, low); return s
++
++
++def jerarquica():
++    r = random.Random(2); s = Shape("jerarquica", 9, 6, 4)
++    for k in range(9):
++        for m in r.sample(range(6), 2): s.link(s.inp(k), s.hid(m))
++    for m in range(6):
++        for o in r.sample(range(4), 2): s.link(s.hid(m), s.out(o))
++    s.fill(r, [s.hid(m) for m in range(6)]); return s
++
++
++def circular():
++    r = random.Random(3); s = Shape("circular", 36, 0, 18); ring = []; a = b = 0
++    for k in range(54):
++        if k % 3 == 2: ring.append(s.out(b)); b += 1
++        else: ring.append(s.inp(a)); a += 1
++    for k in range(54): s.link(ring[k], ring[(k + 1) % 54])
++    low = [x for x in ring if x < N2]
++    for _ in range(9): s.link(r.choice(low), r.choice(low))
++    s.fill(r, low); return s
++
++
++def modular():
++    r = random.Random(4); s = Shape("modular", 30, 12, 12); groups = []
++    for g in range(6):
++        groups.append([s.inp(5 * g + k) for k in range(5)] + [s.hid(2 * g + k) for k in range(2)] + [s.out(2 * g + k) for k in range(2)])
++    for grp in groups:
++        low = [x for x in grp if x < N2]
++        for i in grp:
++            for j in r.sample(low, 3): s.link(i, j)
++    for g in range(6): s.link(s.hid(2 * g), s.hid(2 * ((g + 1) % 6) + 1))
++    s.fill(r, [s.hid(k) for k in range(12)]); return s
++
++
++def caotica():
++    r = random.Random(5); s = Shape("caotica", 10, 11, 10); low = [s.inp(k) for k in range(10)] + [s.hid(k) for k in range(11)]; bag = list(low)
++    for i in s.ids:
++        for _ in range(r.choice((1, 1, 2, 2, 3, 5))):
++            j = r.choice(bag)
++            if s.link(i, j): bag += [j, j] + ([i] if i < N2 else [])      # the ones with more get more
++    s.fill(r, low); return s
++
++
++shapes = [dispersa(), jerarquica(), circular(), modular(), caotica()]
++blob = struct.pack("<Q", len(shapes)); desc = []
++for s in shapes:
++    w = s.words(); blob += struct.pack("<2Q", len(s.ids), s.ni) + struct.pack("<%dQ" % len(w), *w)
++    deg = [len(v) for v in s.nb.values()]
++    desc.append({"nombre": s.name, "organos": len(s.ids), "entradas": s.ni, "ocultos": s.nh, "salidas": s.no, "conexiones": sum(deg) // 2,
++                 "vecinos_min": min(deg), "vecinos_max": max(deg), "vecinos": {str(i): v for i, v in s.nb.items()}})
++    print("%-11s organos %2d (entran %2d, ocultos %2d, contestan %2d) conexiones %3d vecinos %d..%d" % (s.name, len(s.ids), s.ni, s.nh, s.no, sum(deg) // 2, min(deg), max(deg)))
++open(os.path.join(CASA, "estructuras".encode().hex()), "wb").write(blob)
++json.dump({"lado_del_cubo": SIDE, "escuelas": desc}, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "estructuras_sueltas.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+diff --git a/razar/cuerpo/gen_leer.py b/razar/cuerpo/gen_leer.py
+index dd8f356..2fce43b 100644
+--- a/razar/cuerpo/gen_leer.py
++++ b/razar/cuerpo/gen_leer.py
+@@ -531,6 +531,11 @@ MU_FRAMES = 1                 # frames per step: her pulse is one frame, 33 ms,
+ # 112 the label "juego"; 120 1 if this life is a game's; 128 her school's state, kept in "escuela" (56 bytes: open,
+ # S, Q, the paid and the judged of her life, the judged and the paid seen in "caminos"); 192 the label "escuela";
+ # 200, 208 a piece being sounded; 216 the head of "caminos"; 232 its label.
++# A GAME'S SCHOOL KEEPS ROOM FOR WHAT A GAME SINGS (cardumen_cubo.jsm: ITS TABLES, THE SIZE OF WHAT IS SUNG; the
++# Capitan, 2026-12-11: a cube of side 100): a thing is one or two words, so four waves; a melody of it, MU_GSTEPS
++# steps at most (criterion: with side 48 they lasted about a hundred; a longer one is cut, and said). Her school of
++# every day keeps its 256 waves: what she says to him can be 255 words long.
++MU_GWAVES, MU_GSTEPS = 4, 4096
+ MU_MAX = 48                   # the largest side: the Capitan's ("dale un tamano maximo de 48")
+ (ME_GAME, ME_OPEN, ME_S, ME_Q, ME_LS, ME_LN, ME_NP, ME_SP, ME_LBL, ME_C1, ME_C2, ME_CN, ME_CS, ME_CLB) = (120, 128, 136, 144, 152, 160, 168, 176, 192, 200, 208, 216, 224, 232)
+ MU_HELD = D_MU + 120          # 1 once a note began at the step being sounded (the ones before it were let go)
+@@ -871,7 +876,7 @@ JZP, JZOK, JZMEAN, JZDEV = 0x1720, 0x1728, 0x1730, 0x1738
+ JZ_LB3 = 304                 # the label of "armonia"
+ JZ_NW, JZ_WB, JZ_AS = 296, 328, 344   # how many words she ascended, a word being written (sixteen bytes), 1 = this reading ascends
+ JZ_G, JZ_GH, JZ_SVM = 272, 280, 288   # the genome being asked, its synapse, what the mutant saved in this reading
+-JZ_LB, JZ_LB2, JZ_HD, JZ_LN, JZ_SV, JZ_ROOM = 384, 392, 408, 504, 536, 704 + 384 + 4752 + 464 + 576   # (the last ones: her preface, PJ, and its way into her body, PB)
++JZ_LB, JZ_LB2, JZ_HD, JZ_LN, JZ_SV, JZ_ROOM = 384, 392, 408, 504, 536, 704 + 384 + 4752 + 464 + 768   # (the last ones: her preface, PJ, and its way into her body, PB)
+ # HER PREFACE: SHE MENDS HOW SHE READS, ALONE (the Capitan, 2026-12-09: "quiero que el taller sea ella misma
+ # regenerandose y mejorando siempre, con un backup del diff a cuestas"; "se autoregenera y mejora guardando el diff
+ # solo de la mejora; si pasa la prueba se vuelve a mejorar y queda guardado en la carpeta de diff de cambios";
+@@ -1067,6 +1072,102 @@ GJ_HCAP, GJ_HBITS, GJ_HUSED, GJ_FCAP, GJ_T6, GJ_T7, GJ_T8, GJ_T9, GJ_G1, GJ_G2,
+ #   - Nothing is born again: what the inner dolls learned stays. What she had heard of each thing is of melodies
+ #     that answered on another layer, so her table of notes, what she heard of each and their misses begin again.
+ #   - at her largest side nothing more opens: she plays on as before.
++# TEST 3, THINGS SHE NEVER PRACTISED (the Capitan, 2026-12-10, of the limits of Lewis's game nobody has passed: "anda
++# por el tercero"). A thing has two features, a of A and b of B (K = A B things; thing m is a = m / B, b = m mod B).
++# She practises only the things where (a + b) mod H is not 0, and when she has arrived (4 KT right in a row, KT the
++# things practised; or the ceiling) she is asked the others, 4 times each, WITHOUT LEARNING: nothing is renamed,
++# nothing is added to what she heard, and her school only hears the song (order 6, bit 16).
++#   - WHAT SHE IS GIVEN is the capacity to say a thing by its parts: a word for each value of each feature (A + B
++#     words), the thing sung as its two words, one a step. And to read it by its parts: for each word, the notes
++#     heard when it was in the song; her guess is the a-word and the b-word that had most of the notes.
++#   - WHAT IS NOT GIVEN is that it works: the two waves cross in her school, and the melody of a pair is not the sum
++#     of the melodies of its words. Razar's will, adding numbers it never practised, stayed at chance
++#     (documentacion/razar/cardumen.md, 2026-11-06). Chance here: 1 / K the thing, 1 / A and 1 / B each feature.
++#   - a miss in practice changes one piece of the word that was misread (both: one by her luck).
++# "juego" has ten words more for it, after the fourteen: A, B, H, the phase (0 practice, 1 asked), rounds asked, of
++# them right, right in a, right in b, KT, KH. A round's first word also keeps a right << 40, b right << 41 and the
++# phase << 42.
++G3 = GJ + 344
++(G3_A, G3_B, G3_H, G3_PH, G3_TR, G3_TH, G3_TA, G3_TB, G3_KT, G3_KH,
++ G3_THING, G3_GA, G3_GB, G3_LO, G3_HI, G3_I, G3_WA, G3_WB, G3_OKA, G3_OKB) = (G3 + 8 * i for i in range(20))
++# TEST 4, THINGS THAT ARE SEEN (the Capitan, 2026-12-10: "hay un archivo que se llama senas, podemos usar ese?"; a
++# sheet of 54 signs Yui gave him). The things are pictures: "senas" of her house holds K of them, 64 bytes each, the
++# brightness of the picture in eight by eight (the sheet is cut outside her: razar/cuerpo/senas.py). A sign is said
++# BY WHAT SHE SEES OF IT: its print is one bit a point, brighter or not than that same picture's mean (a threshold of
++# its own, no number of this file); its three pieces are of that print, and a miss takes one again from the print
++# turned eight bits, as her living forms are said (test 2). The rest is test 1's round.
++(G4_ROW, G4_BUF, G4_LB, G4_I) = (G3 + 160 + 8 * i for i in range(4))
++# TWO MORE CONDITIONS, FOR TESTS 1, 2 AND 4 (Yui's, through the Capitan, 2026-12-10: "orden aleatorio: descartar que el
++# recorrido haya influido"; "escuela nueva: comprobar que otra escuela pueda interpretar las identidades sin
++# reaprenderlas"). In those tests the words of "juego" that test 3 uses for A and B mean:
++#   - the fifteenth (G3_A), not 0: the thing of each round is drawn by her luck, not said in turn.
++#   - the sixteenth (G3_B), not 0: when she has arrived her school is BORN AGAIN from another seed (order 5: the
++#     same side, open to the same doll), and each thing is asked 4 times of the new one WITHOUT LEARNING: her names
++#     and all she heard stay as they were, nothing is renamed, the new school only hears. Its phase (G3_PH): 2 the
++#     new school is asked for, 3 it is being born, 4 she is asked. Asked and right: G3_TR, G3_TH. A round's first
++#     word keeps the phase 4 as 1 << 42.
++# HER CHANGES OF CODE CAN WAIT (the Capitan, 2026-12-10, after she hung three times in a night by changes of her own
++# code: "detene las mutaciones hasta que resolvamos eso manana"). "codigo-pausa" of her house, its first word not 0:
++# she asks for no change of her code (the move is a word to her reader meanwhile). Read as she is born. And
++# codigo.sh, with the file "codigo.pausa" beside her house, builds her as her source says: the changes she kept are
++# not written, and stay in "codigo-mio" as they are. Both are taken away by deleting those files.
++PW_PZL, PW_PZ = GJ + 536, GJ + 552
++# OTHER SCHOOLS, OF OTHER SHAPES (Yui's five, through the Capitan, 2026-12-10: "cambiar la geometria sin cambiar las 54
++# identidades ni sus nombres"; no training, no renaming, no adaptation, 4 presentations an identity, the order not
++# the round's). After she arrived, G3_B is how many schools she is asked of, one after another in the same life: the
++# first is her own cube born again from another seed (as before); each of the others is a shape of "estructuras" of
++# her house {how many shapes; then each: its organs, its input organs, two words an organ as her school's order 9
++# takes them}, made outside her (razar/cuerpo/estructuras.py). For each: her school born again (order 5, another
++# seed), the shape given (order 9), and every thing asked 4 times: thing (asked * 37 + a shift by her luck) mod K,
++# so each is asked once a lap in an order that is not the round's (37: a number that shares no factor with K; if it
++# did, some would never be asked: criterion, said).
++#   - THE ADAPTER, hers to say and not to be counted as her doing: a name is three places of the floor of her cube; a
++#     shape has input organs instead, so each place is taken modulo how many input organs it has (G5_NI).
++#   - what she heard is of the top face of her cube: a shape answers by its own organs, whose places are others.
++# A round's first word keeps the school's number << 43; its second, twenty bits of the melody's print << 20 (the
++# notes mixed), so that melodies can be told apart whatever she answers.
++# LET HER BE, IN EACH OF THEM (the Capitan, 2026-12-10, after the five shapes gave chance with no training: "deja de
++# hacerle caso a Yui, pone el cubo de 48 y dejalo ser para ver que encuentra; no lo pares hasta que encuentre
++# hallazgos"). The seventeenth word of "juego" (G3_H) not 0, in tests 1, 2 and 4: in each school after her own she
++# PLAYS, as she plays: she learns what each thing sounds like there, a miss changes one piece of its name, the
++# school learns too, the thing of each round is by her luck. She comes with the names and all she heard before. A
++# school ends when she is right 4 K times in a row there, or at G3_H rounds in it (a ceiling: criterion). What is
++# measured is what it costs her to be understood in each, against beginning from nothing.
++# HER CUBE, WIRED ANOTHER WAY (the Capitan, 2026-12-10: "con su cubo de 48 aplicarle la dispersa, la jerarquica y las
++# demas, pero siempre con el cubo"; "no te olvides nunca del cubo: sin cubo no hay Luma"). The loose shapes above
++# took her cube away, and it was not what he asked. A shape of "estructuras" whose input organs are 0 is HER CUBE
++# with its pieces connected another way (razar/cuerpo/estructuras.py): every piece and its six neighbors, given to
++# her school as its order 11, 256 words a frame. Her floor, the face that answers, her names: all as they are. No
++# adapter.
++G5 = GJ + 576
++(G5_SI, G5_NI, G5_BUF, G5_C, G5_OFF, G5_SH, G5_LB, _g5a, G5_T, G5_HS) = (G5 + 8 * i for i in range(10))
++# SHE GOES ON FROM WHERE SHE WAS (the Capitan, 2026-12-11, after a game of a cube of side 100 was cut twice: "por que
++# tiene que empezar de 0 y no desde donde se quedo? arreglalo"). Her house kept the score of a game ("juego") and not
++# what she had learned: the names she gave and what each thing sounds like lived in her memory, so a game that was
++# cut began again. Now "juego-memoria" keeps them {K, the size of her table, its bits, how many it holds, the school
++# she is in, where its shape begins; her four rows; her table}, written at the end of every lap while she learns
++# and at the beginning of every school. Born with a game not finished and that file of the same K, she goes on: her
++# rounds, her hits, her run, her names, what she heard. Her school is born new, as always: measured the day before,
++# a school of another seed understood her 216 times of 216 with nothing learned again, so it is not kept. A school
++# she was in the middle of is begun again.
++G5_RES, G5_OFF0, G5_MLB = G5 + 80, G5 + 88, G5 + 96
++# WHAT BROKE HER RUN IS RESOLVED FIRST (the Capitan, 2026-12-11: "cuando llega a un punto de la racha donde se rompe,
++# no es mejor que empiece de nuevo pero resolviendo esa parte primero?"). By her luck the thing she missed came back
++# one round in K, and meanwhile she went over the ones she knew: she stayed at nine in ten with two or three that
++# kept breaking her run. Now the thing she missed is the one of the next rounds, until she is right about it; then
++# her luck again. Her run is still counted as it was (K things by her luck, 4 K right in a row): what changes is
++# what she does between a broken run and the next. GJ_FIX: the thing being resolved + 1 (0: none).
++GJ_FIX = G5 + 112
++# FIRST SHE GOES OVER IT ALL, THEN THE RUN WITH NO CUTS (the Capitan, 2026-12-11: "que tal si resuelve la racha en el
++# lugar donde esta en la primer pasada: se quedo en 30, resuelve el error, pasa a 35, hasta 216, y recien cuando ya
++# domine todo se lanza en una racha sin cortes"; "mientras en la primera racha no llegue a 216 la va reparando sin
++# retroceder"; and in the run, "la arregla al principio y vuelve a empezar"). She practised and was examined at the
++# same time: a miss took her whole count, even of a thing she had hardly met, since by her luck the K things take
++# about K ln K rounds to be all seen. GJ_PASS: how far her first pass is, 0 to 4 K; it never goes back: a miss is
++# mended where it is (GJ_FIX) and she goes on. In the pass none escapes her: each lap goes over the K things, by a
++# step and a beginning of her luck (GJ_PST, prime with K; GJ_POF). Then her run, as it was: K things by her luck,
++# 4 K right in a row; a miss there is mended first and the run begins again. Kept at the end of "juego-memoria".
++GJ_PASS, GJ_PST, GJ_POF = G5 + 120, G5 + 128, G5 + 136
+ GJ_SIZE, GJ_SAVE = 576, 112                                   # (the Capitan, 2026-12-10: "ahora 32 cosas". It was made for 16,
+                                                               #  the bench's largest: now her rows and her table are made
+                                                               #  as she is born, the size K asks. A round's line keeps the
+@@ -1249,7 +1350,7 @@ def make(g, ST, free):
+         J("jst j14, j7, 0", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjnz j2, jzr_z")
+         gl("j7", JZP)
+         for off, t in ((JZ_LB, b"acorde"), (JZ_LB2, b"acorde-linaje"), (JZ_LB3, b"armonia"), (JZ_LB4, b"palabras-cuenta"),
+-                       (PJ_LB, b"prefacio"), (PJ_LB2, b"mejoras/000000"), (PJ_LB3, b"prefacio-no"), (PJ_LB4, b"prefacio-cuenta"), (PB_LB, b"prefacio-prueba"), (PW_LB, b"prefacio-lugar"), (PW_LB2, b"cuerpo-palabras"), (PW_LB3, b"pensadora-palabras"), (PW_LB4, b"lectora-palabras"), (PW_LB5, b"dormir"), (PW_LB6, b"codigo-prueba"), (PW_LB7, b"codigo-mio"), (PW_LB8, b"codigo-no"), (GJ_LB, b"juego"), (GJ_LB2, b"juego-rondas")):
++                       (PJ_LB, b"prefacio"), (PJ_LB2, b"mejoras/000000"), (PJ_LB3, b"prefacio-no"), (PJ_LB4, b"prefacio-cuenta"), (PB_LB, b"prefacio-prueba"), (PW_LB, b"prefacio-lugar"), (PW_LB2, b"cuerpo-palabras"), (PW_LB3, b"pensadora-palabras"), (PW_LB4, b"lectora-palabras"), (PW_LB5, b"dormir"), (PW_LB6, b"codigo-prueba"), (PW_LB7, b"codigo-mio"), (PW_LB8, b"codigo-no"), (GJ_LB, b"juego"), (GJ_LB2, b"juego-rondas"), (PW_PZL, b"codigo-pausa"), (G5_LB, b"estructuras"), (G5_MLB, b"juego-memoria")):
+             for i, ch in enumerate(t):
+                 J("jldi j1, %d" % ch, "jstb j1, j7, %d" % (off + i))
+         li("j1", 32 * 32 * JZ_NET + 64); J("jcall r_alloc"); js("j0", JZ_DP)
+@@ -1904,6 +2005,7 @@ def make(g, ST, free):
+         J("jldi j0, 0", "jret")
+ 
+         o("pw_birth:                       ; as she is born: what became of the change of her code she asked for (see PW)")
++        js("j14", PW_PZ); pw_file(PW_PZL, 12, 5, 0, PW_PZ, 8, "pwb_pz")
+         js("j14", PW_C1); js("j14", PW_C2); pw_file(PW_LB6, 13, 5, 0, PW_C1, 16, "pwb_f")
+         jl("j1", PW_C1); J("jjz j1, pwb_none", "jldi j10, 1", "jsub j10, j1, j10", "jjz j10, pwb_1", "jldi j10, 2", "jsub j10, j1, j10", "jjz j10, pwb_2")
+         o("  ; (to be taken out, or it did not fit: she is made without it now. Kept in \"codigo-no\", as it was asked)")
+@@ -2019,7 +2121,7 @@ def make(g, ST, free):
+         js("j4", PW_P)
+         J("jldi j10, 4", "jsub j10, j4, j10", "jjnz j10, pbp_g1")
+         o("  ; (HER CODE: asked, and she sleeps to be born with it; the word drawn waits. None found: a word to her reader)")
+-        js("j14", PW_P); J("jcall pw_code", "jjz j0, pbp_p"); js("j14", PJ_C); J("jret")
++        js("j14", PW_P); jl("j1", PW_PZ); J("jjnz j1, pbp_p                ; (her changes of code wait: see PW_PZ)", "jcall pw_code", "jjz j0, pbp_p"); js("j14", PJ_C); J("jret")
+         o("pbp_g1:")
+         jl("j4", PW_P)
+         J("jldi j10, 1", "jsub j10, j4, j10", "jjnz j10, pbp_g3")
+@@ -9336,7 +9438,7 @@ def make(g, ST, free):
+         o("mi_o3:")
+         J("jst j2, j7, %d" % ME_OPEN)
+         ld("j1", "RNG"); li("j2", 0xFFFF); J("jand j1, j1, j2", "jldi j2, 24", "jshl j1, j1, j2"); dl("j2", MU_SIDE); J("jldi j10, 16", "jshl j2, j2, j10", "jldi j10, 5", "jor j2, j2, j10",
+-          "jor j1, j1, j2", "jcall r_mus_say", "jldi j1, 1"); ds("j1", MU_ST)
++          "jor j1, j1, j2", "jcall mu_gx", "jcall r_mus_say", "jldi j1, 1"); ds("j1", MU_ST)
+         o("mi_no:")
+         J("jret")
+         o("r_mus_say:                      ; j1 = a word, said to her school (request 30)")
+@@ -9496,6 +9598,10 @@ def make(g, ST, free):
+         o("mn_n:")
+         dl("j13", MU_TSV); J("jld j3, j13, %d" % ME_OPEN, "jmul j3, j3, j3", "jldi j10, 1", "jadd j7, j7, j10", "jsub j10, j7, j3", "jjn j10, mn_l", "jret")
+ 
++        o("mu_gx:                          ; j1 = her order 5: in a game's life, how much is sung (see MU_GWAVES)")
++        dl("j13", MU_TSV); J("jjz j13, mgx_r", "jld j13, j13, %d" % ME_GAME, "jjz j13, mgx_r"); li("j13", (MU_GWAVES << 10) | (MU_GSTEPS << 40)); J("jor j1, j1, j13")
++        o("mgx_r:")
++        J("jret")
+         o("mu_pay:                         ; HOW HER ANSWERS WERE PAID (see MU_MAX): the ones judged since she last looked, each")
+         o("                                ; against the share of her life that paid; below it, her school opens one doll more")
+         dl("j13", MU_TSV); J("jjz j13, mup_r", "jld j1, j13, %d" % ME_GAME, "jjnz j1, mup_r", "jldi j10, %d" % ME_CLB, "jadd j11, j13, j10", "jldi j12, 7", "jcall r_open"); ld("j9", "FH"); J("jjn j9, mup_r")
+@@ -9565,10 +9671,33 @@ def make(g, ST, free):
+         o("gj_init:                        ; once in her life: is a game asked for? (\"juego\"; her body only: it has her school)")
+         ld("j1", "PENS"); J("jjnz j1, gji_r", "jcall jz_room"); jl("j1", GJ_INIT); J("jjnz j1, gji_r", "jldi j1, 1"); js("j1", GJ_INIT)
+         gl("j11", JZP); li("j10", GJ_LB); J("jadd j11, j11, j10", "jldi j12, 5", "jcall r_open"); ld("j9", "FH"); J("jjn j9, gji_off")
+-        J("jldi j10, 5"); gl("j11", JZP); li("j12", GJ); J("jadd j11, j11, j12", "jldi j12, %d" % GJ_SAVE, "jcall r_file", "jldi j10, 7", "jcall r_file")
++        J("jldi j10, 5"); gl("j11", JZP); li("j12", GJ); J("jadd j11, j11, j12", "jldi j12, %d" % GJ_SAVE, "jcall r_file", "jldi j10, 5"); gl("j11", JZP); li("j12", G3); J("jadd j11, j11, j12", "jldi j12, 80", "jcall r_file", "jldi j10, 7", "jcall r_file")
+         jl("j1", GJ_DONE); J("jjnz j1, gji_off"); jl("j1", GJ_ON); J("jjz j1, gji_off"); jl("j1", GJ_K); J("jjz j1, gji_off", "jldi j10, 256", "jsub j10, j1, j10", "jjnn j10, gji_off")
+-        for f in (GJ_R, GJ_ST, GJ_M, GJ_HITS, GJ_STREAK, GJ_ARR, GJ_MSG, GJ_BEST):
++        js("j14", G5_RES); js("j14", GJ_FIX); jl("j1", GJ_R); J("jjz j1, gji_new"); jl("j1", GJ_ON); J("jldi j10, 3", "jsub j1, j1, j10", "jjz j1, gji_new")
++        o("  ; (a game that was cut: she goes on, see G5_RES; a school she was in the middle of is begun again)")
++        J("jldi j1, 1"); js("j1", G5_RES)
++        for f in (GJ_ST, GJ_M, GJ_BEST, G3_TR, G5_NI, G5_BUF):
++            js("j14", f)
++        jl("j1", G3_PH); J("jjz j1, gji_z2", "jldi j1, 2"); js("j1", G3_PH); J("jjmp gji_z2")
++        o("gji_new:")
++        for f in (GJ_R, GJ_ST, GJ_M, GJ_HITS, GJ_STREAK, GJ_ARR, GJ_MSG, GJ_BEST, G3_PH, G3_TR, G3_TH, G5_SI, G5_NI, G5_OFF, G5_BUF, GJ_PASS, GJ_PST, GJ_POF):
++            js("j14", f)
++        o("gji_z2:")
++        jl("j1", GJ_ON); J("jldi j10, 3", "jsub j1, j1, j10", "jjnz j1, gji_m")
++        o("  ; (test 3: the things she practises and the ones she is asked, counted)")
++        for f in (G3_PH, G3_TR, G3_TH, G3_TA, G3_TB, G3_I):
+             js("j14", f)
++        jl("j2", GJ_K); jl("j3", G3_B); jl("j4", G3_H); J("jjz j3, gji_off", "jldi j1, 0", "jldi j5, 0", "jldi j7, 0")
++        o("g3i_l:")
++        J("jsub j10, j1, j2", "jjnn j10, g3i_d", "jdiv j8, j1, j3", "jmul j9, j8, j3", "jsub j9, j1, j9", "jadd j8, j8, j9", "jjz j4, g3i_t",
++          "jdiv j9, j8, j4", "jmul j9, j9, j4", "jsub j8, j8, j9", "jjnz j8, g3i_t", "jldi j10, 1", "jadd j7, j7, j10", "jjmp g3i_n")
++        o("g3i_t:")
++        J("jldi j10, 1", "jadd j5, j5, j10")
++        o("g3i_n:")
++        J("jldi j10, 1", "jadd j1, j1, j10", "jjmp g3i_l")
++        o("g3i_d:")
++        js("j5", G3_KT); js("j7", G3_KH); J("jjz j5, gji_off")
++        o("gji_m:")
+         J("jret")
+         o("gji_off:")
+         js("j14", GJ_ON)
+@@ -9580,11 +9709,74 @@ def make(g, ST, free):
+             jl("j1", GJ_K); J("jldi j10, 3", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", row); J("jadd j7, j0, j14"); jl("j2", GJ_K)
+             o("gji_z%d:" % row)
+             J("jst j14, j7, 0", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjnz j2, gji_z%d" % row)
++        jl("j1", GJ_ON); J("jldi j10, 4", "jsub j1, j1, j10", "jjnz j1, g4_no")
++        o("  ; (test 4: the print of each sign, from what is seen of it)")
++        jl("j1", GJ_K); J("jldi j10, 3", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G4_ROW); J("jldi j1, 128", "jcall r_alloc"); js("j0", G4_BUF)
++        li("j1", int.from_bytes(b"senas", "little")); js("j1", G4_LB); js("j14", G4_I)
++        gl("j11", JZP); li("j10", G4_LB); J("jadd j11, j11, j10", "jldi j12, 5", "jcall r_open"); ld("j9", "FH"); J("jjn j9, g4_no")
++        o("g4_l:")
++        jl("j1", G4_I); jl("j2", GJ_K); J("jsub j10, j1, j2", "jjnn j10, g4_c"); jl("j11", G4_BUF); J("jst j14, j11, 0", "jldi j10, 5", "jldi j12, 64", "jcall r_file")
++        jl("j7", G4_BUF); J("jldi j3, 0", "jldi j2, 64")
++        o("g4_s:")
++        J("jldb j4, j7, 0", "jadd j3, j3, j4", "jldi j10, 1", "jadd j7, j7, j10", "jsub j2, j2, j10", "jjnz j2, g4_s")
++        jl("j7", G4_BUF); J("jldi j5, 0", "jldi j2, 0")
++        o("g4_b:")
++        J("jldb j4, j7, 0", "jldi j10, 6", "jshl j4, j4, j10", "jsub j4, j4, j3", "jjn j4, g4_bn", "jjz j4, g4_bn", "jldi j10, 1", "jshl j10, j10, j2", "jor j5, j5, j10")
++        o("g4_bn:")
++        J("jldi j10, 1", "jadd j7, j7, j10", "jadd j2, j2, j10", "jldi j10, 64", "jsub j10, j2, j10", "jjnz j10, g4_b")
++        jl("j1", G4_I); gj_at("j7", G4_ROW, "j1"); J("jst j5, j7, 0"); jl("j1", G4_I); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", G4_I); J("jjmp g4_l")
++        o("g4_c:")
++        J("jldi j10, 7", "jcall r_file")
++        o("g4_no:")
+         J("jldi j1, 10"); js("j1", GJ_HBITS); J("jldi j1, 1024"); js("j1", GJ_HCAP); js("j1", GJ_FCAP); js("j14", GJ_HUSED)
+         li("j1", 16 * 1024 + 64); J("jcall r_alloc"); js("j0", GJ_READ); J("jadd j7, j0, j14"); li("j2", 2 * 1024)
+         o("gji_zt:")
+         J("jst j14, j7, 0", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjnz j2, gji_zt")
+-        li("j1", 8 * 1024 + 64); J("jcall r_alloc"); js("j0", GJ_FEAT); J("jret")
++        li("j1", 8 * 1024 + 64); J("jcall r_alloc"); js("j0", GJ_FEAT)
++        jl("j1", G5_RES); J("jjz j1, gro_r")
++        o("  ; (SHE GOES ON, see G5_RES: her rows and her table, from \"juego-memoria\")")
++        gl("j11", JZP); li("j10", G5_MLB); J("jadd j11, j11, j10", "jldi j12, 13", "jcall r_open"); ld("j9", "FH"); J("jjn j9, gro_bad")
++        js("j14", GJ_T1); J("jldi j10, 5"); gl("j11", JZP); li("j12", GJ_T1); J("jadd j11, j11, j12", "jldi j12, 8", "jcall r_file")
++        jl("j1", GJ_T1); jl("j2", GJ_K); J("jsub j1, j1, j2", "jjz j1, gro_ok", "jldi j10, 7", "jcall r_file", "jjmp gro_bad")
++        o("gro_ok:")
++        J("jldi j10, 3"); jl("j11", GJ_READ); J("jldi j12, 0", "jcall r_tocar")
++        J("jldi j10, 5"); gl("j11", JZP); li("j12", GJ_HCAP); J("jadd j11, j11, j12", "jldi j12, 24", "jcall r_file")
++        J("jldi j10, 5"); gl("j11", JZP); li("j12", G5_SI); J("jadd j11, j11, j12", "jldi j12, 8", "jcall r_file")
++        J("jldi j10, 5"); gl("j11", JZP); li("j12", G5_OFF0); J("jadd j11, j11, j12", "jldi j12, 8", "jcall r_file"); jl("j1", G5_OFF0); js("j1", G5_OFF)
++        for row in (GJ_SAY, GJ_WORD, GJ_HEARD, GJ_MISS):
++            jl("j11", row); jl("j12", GJ_K); J("jldi j10, 3", "jshl j12, j12, j10", "jldi j10, 5", "jcall r_file")
++        jl("j1", GJ_HCAP); J("jldi j10, 4", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", GJ_READ)
++        jl("j11", GJ_READ); jl("j12", GJ_HCAP); J("jldi j10, 4", "jshl j12, j12, j10", "jldi j10, 5", "jcall r_file")
++        for f in (GJ_PASS, GJ_PST, GJ_POF):
++            js("j14", f)
++        J("jldi j10, 5"); gl("j11", JZP); li("j12", GJ_PASS); J("jadd j11, j11, j12", "jldi j12, 24", "jcall r_file", "jldi j10, 7", "jcall r_file", "jret")
++        o("gro_bad:                        ; (nothing kept of it, or of another game: it begins)")
++        for f in (GJ_R, GJ_HITS, GJ_STREAK, GJ_ARR, GJ_MSG, G3_PH, G3_TH, G5_SI, G5_OFF, G5_RES, GJ_PASS, GJ_PST, GJ_POF):
++            js("j14", f)
++        o("gro_r:")
++        J("jret")
++
++        o("gj_lrn:                         ; j0: 1 where she learns (her cube, or a school where she is let be: G3_H)")
++        J("jldi j0, 1"); jl("j1", G3_PH); J("jjz j1, gjl_r", "jldi j0, 0", "jldi j10, 4", "jsub j1, j1, j10", "jjnz j1, gjl_r"); jl("j1", G3_H); J("jjz j1, gjl_r", "jldi j0, 1")
++        o("gjl_r:")
++        J("jret")
++        o("gj_inpass:                      ; j0: 1 in her first pass of where she is (the Capitan, 2026-12-11: in every school")
++        o("                                ; she plays as she plays: \"con el cubo y con todo lo que dijimos de como funcionaba\")")
++        J("jcall gj_lrn", "jjz j0, gjp_r", "jldi j0, 0"); jl("j1", GJ_PASS); jl("j2", GJ_K); J("jldi j10, 2", "jshl j2, j2, j10", "jsub j3, j1, j2", "jjnn j3, gjp_r", "jldi j0, 1")
++        o("gjp_r:")
++        J("jret")
++
++        o("gj_mem:                         ; what she learned, kept in \"juego-memoria\" (see G5_RES)")
++        gl("j11", JZP); li("j10", G5_MLB); J("jadd j11, j11, j10", "jldi j12, 13", "jcall r_open"); ld("j9", "FH"); J("jjn j9, gjm_r")
++        J("jldi j10, 38", "jldi j11, 0", "jldi j12, 0", "jcall r_file")
++        for src, size in ((GJ_K, 8), (GJ_HCAP, 24), (G5_SI, 8), (G5_OFF0, 8)):
++            J("jldi j10, 6"); gl("j11", JZP); li("j12", src); J("jadd j11, j11, j12", "jldi j12, %d" % size, "jcall r_file")
++        for row in (GJ_SAY, GJ_WORD, GJ_HEARD, GJ_MISS):
++            jl("j11", row); jl("j12", GJ_K); J("jldi j10, 3", "jshl j12, j12, j10", "jldi j10, 6", "jcall r_file")
++        jl("j11", GJ_READ); jl("j12", GJ_HCAP); J("jldi j10, 4", "jshl j12, j12, j10", "jldi j10, 6", "jcall r_file")
++        J("jldi j10, 6"); gl("j11", JZP); li("j12", GJ_PASS); J("jadd j11, j11, j12", "jldi j12, 24", "jcall r_file", "jldi j10, 7", "jcall r_file")
++        o("gjm_r:")
++        J("jret")
+ 
+         o("gj_find:                        ; j1 = a thing and a note (never 0) -> j7 = its entry, or the empty one it would take;")
+         o("                                ; j2 = what that entry holds (0: empty). Uses j3-j5, j8-j10")
+@@ -9641,12 +9833,74 @@ def make(g, ST, free):
+         o("gjf_o:")
+         J("jldi j10, 16", "jshl j1, j1, j10", "jldi j10, 8", "jor j1, j1, j10", "jcall r_mus_say")
+         o("gjf_t:")
+-        jl("j1", GJ_R); jl("j2", GJ_K); J("jdiv j3, j1, j2", "jmul j3, j3, j2", "jsub j1, j1, j3"); js("j1", GJ_M)
+-        gj_at("j7", GJ_WORD, "j1"); J("jld j2, j7, 0", "jjnz j2, gjf_s", "jcall gj_name")
++        jl("j1", GJ_ON); J("jldi j10, 3", "jsub j1, j1, j10", "jjnz j1, gjf_t1", "jcall g3_go", "jret")
++        o("gjf_t1:")
++        jl("j1", G3_PH); J("jldi j10, 2", "jsub j1, j1, j10", "jjnz j1, gjf_p3")
++        o("  ; (she arrived: a new school, from another seed, the same side; what she learned is kept first)")
++        jl("j1", G5_OFF); js("j1", G5_OFF0); J("jcall gj_mem")
++        ld("j1", "RNG"); li("j2", 0xFFFF); J("jand j1, j1, j2", "jldi j10, 1", "jadd j1, j1, j10"); jl("j2", G5_SI); J("jadd j1, j1, j2", "jldi j2, 24", "jshl j1, j1, j2"); dl("j2", MU_SIDE); J("jldi j10, 16", "jshl j2, j2, j10", "jldi j10, 5", "jor j2, j2, j10",
++          "jor j1, j1, j2", "jcall mu_gx", "jcall r_mus_say", "jldi j1, 1"); ds("j1", MU_ST); J("jldi j1, 3"); js("j1", G3_PH); js("j14", G3_TR); js("j14", GJ_STREAK); js("j14", GJ_PASS); js("j14", GJ_PST); js("j14", GJ_FIX); jl("j1", GJ_K); J("jcall r_randmod"); js("j0", G5_SH); J("jret")
++        o("gjf_p3:")
++        jl("j1", G3_PH); J("jldi j10, 3", "jsub j1, j1, j10", "jjnz j1, gjf_p4"); jl("j1", G5_SI); J("jjnz j1, gjf_sh", "jldi j1, 4"); js("j1", G3_PH); js("j14", G5_NI)
++        jl("j1", GJ_OPEN); J("jldi j10, 16", "jshl j1, j1, j10", "jldi j10, 8", "jor j1, j1, j10", "jcall r_mus_say", "jjmp gjf_p4")
++        o("gjf_sh:                         ; (a shape of \"estructuras\": read whole, given to her school 256 words a frame)")
++        jl("j1", G5_BUF); J("jjnz j1, gjf_sw"); js("j14", G5_NI)
++        gl("j11", JZP); li("j10", G5_LB); J("jadd j11, j11, j10", "jldi j12, 11", "jcall r_open"); ld("j9", "FH"); J("jjn j9, gjf_sx")
++        jl("j1", G5_OFF); J("jjnz j1, gjf_so", "jldi j1, 8"); js("j1", G5_OFF)
++        o("gjf_so:")
++        jl("j11", G5_OFF); J("jldi j10, 38", "jldi j12, 0", "jcall r_file", "jldi j10, 5"); gl("j11", JZP); li("j12", G5_C); J("jadd j11, j11, j12", "jldi j12, 8", "jcall r_file")
++        J("jldi j10, 5"); gl("j11", JZP); li("j12", G5_NI); J("jadd j11, j11, j12", "jldi j12, 8", "jcall r_file")
++        jl("j1", G5_C); J("jldi j10, 4", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G5_BUF)
++        jl("j11", G5_BUF); jl("j12", G5_C); J("jldi j10, 4", "jshl j12, j12, j10", "jldi j10, 5", "jcall r_file", "jldi j10, 7", "jcall r_file")
++        jl("j1", G5_OFF); jl("j2", G5_C); J("jldi j10, 4", "jshl j2, j2, j10", "jadd j1, j1, j2", "jldi j10, 16", "jadd j1, j1, j10"); js("j1", G5_OFF)
++        o("  ; (loose organs: order 9; her cube wired another way: order 11)")
++        jl("j1", G5_C); J("jldi j10, 8", "jshl j1, j1, j10", "jldi j2, 9"); jl("j3", G5_NI); J("jjnz j3, gjf_s9", "jldi j2, 11")
++        o("gjf_s9:")
++        J("jor j1, j1, j2", "jcall r_mus_say"); js("j14", G5_T)
++        o("gjf_sw:")
++        J("jldi j1, 256"); js("j1", G5_HS)
++        o("gjf_sl:")
++        jl("j1", G5_T); jl("j2", G5_C); J("jadd j2, j2, j2", "jsub j10, j1, j2", "jjnn j10, gjf_sd"); jl("j3", G5_HS); J("jjnz j3, gjf_sm", "jret")
++        o("gjf_sm:")
++        J("jldi j10, 1", "jsub j3, j3, j10"); js("j3", G5_HS); J("jadd j3, j1, j10"); js("j3", G5_T)
++        jl("j7", G5_BUF); J("jldi j10, 3", "jshl j1, j1, j10", "jadd j7, j7, j1", "jld j1, j7, 0", "jcall r_mus_say", "jjmp gjf_sl")
++        o("gjf_sd:")
++        J("jldi j10, 3"); jl("j11", G5_BUF); J("jldi j12, 0", "jcall r_tocar")
++        o("gjf_sx:")
++        js("j14", G5_BUF); J("jldi j1, 4"); js("j1", G3_PH)
++        o("gjf_p4:                         ; (the thing: asked of the new school, each in turn; else by her luck or in turn)")
++        jl("j1", G3_PH); J("jldi j10, 4", "jsub j1, j1, j10", "jjnz j1, gjf_pk"); jl("j1", G3_H); J("jjnz j1, gjf_pk"); jl("j1", G3_TR); J("jldi j10, 37", "jmul j1, j1, j10"); jl("j2", G5_SH); J("jadd j1, j1, j2", "jjmp gjf_pm")
++        o("gjf_pk:")
++        jl("j1", GJ_FIX); J("jjz j1, gjf_pl", "jldi j10, 1", "jsub j1, j1, j10"); js("j1", GJ_M); J("jjmp gjf_nm                 ; (what broke her run, first: see GJ_FIX)")
++        o("gjf_pl:                         ; (her first pass, see GJ_PASS: none escapes her)")
++        J("jcall gj_inpass", "jjz j0, gjf_po"); jl("j1", GJ_PASS); jl("j2", GJ_K)
++        jl("j4", GJ_PST); J("jjz j4, gjf_ps", "jdiv j3, j1, j2", "jmul j3, j3, j2", "jsub j3, j1, j3", "jjnz j3, gjf_pg")
++        o("gjf_ps:                         ; (a lap begins: a beginning and a step of her luck)")
++        jl("j1", GJ_K); J("jcall r_randmod"); js("j0", GJ_POF); jl("j1", GJ_K); J("jcall r_randmod", "jldi j10, 1", "jadd j0, j0, j10"); js("j0", GJ_PST)
++        o("gjf_pc:                         ; (the step has nothing in common with K, or the next one that has not)")
++        jl("j1", GJ_PST); jl("j2", GJ_K)
++        o("gjf_pd:")
++        J("jjz j2, gjf_pe", "jdiv j3, j1, j2", "jmul j3, j3, j2", "jsub j3, j1, j3", "jadd j1, j2, j14", "jadd j2, j3, j14", "jjmp gjf_pd")
++        o("gjf_pe:")
++        J("jldi j10, 1", "jsub j1, j1, j10", "jjz j1, gjf_pg"); jl("j1", GJ_PST); J("jldi j10, 1", "jadd j1, j1, j10"); jl("j2", GJ_K); J("jsub j3, j2, j1", "jjnn j3, gjf_pf", "jldi j1, 1")
++        o("gjf_pf:")
++        js("j1", GJ_PST); J("jjmp gjf_pc")
++        o("gjf_pg:")
++        jl("j1", GJ_PASS); jl("j2", GJ_PST); J("jmul j1, j1, j2"); jl("j2", GJ_POF); J("jadd j1, j1, j2", "jjmp gjf_pm")
++        o("gjf_po:")
++        jl("j1", G3_A); J("jjz j1, gjf_pt"); jl("j1", GJ_K); J("jcall r_randmod"); js("j0", GJ_M); J("jjmp gjf_nm")
++        o("gjf_pt:")
++        jl("j1", GJ_R)
++        o("gjf_pm:")
++        jl("j2", GJ_K); J("jdiv j3, j1, j2", "jmul j3, j3, j2", "jsub j1, j1, j3"); js("j1", GJ_M)
++        o("gjf_nm:")
++        jl("j1", GJ_M); gj_at("j7", GJ_WORD, "j1"); J("jld j2, j7, 0", "jjnz j2, gjf_s", "jcall gj_name")
+         o("gjf_s:")
+         J("jcall gj_sing", "jldi j1, 1"); js("j1", GJ_ST); J("jret")
+         o("gjf_1:                          ; (waiting for its melody: all of it has come when her school's dance is at 4)")
+-        J("jldi j10, 4", "jsub j10, j2, j10", "jjnz j10, gjf_r", "jldi j10, 1", "jsub j10, j1, j10", "jjnz j10, gjf_2", "jcall gj_round", "jret")
++        J("jldi j10, 4", "jsub j10, j2, j10", "jjnz j10, gjf_r", "jldi j10, 1", "jsub j10, j1, j10", "jjnz j10, gjf_2"); jl("j1", GJ_ON); J("jldi j10, 3", "jsub j1, j1, j10", "jjnz j1, gjf_1r", "jcall g3_round", "jret")
++        o("gjf_1r:")
++        J("jcall gj_round", "jret")
+         o("gjf_2:                          ; (the song sung once more has been heard: nothing is read in it)")
+         js("j14", GJ_ST)
+         o("gjf_r:")
+@@ -9655,7 +9909,16 @@ def make(g, ST, free):
+         o("gj_sing:                        ; the thing GJ_M, sung to her school: one word, its three bottom pieces (order 6)")
+         dl("j1", MU_ST); J("jldi j10, 4", "jsub j10, j1, j10", "jjnz j10, gjs_q", "jldi j10, 44"); li("j11", 0x7BB0); J("jldi j12, 0", "jcall r_tocar")
+         o("gjs_q:")
+-        li("j1", (1 << 8) | 6); J("jcall r_mus_say"); jl("j1", GJ_M); gj_at("j7", GJ_SAY, "j1"); J("jld j1, j7, 0", "jcall r_mus_say")
++        li("j1", (1 << 8) | 6); jl("j2", G3_PH); J("jldi j10, 4", "jsub j2, j2, j10", "jjnz j2, gjs_l"); jl("j2", G3_H); J("jjnz j2, gjs_l"); li("j10", 1 << 16); J("jor j1, j1, j10")
++        o("gjs_l:")
++        J("jcall r_mus_say"); jl("j1", GJ_M); gj_at("j7", GJ_SAY, "j1"); J("jld j1, j7, 0"); jl("j3", G5_NI); J("jjz j3, gjs_say")
++        o("  ; (THE ADAPTER, see G5: each of its three places modulo the input organs of the shape)")
++        J("jldi j9, 0")
++        for k in range(3):
++            J("jldi j10, %d" % (16 * k), "jshr j2, j1, j10"); li("j10", 0xFFFF); J("jand j2, j2, j10", "jdiv j4, j2, j3", "jmul j4, j4, j3", "jsub j2, j2, j4", "jldi j10, %d" % (16 * k), "jshl j2, j2, j10", "jor j9, j9, j2")
++        J("jadd j1, j9, j14")
++        o("gjs_say:")
++        J("jcall r_mus_say")
+         J("jldi j10, 2"); ds("j10", MU_ST); ds("j10", MU_DIRTY)
+         jl("j1", GJ_MSG); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_MSG); J("jret")
+ 
+@@ -9667,7 +9930,7 @@ def make(g, ST, free):
+         J("jadd j0, j9, j14", "jret")
+ 
+         o("gj_name:                        ; the thing GJ_M is named (again): see GJ, test 1 and test 2")
+-        jl("j1", GJ_ON); J("jldi j10, 1", "jsub j1, j1, j10", "jjnz j1, gjn_b")
++        jl("j1", GJ_ON); J("jldi j10, 1", "jand j1, j1, j10", "jjz j1, gjn_b                ; (tests 2 and 4: said by what it is)")
+         o("  ; (a word of hers: two by her luck, the one whose sentences saved more bits for their work)")
+         J("jcall jz_wn"); jl("j1", JZ_NW); J("jjz j1, gjn_d", "jcall r_randmod", "jldi j10, 1", "jadd j0, j0, j10"); js("j0", GJ_T1)
+         J("jadd j1, j0, j14", "jcall jz_acc_get"); jl("j1", JZ_ACC); js("j1", GJ_T2); jl("j1", JZ_ACC + 8); js("j1", GJ_T3)
+@@ -9687,7 +9950,10 @@ def make(g, ST, free):
+         o("gjn_d:                          ; (she has no word yet: her dice alone, as the will's)")
+         li("j1", 0x7FFFFFFF); J("jcall r_randmod"); li("j10", GOLD); J("jmul j1, j0, j10"); js("j1", GJ_T5); J("jldi j2, 1", "jjmp gjn_set")
+         o("gjn_b:                          ; (her living form of that number: its own print, turned eight bits a miss)")
++        jl("j1", GJ_ON); J("jldi j10, 4", "jsub j1, j1, j10", "jjnz j1, gjn_bf"); jl("j1", GJ_M); gj_at("j7", G4_ROW, "j1"); J("jld j1, j7, 0"); js("j1", GJ_T5); J("jjmp gjn_bp")
++        o("gjn_bf:")
+         jl("j1", GJ_M); form_addr("j9", "j1"); J("jldi j10, %d" % F_REC, "jadd j9, j9, j10", "jcall r_rec_key", "jxor j1, j1, j2"); js("j1", GJ_T5)
++        o("gjn_bp:")
+         jl("j1", GJ_M); gj_at("j7", GJ_WORD, "j1"); J("jld j2, j7, 0", "jldi j10, 3", "jshl j3, j2, j10", "jldi j10, 63", "jand j3, j3, j10", "jjz j3, gjn_5")
+         jl("j1", GJ_T5); J("jshr j4, j1, j3", "jldi j10, 64", "jsub j5, j10, j3", "jshl j1, j1, j5", "jor j1, j1, j4"); js("j1", GJ_T5)
+         o("gjn_5:")
+@@ -9699,14 +9965,14 @@ def make(g, ST, free):
+         jl("j1", GJ_T5); J("jcall gj_piezas"); js("j0", GJ_T5); jl("j1", GJ_M); gj_at("j7", GJ_SAY, "j1"); jl("j2", GJ_T5); J("jst j2, j7, 0", "jret")
+         o("gjn_one:")
+         jl("j1", GJ_T5); li("j10", 0xFFFF); J("jand j1, j1, j10"); jl("j10", GJ_OPEN); J("jmul j11, j10, j10", "jdiv j3, j1, j11", "jmul j3, j3, j11", "jsub j1, j1, j3", "jdiv j3, j1, j10", "jmul j11, j3, j10", "jsub j1, j1, j11"); dl("j10", MU_SIDE); J("jmul j3, j3, j10", "jadd j1, j1, j3"); js("j1", GJ_T2)
+-        jl("j1", GJ_ON); J("jldi j10, 1", "jsub j1, j1, j10", "jjnz j1, gjn_t", "jldi j1, 3", "jcall r_randmod", "jjmp gjn_w")
++        jl("j1", GJ_ON); J("jldi j10, 1", "jand j1, j1, j10", "jjz j1, gjn_t", "jldi j1, 3", "jcall r_randmod", "jjmp gjn_w")
+         o("gjn_t:")
+         jl("j1", GJ_T1); J("jldi j10, 3", "jdiv j2, j1, j10", "jmul j2, j2, j10", "jsub j0, j1, j2")
+         o("gjn_w:                          ; (j0 = which of the three)")
+         J("jldi j10, 4", "jshl j2, j0, j10"); li("j4", 0xFFFF); J("jshl j4, j4, j2"); js("j2", GJ_T3)
+         jl("j1", GJ_M); gj_at("j7", GJ_SAY, "j1"); J("jld j3, j7, 0", "jand j5, j3, j4", "jsub j3, j3, j5"); jl("j1", GJ_T2); jl("j2", GJ_T3); J("jshl j1, j1, j2", "jor j3, j3, j1", "jst j3, j7, 0", "jret")
+ 
+-        o("gj_round:                       ; its melody is whole: the notes she heard, her guess, what she learns (see GJ)")
++        o("gj_notes:                       ; the melody that came: its notes into GJ_FEAT, how many into GJ_NF")
+         dl("j1", MU_STEPS); dl("j10", MU_N2V); J("jmul j1, j1, j10"); dl("j10", MU_TSV); J("jld j10, j10, 104", "jsub j2, j1, j10", "jjn j2, gjr_c", "jadd j1, j10, j14")
+         o("gjr_c:                          ; (the notes there can be in it, and the words of 64 they are kept in)")
+         js("j1", GJ_T1); J("jldi j10, 63", "jadd j1, j1, j10", "jldi j10, 6", "jshr j1, j1, j10"); js("j1", GJ_T2); js("j14", GJ_T3); js("j14", GJ_NF)
+@@ -9724,6 +9990,9 @@ def make(g, ST, free):
+         o("gjr_wn:")
+         jl("j1", GJ_T3); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_T3); J("jjmp gjr_ww")
+         o("gjr_bd:")
++        J("jret")
++        o("gj_round:                       ; its melody is whole: the notes she heard, her guess, what she learns (see GJ)")
++        J("jcall gj_notes")
+         o("  ; (the thing whose melodies had most of these notes, as a share of all she heard of it)")
+         J("jldi j1, -1"); js("j1", GJ_BEST); js("j14", GJ_T1); J("jldi j1, 1"); js("j1", GJ_T2); js("j14", GJ_T3)
+         o("gjr_g:")
+@@ -9740,7 +10009,9 @@ def make(g, ST, free):
+         jl("j1", GJ_T3); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_T3); J("jjmp gjr_g")
+         o("gjr_gd:")
+         jl("j1", GJ_BEST); J("jjnn j1, gjr_l"); jl("j1", GJ_K); J("jcall r_randmod"); js("j0", GJ_BEST)
+-        o("gjr_l:                          ; (she knows what she meant: she learns what that sounded like)")
++        o("gjr_l:                          ; (she knows what she meant: she learns what that sounded like; not of a new school)")
++        jl("j1", G3_PH); J("jldi j10, 4", "jsub j1, j1, j10", "jjnz j1, gjr_lq"); jl("j1", G3_H); J("jjz j1, gjr_nl")
++        o("gjr_lq:")
+         js("j14", GJ_T7)
+         o("gjr_ll:")
+         jl("j1", GJ_T7); jl("j2", GJ_NF); J("jsub j10, j1, j2", "jjnn j10, gjr_ld", "jldi j10, 1", "jadd j3, j1, j10"); js("j3", GJ_T7)
+@@ -9748,23 +10019,59 @@ def make(g, ST, free):
+           "jcall gj_inc", "jjmp gjr_ll")
+         o("gjr_ld:")
+         jl("j1", GJ_M); gj_at("j7", GJ_HEARD, "j1"); J("jld j2, j7, 0"); jl("j3", GJ_NF); J("jadd j2, j2, j3", "jst j2, j7, 0")
++        o("gjr_nl:")
+         jl("j1", GJ_BEST); jl("j2", GJ_M); J("jsub j1, j1, j2", "jldi j4, 0", "jjnz j1, gjr_h"); jl("j3", GJ_NF); J("jjz j3, gjr_h", "jldi j4, 1")
+         o("gjr_h:")
+         js("j4", GJ_T4); jl("j1", GJ_R); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_R)
+         o("  ; (the round, kept: thing, guess, right, notes heard; and what it was named with)")
+         jl("j1", GJ_M); jl("j2", GJ_BEST); J("jldi j10, 8", "jshl j2, j2, j10", "jor j1, j1, j2"); jl("j2", GJ_T4); J("jldi j10, 16", "jshl j2, j2, j10", "jor j1, j1, j2")
+-        jl("j2", GJ_NF); J("jldi j10, 24", "jshl j2, j2, j10", "jor j1, j1, j2"); js("j1", GJ_T1); jl("j1", GJ_M); gj_at("j7", GJ_WORD, "j1"); J("jld j2, j7, 0"); dl("j3", MU_STEPS); J("jldi j10, 40", "jshl j3, j3, j10", "jor j2, j2, j3"); jl("j3", GJ_OPEN); J("jldi j10, 56", "jshl j3, j3, j10", "jor j2, j2, j3"); js("j2", GJ_T2)
++        jl("j2", GJ_NF); J("jldi j10, 24", "jshl j2, j2, j10", "jor j1, j1, j2"); jl("j2", G3_PH); J("jldi j10, 2", "jshr j2, j2, j10", "jldi j10, 42", "jshl j2, j2, j10", "jor j1, j1, j2"); jl("j2", G5_SI); J("jldi j10, 43", "jshl j2, j2, j10", "jor j1, j1, j2")
++        js("j1", GJ_T1); J("jcall gj_inpass", "jjz j0, gjr_np"); jl("j1", GJ_T1); J("jldi j2, 1", "jldi j10, 50", "jshl j2, j2, j10", "jor j1, j1, j2"); js("j1", GJ_T1)
++        o("gjr_np:                         ; (bit 50: a round of her first pass)")
++        o("  ; (the melody's print: its notes mixed, twenty bits)")
++        jl("j7", GJ_FEAT); jl("j2", GJ_NF); J("jldi j3, 0"); li("j5", GOLD)
++        o("gjr_hs:")
++        J("jjz j2, gjr_hd", "jld j4, j7, 0", "jldi j10, 1", "jadd j4, j4, j10", "jmul j4, j4, j5", "jxor j3, j3, j4", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjmp gjr_hs")
++        o("gjr_hd:")
++        J("jldi j10, 44", "jshr j3, j3, j10", "jldi j10, 20", "jshl j3, j3, j10"); js("j3", G5_HS)
++        jl("j1", GJ_M); gj_at("j7", GJ_WORD, "j1"); J("jld j2, j7, 0"); li("j10", 0xFFFFF); J("jand j2, j2, j10"); jl("j3", G5_HS); J("jor j2, j2, j3"); dl("j3", MU_STEPS); J("jldi j10, 40", "jshl j3, j3, j10", "jor j2, j2, j3"); jl("j3", GJ_OPEN); J("jldi j10, 56", "jshl j3, j3, j10", "jor j2, j2, j3"); js("j2", GJ_T2)
+         gl("j11", JZP); li("j10", GJ_LB2); J("jadd j11, j11, j10", "jldi j12, 12", "jcall r_open"); ld("j9", "FH"); J("jjn j9, gjr_k")
+         J("jldi j10, 38", "jldi j11, -1", "jldi j12, 0", "jcall r_file", "jldi j10, 6"); gl("j11", JZP); li("j12", GJ_T1); J("jadd j11, j11, j12", "jldi j12, 16", "jcall r_file", "jldi j10, 7", "jcall r_file")
+         o("gjr_k:")
+-        jl("j4", GJ_T4); J("jjz j4, gjr_w")
++        jl("j1", G3_PH); J("jldi j10, 4", "jsub j1, j1, j10", "jjnz j1, gjr_k2")
++        o("  ; (asked of the new school: counted, nothing else)")
++        jl("j1", G3_TR); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", G3_TR); jl("j2", G3_TH); jl("j3", GJ_T4); J("jadd j2, j2, j3"); js("j2", G3_TH); js("j14", GJ_ST)
++        jl("j5", G3_H); J("jjnz j5, gjr_free")
++        jl("j2", GJ_K); J("jldi j10, 2", "jshl j2, j2, j10", "jsub j1, j1, j2", "jjn j1, gjr_v")
++        o("gjr_nx:                         ; (this school is over: the next one, or done)")
++        jl("j1", G5_SI); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", G5_SI); jl("j2", G3_B); J("jsub j10, j1, j2", "jjnn j10, gjr_kd", "jldi j1, 2"); js("j1", G3_PH); J("jjmp gjr_v")
++        o("gjr_kd:")
++        J("jldi j1, 1"); js("j1", GJ_DONE); J("jjmp gjr_v")
++        o("gjr_free:                       ; (LET HER BE, see G3_H: she plays in this school as she plays)")
++        jl("j4", GJ_T4); J("jjz j4, gjr_fw"); js("j14", GJ_FIX); J("jcall gj_inpass", "jjz j0, gjr_fr")
++        jl("j1", GJ_PASS); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_PASS); J("jcall gj_sing", "jldi j1, 2"); js("j1", GJ_ST); J("jjmp gjr_fc")
++        o("gjr_fr:")
++        jl("j1", GJ_STREAK); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_STREAK)
++        jl("j2", GJ_K); J("jldi j10, 2", "jshl j2, j2, j10", "jsub j1, j1, j2", "jjnn j1, gjr_nx", "jcall gj_sing", "jldi j1, 2"); js("j1", GJ_ST); J("jjmp gjr_fc")
++        o("gjr_fw:")
++        js("j14", GJ_STREAK); jl("j1", GJ_M); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_FIX); J("jcall gj_name")
++        o("gjr_fc:")
++        jl("j1", G3_TR); jl("j2", G3_H); J("jsub j1, j1, j2", "jjnn j1, gjr_nx", "jjmp gjr_v")
++        o("gjr_k2:")
++        jl("j4", GJ_T4); J("jjz j4, gjr_w"); js("j14", GJ_FIX)
++        J("jcall gj_inpass", "jjz j0, gjr_kr"); jl("j1", GJ_PASS)
++        o("  ; (in her first pass: one more, and it does not go back; her run has not begun)")
++        J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_PASS); jl("j1", GJ_HITS); J("jadd j1, j1, j10"); js("j1", GJ_HITS); J("jjmp gjr_ok")
++        o("gjr_kr:")
+         jl("j1", GJ_HITS); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_HITS); jl("j1", GJ_STREAK); J("jadd j1, j1, j10"); js("j1", GJ_STREAK)
+         jl("j2", GJ_K); J("jldi j10, 2", "jshl j2, j2, j10", "jsub j3, j1, j2", "jjn j3, gjr_ok"); jl("j3", GJ_ARR); J("jjnz j3, gjr_ok")
+-        jl("j1", GJ_R); J("jsub j1, j1, j2", "jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_ARR); js("j10", GJ_DONE)
++        jl("j1", GJ_R); J("jsub j1, j1, j2", "jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_ARR); jl("j2", G3_B); J("jjnz j2, gjr_tr", "jldi j10, 1"); js("j10", GJ_DONE); J("jjmp gjr_ok")
++        o("gjr_tr:                         ; (arrived, and a new school is asked for)")
++        J("jldi j10, 2"); js("j10", G3_PH)
+         o("gjr_ok:                         ; (sung once more: her school settles it)")
+         J("jcall gj_sing", "jldi j1, 2"); js("j1", GJ_ST); J("jjmp gjr_e")
+-        o("gjr_w:                          ; (wrong: the thing is named again)")
+-        js("j14", GJ_STREAK)
++        o("gjr_w:                          ; (wrong: the thing is named again, and it is the one of the next rounds)")
++        js("j14", GJ_STREAK); jl("j1", GJ_M); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_FIX)
+         jl("j1", GJ_M); gj_at("j7", GJ_MISS, "j1"); J("jld j2, j7, 0", "jldi j10, 1", "jadd j2, j2, j10", "jst j2, j7, 0", "jldi j10, 4", "jsub j10, j2, j10", "jjn j10, gjr_wx")
+         jl("j1", GJ_OPEN); dl("j2", MU_SIDE); J("jsub j10, j1, j2", "jjnn j10, gjr_wx", "jcall gj_open1")
+         o("gjr_wx:")
+@@ -9772,13 +10079,126 @@ def make(g, ST, free):
+         o("gjr_e:")
+         jl("j1", GJ_R); jl("j2", GJ_CEIL); J("jsub j1, j1, j2", "jjn j1, gjr_v", "jldi j1, 1"); js("j1", GJ_DONE)
+         o("gjr_v:")
+-        gl("j11", JZP); li("j10", GJ_LB); J("jadd j11, j11, j10", "jldi j12, 5", "jcall r_open"); ld("j9", "FH"); J("jjn j9, gjr_x")
+-        J("jldi j10, 38", "jldi j11, 0", "jldi j12, 0", "jcall r_file", "jldi j10, 6"); gl("j11", JZP); li("j12", GJ); J("jadd j11, j11, j12", "jldi j12, %d" % GJ_SAVE, "jcall r_file", "jldi j10, 7", "jcall r_file")
+-        o("gjr_x:")
++        J("jcall gj_lrn", "jjz j0, gjr_vs"); jl("j1", GJ_R); jl("j2", GJ_K); J("jdiv j3, j1, j2", "jmul j3, j3, j2", "jsub j1, j1, j3", "jjnz j1, gjr_vs", "jcall gj_mem")
++        o("gjr_vs:")
++        J("jcall gj_save")
+         jl("j1", GJ_DONE); J("jjz j1, gjr_r"); js("j14", GJ_ON)
+         o("gjr_r:")
+         J("jret")
+ 
++        # ---- TEST 3: THINGS SHE NEVER PRACTISED (see G3) ----
++        def g3_held(lab):                   # j1 = a thing -> j8 = 1 if it is one she is only asked (uses j3, j4, j9, j10)
++            jl("j3", G3_B); jl("j4", G3_H); J("jdiv j8, j1, j3", "jmul j9, j8, j3", "jsub j9, j1, j9", "jadd j9, j8, j9", "jldi j8, 0", "jjz j4, %s" % lab,
++              "jdiv j10, j9, j4", "jmul j10, j10, j4", "jsub j9, j9, j10", "jjnz j9, %s" % lab, "jldi j8, 1")
++            o("%s:" % lab)
++        o("g3_go:                          ; the next thing of this phase, its two words named if they are not, and sung")
++        jl("j1", G3_I); jl("j2", GJ_K); J("jldi j10, 1", "jadd j5, j1, j10", "jsub j10, j5, j2", "jjn j10, g3g_c", "jldi j5, 0")
++        o("g3g_c:")
++        js("j5", G3_I); g3_held("g3g_h"); jl("j2", G3_PH); J("jsub j8, j8, j2", "jjnz j8, g3_go")
++        js("j1", G3_THING); jl("j3", G3_B); J("jdiv j2, j1, j3", "jmul j4, j2, j3", "jsub j4, j1, j4"); js("j2", G3_WA); jl("j5", G3_A); J("jadd j4, j4, j5"); js("j4", G3_WB)
++        for w, lab in ((G3_WA, "g3g_a"), (G3_WB, "g3g_b")):
++            jl("j1", w); js("j1", GJ_M); gj_at("j7", GJ_WORD, "j1"); J("jld j2, j7, 0", "jjnz j2, %s" % lab, "jcall gj_name")
++            o("%s:" % lab)
++        J("jcall g3_sing", "jldi j1, 1"); js("j1", GJ_ST); J("jret")
++
++        o("g3_sing:                        ; the thing as its two words, one a step (order 6; only heard while she is asked)")
++        dl("j1", MU_ST); J("jldi j10, 4", "jsub j10, j1, j10", "jjnz j10, g3s_q", "jldi j10, 44"); li("j11", 0x7BB0); J("jldi j12, 0", "jcall r_tocar")
++        o("g3s_q:")
++        li("j1", (2 << 8) | 6); jl("j2", G3_PH); J("jjz j2, g3s_l"); li("j10", 1 << 16); J("jor j1, j1, j10")
++        o("g3s_l:")
++        J("jcall r_mus_say")
++        for w in (G3_WA, G3_WB):
++            jl("j1", w); gj_at("j7", GJ_SAY, "j1"); J("jld j1, j7, 0", "jcall r_mus_say")
++        J("jldi j10, 2"); ds("j10", MU_ST); ds("j10", MU_DIRTY)
++        jl("j1", GJ_MSG); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_MSG); J("jret")
++
++        o("g3_arg:                         ; the word of [G3_LO, G3_HI) whose songs had most of these notes, as a share of all")
++        o("                                ; she heard with it -> GJ_BEST (-1: none)")
++        J("jldi j1, -1"); js("j1", GJ_BEST); js("j14", GJ_T1); J("jldi j1, 1"); js("j1", GJ_T2); jl("j1", G3_LO); js("j1", GJ_T3)
++        o("g3a_g:")
++        jl("j1", GJ_T3); jl("j2", G3_HI); J("jsub j10, j1, j2", "jjnn j10, g3a_d")
++        jl("j7", GJ_HEARD); J("jldi j10, 3", "jshl j2, j1, j10", "jadd j7, j7, j2", "jld j9, j7, 0", "jjz j9, g3a_n"); js("j9", GJ_T9); js("j14", GJ_T7); js("j14", GJ_T8)
++        o("g3a_s:")
++        jl("j1", GJ_T7); jl("j2", GJ_NF); J("jsub j10, j1, j2", "jjnn j10, g3a_sd", "jldi j10, 1", "jadd j3, j1, j10"); js("j3", GJ_T7)
++        jl("j7", GJ_FEAT); J("jldi j10, 3", "jshl j1, j1, j10", "jadd j7, j7, j1", "jld j1, j7, 0"); jl("j2", GJ_T3); J("jldi j10, 40", "jshl j2, j2, j10", "jor j1, j1, j2", "jldi j10, 1", "jadd j1, j1, j10",
++          "jcall gj_find", "jjz j2, g3a_s", "jld j3, j7, 8"); jl("j4", GJ_T8); J("jadd j4, j4, j3"); js("j4", GJ_T8); J("jjmp g3a_s")
++        o("g3a_sd:")
++        jl("j4", GJ_T8); jl("j9", GJ_T9); jl("j2", GJ_T2); J("jmul j2, j4, j2"); jl("j3", GJ_T1); J("jmul j3, j3, j9", "jsub j2, j2, j3", "jjn j2, g3a_n", "jjz j2, g3a_n")
++        jl("j1", GJ_T3); js("j1", GJ_BEST); js("j4", GJ_T1); js("j9", GJ_T2)
++        o("g3a_n:")
++        jl("j1", GJ_T3); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_T3); J("jjmp g3a_g")
++        o("g3a_d:")
++        J("jret")
++
++        o("g3_learn:                       ; the word G3_LO was in this song: she learns what it sounded like with it")
++        js("j14", GJ_T7)
++        o("g3l_l:")
++        jl("j1", GJ_T7); jl("j2", GJ_NF); J("jsub j10, j1, j2", "jjnn j10, g3l_d", "jldi j10, 1", "jadd j3, j1, j10"); js("j3", GJ_T7)
++        jl("j7", GJ_FEAT); J("jldi j10, 3", "jshl j1, j1, j10", "jadd j7, j7, j1", "jld j1, j7, 0"); jl("j2", G3_LO); J("jldi j10, 40", "jshl j2, j2, j10", "jor j1, j1, j2", "jldi j10, 1", "jadd j1, j1, j10",
++          "jcall gj_inc", "jjmp g3l_l")
++        o("g3l_d:")
++        jl("j1", G3_LO); gj_at("j7", GJ_HEARD, "j1"); J("jld j2, j7, 0"); jl("j3", GJ_NF); J("jadd j2, j2, j3", "jst j2, j7, 0", "jret")
++
++        o("gj_save:                        ; her game, kept in \"juego\" (its fourteen words and the ten of test 3)")
++        gl("j11", JZP); li("j10", GJ_LB); J("jadd j11, j11, j10", "jldi j12, 5", "jcall r_open"); ld("j9", "FH"); J("jjn j9, gjv_r")
++        J("jldi j10, 38", "jldi j11, 0", "jldi j12, 0", "jcall r_file", "jldi j10, 6"); gl("j11", JZP); li("j12", GJ); J("jadd j11, j11, j12", "jldi j12, %d" % GJ_SAVE, "jcall r_file")
++        J("jldi j10, 6"); gl("j11", JZP); li("j12", G3); J("jadd j11, j11, j12", "jldi j12, 80", "jcall r_file", "jldi j10, 7", "jcall r_file")
++        o("gjv_r:")
++        J("jret")
++
++        o("g3_round:                       ; test 3: the melody of a pair is whole (see G3)")
++        J("jcall gj_notes")
++        js("j14", G3_LO); jl("j1", G3_A); js("j1", G3_HI); J("jcall g3_arg"); jl("j1", GJ_BEST); js("j1", G3_GA)
++        jl("j1", G3_A); js("j1", G3_LO); jl("j2", G3_B); J("jadd j1, j1, j2"); js("j1", G3_HI); J("jcall g3_arg"); jl("j1", GJ_BEST); js("j1", G3_GB)
++        for gss, w, ok, lab in ((G3_GA, G3_WA, G3_OKA, "g3r_a"), (G3_GB, G3_WB, G3_OKB, "g3r_b")):
++            jl("j1", gss); jl("j2", w); J("jsub j1, j1, j2", "jldi j3, 0", "jjnz j1, %s" % lab); jl("j2", GJ_NF); J("jjz j2, %s" % lab, "jldi j3, 1")
++            o("%s:" % lab)
++            js("j3", ok)
++        jl("j1", G3_PH); J("jjnz j1, g3r_nl"); jl("j1", G3_WA); js("j1", G3_LO); J("jcall g3_learn"); jl("j1", G3_WB); js("j1", G3_LO); J("jcall g3_learn")
++        o("g3r_nl:")
++        jl("j1", G3_OKA); jl("j2", G3_OKB); J("jand j4, j1, j2"); js("j4", GJ_T4); jl("j1", GJ_R); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_R)
++        o("  ; (the round, kept: the thing, her guess as a thing (255: none), right, notes; each feature right, the phase)")
++        J("jldi j2, 255"); jl("j1", G3_GA); J("jjn j1, g3r_g"); jl("j3", G3_GB); J("jjn j3, g3r_g"); jl("j5", G3_B); J("jmul j2, j1, j5", "jadd j2, j2, j3"); jl("j5", G3_A); J("jsub j2, j2, j5")
++        o("g3r_g:")
++        jl("j1", G3_THING); J("jldi j10, 8", "jshl j2, j2, j10", "jor j1, j1, j2"); jl("j2", GJ_T4); J("jldi j10, 16", "jshl j2, j2, j10", "jor j1, j1, j2")
++        jl("j2", GJ_NF); J("jldi j10, 24", "jshl j2, j2, j10", "jor j1, j1, j2"); jl("j2", G3_OKA); J("jldi j10, 40", "jshl j2, j2, j10", "jor j1, j1, j2")
++        jl("j2", G3_OKB); J("jldi j10, 41", "jshl j2, j2, j10", "jor j1, j1, j2"); jl("j2", G3_PH); J("jldi j10, 42", "jshl j2, j2, j10", "jor j1, j1, j2"); js("j1", GJ_T1)
++        jl("j1", G3_WA); gj_at("j7", GJ_WORD, "j1"); J("jld j2, j7, 0"); dl("j3", MU_STEPS); J("jldi j10, 40", "jshl j3, j3, j10", "jor j2, j2, j3"); jl("j3", GJ_OPEN); J("jldi j10, 56", "jshl j3, j3, j10", "jor j2, j2, j3"); js("j2", GJ_T2)
++        gl("j11", JZP); li("j10", GJ_LB2); J("jadd j11, j11, j10", "jldi j12, 12", "jcall r_open"); ld("j9", "FH"); J("jjn j9, g3r_k")
++        J("jldi j10, 38", "jldi j11, -1", "jldi j12, 0", "jcall r_file", "jldi j10, 6"); gl("j11", JZP); li("j12", GJ_T1); J("jadd j11, j11, j12", "jldi j12, 16", "jcall r_file", "jldi j10, 7", "jcall r_file")
++        o("g3r_k:")
++        jl("j1", G3_PH); J("jjz j1, g3r_p")
++        o("  ; (asked: counted, nothing else; 4 times each of the ones she never practised)")
++        jl("j1", G3_TR); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", G3_TR)
++        for src, dst in ((GJ_T4, G3_TH), (G3_OKA, G3_TA), (G3_OKB, G3_TB)):
++            jl("j1", dst); jl("j2", src); J("jadd j1, j1, j2"); js("j1", dst)
++        js("j14", GJ_ST); jl("j1", G3_TR); jl("j2", G3_KH); J("jldi j10, 2", "jshl j2, j2, j10", "jsub j1, j1, j2", "jjn j1, g3r_v", "jldi j1, 1"); js("j1", GJ_DONE); J("jjmp g3r_v")
++        o("g3r_p:")
++        jl("j4", GJ_T4); J("jjz j4, g3r_w")
++        jl("j1", GJ_HITS); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_HITS); jl("j1", GJ_STREAK); J("jadd j1, j1, j10"); js("j1", GJ_STREAK)
++        J("jcall g3_sing", "jldi j1, 2"); js("j1", GJ_ST)
++        jl("j1", GJ_STREAK); jl("j2", G3_KT); J("jldi j10, 2", "jshl j2, j2, j10", "jsub j3, j1, j2", "jjn j3, g3r_e")
++        jl("j1", GJ_R); J("jsub j1, j1, j2", "jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_ARR); js("j10", G3_PH); J("jjmp g3r_e")
++        o("g3r_w:                          ; (wrong: one piece of the word that was misread; both, one by her luck)")
++        js("j14", GJ_STREAK); js("j14", GJ_ST); jl("j1", G3_OKA); jl("j2", G3_OKB); J("jjnz j1, g3r_wb", "jjnz j2, g3r_wa", "jldi j1, 2", "jcall r_randmod", "jjnz j0, g3r_wb")
++        o("g3r_wa:")
++        jl("j1", G3_WA); J("jjmp g3r_wm")
++        o("g3r_wb:")
++        jl("j1", G3_WB)
++        o("g3r_wm:")
++        js("j1", GJ_M); gj_at("j7", GJ_MISS, "j1"); J("jld j2, j7, 0", "jldi j10, 1", "jadd j2, j2, j10", "jst j2, j7, 0", "jldi j10, 4", "jsub j10, j2, j10", "jjn j10, g3r_wx")
++        jl("j1", GJ_OPEN); dl("j2", MU_SIDE); J("jsub j10, j1, j2", "jjnn j10, g3r_wx", "jcall gj_open1")
++        o("g3r_wx:")
++        J("jcall gj_name")
++        o("g3r_e:                          ; (the ceiling of her practice: she is asked anyway)")
++        jl("j1", G3_PH); J("jjnz j1, g3r_v"); jl("j1", GJ_R); jl("j2", GJ_CEIL); J("jsub j1, j1, j2", "jjn j1, g3r_v", "jldi j1, 1"); js("j1", G3_PH)
++        o("g3r_v:")
++        jl("j1", G3_PH); J("jjz j1, g3r_s"); jl("j1", G3_KH); J("jjnz j1, g3r_s", "jldi j1, 1"); js("j1", GJ_DONE)
++        o("g3r_s:")
++        J("jcall gj_save"); jl("j1", GJ_DONE); J("jjz j1, g3r_r"); js("j14", GJ_ON)
++        o("g3r_r:")
++        J("jret")
++
+         o("r_mus_frame:                    ; every frame: her school's song goes on (a step every %d frames, sounded only while" % MU_FRAMES)
+         o("                                ; it is shown) -> j0 = 1 if her music is shown instead of her world")
+         J("jcall gj_frame                 ; (her game with her school, if she is playing: see GJ)")
+diff --git a/razar/cuerpo/luma.cables b/razar/cuerpo/luma.cables
+index ce89c49..241cd17 100644
+--- a/razar/cuerpo/luma.cables
++++ b/razar/cuerpo/luma.cables
+@@ -98,17 +98,27 @@ fmbits
+ fmget
+ fminc
+ fmkeys
++garg
++ggo
++glearn
++ground
++gsing
+ gjfgrow
+ gjfind
+ gjframe
+ gjgrow
+ gjinc
+ gjinit
++gjinpass
++gjlrn
++gjmem
+ gjname
++gjnotes
+ gjopen
+ gjpiezas
+ gjrooms
+ gjround
++gjsave
+ gjsing
+ gubook
+ gufind
+@@ -189,6 +199,7 @@ lnputc
+ lntok
+ lvmake
+ mdtxt
++mugx
+ mupay
+ nrgt
+ orbad
+diff --git a/razar/cuerpo/senas.py b/razar/cuerpo/senas.py
+new file mode 100644
+index 0000000..fb281a5
+--- /dev/null
++++ b/razar/cuerpo/senas.py
+@@ -0,0 +1,17 @@
++"""senas.py <sheet.png> <columns> <rows> [her house]: a sheet of signs, cut into its pictures for her game (gen_leer.py:
++TEST 4). Each picture becomes 64 bytes, its brightness in eight by eight (the inner four fifths of its cell, so the
++gaps between pictures stay out), written one after another into "senas" of her house. Only prepares what she will
++look at: her print of each sign is made by her."""
++import sys, os
++from PIL import Image
++src, cols, rows = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); casa = sys.argv[4] if len(sys.argv) > 4 else "E:/Luma/casa"
++im = Image.open(src).convert("L"); W, H = im.size; out = b""
++for r in range(rows):
++    for c in range(cols):
++        x0, y0, x1, y1 = W * c / cols, H * r / rows, W * (c + 1) / cols, H * (r + 1) / rows; dx, dy = (x1 - x0) / 10, (y1 - y0) / 10
++        out += im.crop((int(x0 + dx), int(y0 + dy), int(x1 - dx), int(y1 - dy))).resize((8, 8), Image.BILINEAR).tobytes()
++open(os.path.join(casa, "senas".encode().hex()), "wb").write(out)
++bits = set()
++for i in range(0, len(out), 64):
++    t = out[i:i + 64]; m = sum(t); bits.add(sum(1 << k for k, v in enumerate(t) if v * 64 > m))
++print("%d señas, %d huellas distintas" % (len(out) // 64, len(bits)))
+diff --git a/razar/cuerpo/senas_huellas.py b/razar/cuerpo/senas_huellas.py
+new file mode 100644
+index 0000000..b44dbd0
+--- /dev/null
++++ b/razar/cuerpo/senas_huellas.py
+@@ -0,0 +1,14 @@
++"""senas_huellas.py [huellas.txt] [her house]: the signs of her game (gen_leer.py: TEST 4) from their prints, without the
++sheet. Each print (64 bits, one per line in hexadecimal) becomes 64 bytes of brightness for her house file "senas": 255
++where it is light, 0 where it is shadow. Her rule (a light where the brightness is above its own mean) gives back the
++same print, bit for bit: a light is 255 * 64 above the sum (at most 255 * 63), a shadow is 0 and never above it."""
++import sys, os
++aqui = os.path.dirname(os.path.abspath(__file__))
++src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(aqui, "..", "..", "documentacion", "razar", "datos", "huellas-de-las-senas.txt")
++casa = sys.argv[2] if len(sys.argv) > 2 else "E:/Luma/casa"
++P = [int(l.strip(), 16) for l in open(src, encoding="utf-8") if l.strip() and not l.startswith("#")]
++out = b"".join(bytes(255 if (p >> k) & 1 else 0 for k in range(64)) for p in P)
++for p in P:
++    if p == 0 or p == (1 << 64) - 1: sys.exit("a print all light or all shadow has no mean to stand on: %016X" % p)
++open(os.path.join(casa, "senas".encode().hex()), "wb").write(out)
++print("%d señas, %d huellas distintas" % (len(P), len(set(P))))
+diff --git a/razar/vigia/vigia_teje.py b/razar/vigia/vigia_teje.py
+index 51a49c1..25fe182 100644
+--- a/razar/vigia/vigia_teje.py
++++ b/razar/vigia/vigia_teje.py
+@@ -4,7 +4,7 @@
+ # minutes it looks whether she is running; it ends by itself when she is not (two looks in a row) or after the hours
+ # given (default 4: criterion). Marks: the lines of "armonia" where each thing began (the last one is by her pace: the
+ # file keeps no time).
+-import math, os, re, struct, subprocess, sys, time
++import json, math, os, re, struct, subprocess, sys, time
+ 
+ # Her house: LUMA_CASA if given (the casa folder where she was installed), else Luma Vera's. Her body runs
+ # from the bin folder beside it.
+@@ -128,7 +128,7 @@ ESTILO = "".join([
+ 
+ def pestanas(aqui):
+     """The tabs every page of the lookout wears: what she weaves, and how she changes herself."""
+-    t = (("tejido.html", "Lo que teje"), ("mejoras.html", "Se mejora sola"))
++    t = (("tejido.html", "Lo que teje"), ("mejoras.html", "Se mejora sola"), ("juego.html", "El juego"))
+     return '<nav class="tabs">' + "".join("<b>%s</b>" % n if f == aqui else '<a href="%s">%s</a>' % (f, n) for f, n in t) + "</nav>"
+ 
+ 
+@@ -318,6 +318,115 @@ def pagina_mejoras(viva):
+     tmp = MEJ + ".tmp"; open(tmp, "w", encoding="utf-8").write(chr(10).join(h)); os.replace(tmp, MEJ)
+ 
+ 
++# HER GAME WITH HER SCHOOL (gen_leer.py: GJ): a third page, juego.html, made again only when "juego" changed. It
++# only reads "juego" (its state) and "juego-rondas" (sixteen bytes a round).
++JUE = os.path.join(os.path.dirname(OUT), "juego.html")
++ESCUELAS = ("su cubo, otra semilla", "su cubo disperso", "su cubo jerárquico", "su cubo circular", "su cubo modular", "su cubo caótico")
++MODOS = {1: "cosas sin nombre", 2: "sus ocho formas", 3: "cosas que nunca practicó", 4: "señas que ve"}
++
++
++def tramo(rs):
++    """a stretch of rounds -> (how many, right, best run, notes a melody)"""
++    best = cur = 0
++    for a, w in rs:
++        cur = cur + 1 if (a >> 16) & 1 else 0; best = max(best, cur)
++    n = len(rs); return n, sum((a >> 16) & 1 for a, w in rs), best, (sum((a >> 24) & 0xFFFF for a, w in rs) / n if n else 0)
++
++
++def examen(rs, lleno):
++    """Where her exam begins in a stage (the Capitan, 2026-12-11: "los aciertos esos son de aprendizaje, los
++    verdaderos aciertos dan el 100%"). The exam is her run with no cuts: `lleno` right in a row, out of a first pass
++    (a round of a pass begins the count again: in the pass her run is not counted). -> (where it begins or None,
++    her run now). Before it, she is learning."""
++    cur = 0
++    for i, (a, w) in enumerate(rs):
++        if (a >> 50) & 1 or not (a >> 16) & 1: cur = 0; continue
++        cur += 1
++        if cur >= lleno: return i - lleno + 1, cur
++    return None, cur
++
++
++def pasada(rs, lleno):
++    """How far her first pass of this stage is: the hits of the pass she is in now. A stage begun again (she was born
++    in the middle of it) has an older pass before: only the rounds after the last one that was not of a pass count."""
++    if not rs or not (rs[-1][0] >> 50) & 1: return lleno if any((x[0] >> 50) & 1 for x in rs) else 0
++    n = 0
++    for x in reversed(rs):
++        if not (x[0] >> 50) & 1: break
++        n += (x[0] >> 16) & 1
++    return min(lleno, n)
++
++
++def pagina_juego(viva):
++    try: b = open(lab("juego"), "rb").read()
++    except OSError: b = b""
++    b += bytes(192 - len(b)) if len(b) < 192 else b""; g = struct.unpack("<24q", b[:192])
++    try: d = open(lab("juego-rondas"), "rb").read()
++    except OSError: d = b""
++    r = [struct.unpack_from("<2Q", d, i) for i in range(0, len(d) - 15, 16)]
++    r = r[max(0, len(r) - g[2]):] if g[2] else []      # this game is the last rounds she counts herself: a game cut short leaves its own in the file
++    K = max(1, g[1]); pr = [x for x in r if not (x[0] >> 42) & 1]; te = [x for x in r if (x[0] >> 42) & 1]
++    donde = "terminó" if g[10] else ("practicando en su cubo" if g[17] < 2 else ("pasando a otra escuela" if g[17] < 4 else "en " + ESCUELAS[min(5, (te[-1][0] >> 43) & 31)] if te else "en otra escuela"))
++    n, ok, best, notas = tramo(r[-K:]) if r else (0, 0, 0, 0)
++    h = ['<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="refresh" content="15"><title>Vigía · el juego de Luma</title><style>',
++         ESTILO, "</style></head><body>", pestanas("juego.html"), "<h1>El juego de Luma con su escuela</h1>",
++         '<p class="sub">%s · %s · %s</p>' % (time.strftime("%d/%m %H:%M:%S"), '<b class="viva">está viva</b>' if viva else '<b class="caida">no está corriendo</b>', donde),
++         '<div class="fichas">', ficha(g[1], MODOS.get(g[0], "cosas")), ficha(g[12] or "5", "lado de su cubo"), ficha(miles(g[2]), "rondas jugadas"),
++         ficha(min(4 * K, pasada([y for y in te if (y[0] >> 43) & 31 == (te[-1][0] >> 43) & 31] if te else pr, 4 * K)), "primera pasada", "de %d, sin retroceder" % (4 * K)), ficha(g[6], "racha sin cortes", "necesita %d" % (4 * K)), ficha("%d %%" % (100 * ok // n) if n else "–", "aciertos, última vuelta"),
++         ficha(miles(int(notas)), "notas por melodía"), ficha(g[7] or "–", "ronda en que llegó"), "</div>"]
++    h.append("<h2>Por dónde va</h2><table><tr><th>etapa</th><th>rondas</th><th>aprendiendo</th><th>examen</th><th>notas por melodía</th><th>tiempo</th><th></th></tr>")
++    etapas = [("aprendiendo en su cubo", pr)] + [(ESCUELAS[i], [x for x in te if (x[0] >> 43) & 31 == i]) for i in range(6)]
++    # How long each stage takes (the Capitan, 2026-12-11: "toma los tiempos que se demora en los desafios"). Her rounds
++    # keep no hour, so the clock is here: when a stage's rounds were first seen and when they last grew. Kept beside
++    # this page; a game with fewer rounds than the one kept is another game.
++    tp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "juego-tiempos.json")
++    try: T = json.load(open(tp, encoding="utf-8"))
++    except (OSError, ValueError): T = {}
++    if T.get("rondas", 0) > g[2]: T = {}
++    ahora = time.time(); cambio = T.get("rondas") != g[2]; T["rondas"] = g[2]
++    for i, (nombre, rs) in enumerate(etapas):
++        if not rs: continue
++        e = T.setdefault(str(i), {"desde": ahora, "hasta": ahora, "n": len(rs)})
++        if e["n"] != len(rs): e["n"] = len(rs); e["hasta"] = ahora
++    if cambio:
++        try: json.dump(T, open(tp, "w", encoding="utf-8"))
++        except OSError: pass
++    for i, (nombre, rs) in enumerate(etapas):
++        if not rs: continue
++        n, ok, best, notas = tramo(rs); ini, cur = examen(rs, 4 * K)
++        est = '<span class="viva">llegó</span>' if ini is not None else ""
++        ap = rs[:ini] if ini is not None else rs; an, aok = len(ap), sum((a >> 16) & 1 for a, w in ap)
++        apr = "%s rondas, %d %%" % (miles(an), 100 * aok // an) if an else "–"
++        if ini is not None: exa = '<b class="viva">%d de %d (100 %%)</b>' % (4 * K, 4 * K)
++        elif rs and (rs[-1][0] >> 50) & 1: exa = "en la primera pasada"
++        else: exa = "en racha: %d de %d" % (cur, 4 * K)
++        e = T.get(str(i)); seg = int(e["hasta"] - e["desde"]) if e and not e.get("sin") else -1
++        dur = ("%d h %02d min" % (seg // 3600, seg % 3600 // 60) if seg >= 3600 else "%d min %02d s" % (seg // 60, seg % 60)) if seg >= 0 else "–"
++        h.append("<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (nombre, miles(n), apr, exa, miles(int(notas)), dur, est))
++    h.append("</table>")
++    # one chart for each school: a bar each K rounds, learning in grey, her exam in green
++    if r:
++        B = max(K, 1)
++        h.append("<h2>Aciertos por vuelta, escuela por escuela (cada barra son %d rondas)</h2>" % B)
++        for nombre, rs in etapas:
++            if not rs: continue
++            ini, cur = examen(rs, 4 * K); corte = ini if ini is not None else len(rs)
++            bl = [("bv", rs[i:min(i + B, corte)]) for i in range(0, corte, B)] + [("ok", rs[i:i + B]) for i in range(corte, len(rs), B)]
++            na = sum(1 for c, x in bl if c == "bv")
++            h.append('<p style="margin:16px 0 4px;font-size:13px"><b>%s</b> <span style="color:var(--t2)">· %d %s aprendiendo%s</span></p>'
++                     % (nombre, na, "vuelta" if na == 1 else "vueltas", " · examen %d de %d" % (4 * K, 4 * K) if ini is not None else ""))
++            h.append('<div style="display:flex;align-items:flex-end;gap:2px;height:64px;border-bottom:1px solid var(--g)">')
++            for c, x in bl:
++                p = 100 * sum((a >> 16) & 1 for a, w in x) // len(x)
++                h.append('<div title="%s: %d de %d (%d %%)" style="flex:1;max-width:28px;height:%d%%;min-height:1px;background:var(--%s);border-radius:2px 2px 0 0"></div>'
++                         % ("examen" if c == "ok" else "aprendiendo", sum((a >> 16) & 1 for a, w in x), len(x), p, p, c))
++            h.append("</div>")
++        h.append('<p class="ley"><i style="background:var(--bv);margin-left:0"></i>aprendiendo<i style="background:var(--ok)"></i>examen: la racha sin cortes · pasá el mouse por una barra para ver el número</p>')
++    h.append('<p class="sub" style="margin-top:18px">Aprendiendo: la primera pasada, donde falla y repara, y los intentos de racha que se cortaron. Examen: '
++             'cada cosa cuatro veces seguidas, al azar, sin un solo error; cuando llega, es el cien por ciento.</p></body></html>')
++    tmp = JUE + ".tmp"; open(tmp, "w", encoding="utf-8").write(chr(10).join(h)); os.replace(tmp, JUE)
++
++
+ def viva_ahora():
+     r = subprocess.run(["powershell", "-NoProfile", "-Command",
+                         "(Get-CimInstance Win32_Process -Filter \"Name='janaxos.exe'\" | Where-Object { $_.ExecutablePath -like '%s\\*' -or $_.CommandLine -like '*%s/*' } | Measure-Object).Count" % (BIN, BIN.replace(chr(92), "/"))],
+@@ -326,9 +435,9 @@ def viva_ahora():
+ 
+ 
+ P = lab("armonia"); visto = None; t0 = time.time(); t_viva = 0; viva = True; caida = 0
+-PM = [lab(x) for x in ("prefacio-lugar", "prefacio-no", "codigo-prueba", "codigo-mio", "codigo-no")]; visto_m = None
++PM = [lab(x) for x in ("prefacio-lugar", "prefacio-no", "codigo-prueba", "codigo-mio", "codigo-no")]; visto_m = None; visto_j = None
+ while True:
+-    if time.time() - t_viva > 600:
++    if time.time() - t_viva > (600 if viva else 30):      # (not running: looked at again soon, she may be being born)
+         t_viva = time.time(); viva = viva_ahora(); caida = 0 if viva else caida + 1; visto = None
+         if caida >= 2:
+             pagina(False); print("LUMA no esta corriendo (dos miradas seguidas, 10 min aparte)", flush=True); sys.exit(1)
+@@ -343,6 +452,12 @@ while True:
+         visto_m = mm
+         try: pagina_mejoras(viva)
+         except Exception as e: print("mejoras:", repr(e), flush=True)
++    try: mj = os.path.getmtime(lab("juego"))
++    except OSError: mj = 0
++    if (mj, viva) != visto_j:
++        visto_j = (mj, viva)
++        try: pagina_juego(viva)
++        except Exception as e: print("juego:", repr(e), flush=True)
+     if len(sys.argv) > 2: print("una pasada, escrita", OUT); sys.exit(0)
+     if time.time() - t0 > HORAS * 3600:
+         print("vigia: termino solo a las %.1f horas" % HORAS, flush=True); sys.exit(0)

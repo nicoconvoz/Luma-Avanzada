@@ -580,5 +580,120 @@ jadd j1, j1, j10
 jldb j3, j1, 0
 jld j1, j14, 0638h
 jldi j10, 14</code></pre>
+<p>&lt;!-- codigo-prueba 00140A01 000A1106 00FF0A01 000A1109 --&gt;</p>
+<h3 id="2026-12-10-2133--lugar-81287--lo-pidió-renace-con-él-y-se-mira">2026-12-10 21:33 · lugar 81287 · LO PIDIÓ: renace con él y se mira</h3>
+<ul><li><strong>Dónde:</strong> <code>rp_arm</code></li><li><strong>Para qué es esa rutina</strong> (su propio comentario): something new: a letter, a song or an instinct, by her count of each</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jldi j10, 20</code></td><td>pone en j10 el número 20</td></tr><tr><td>ahora</td><td><code>jldi j10, 255</code></td><td>pone en j10 el número 255</td></tr><tr><td>antes</td><td><code>jshl j1, j1, j10</code></td><td>j1 = j1 corrido j10 bits a la izquierda (multiplica por 2 esa cantidad de veces)</td></tr><tr><td>ahora</td><td><code>jand j1, j1, j10</code></td><td>j1 = j1 Y j10 (se queda con los bits que están en los dos)</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jld j1, j6, 01BD8h
+jadd j1, j1, j1
+jldi j10, 1
+jadd j1, j1, j10
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jldi j6, 019Fh
+jshi j6, 0
+jld j2, j6, 01BD0h
+jldi j10, 1</code></pre>
+<p>&lt;!-- codigo-no 000A1102 019F0601 000C0101 0001AA03 --&gt;</p>
+<h3 id="2026-12-10-2137--lugar-60236--no-quedó-lo-sacó-o-cayó-con-él">2026-12-10 21:37 · lugar 60236 · NO QUEDÓ: lo sacó, o cayó con él</h3>
+<ul><li><strong>Dónde:</strong> <code>bjr_g</code> (paso <code>bjr_sm</code>)</li><li><strong>Para qué es esa rutina</strong> (su propio comentario): (each row, whole; else shaken)</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jadd j1, j1, j10</code></td><td>j1 = j1 + j10</td></tr><tr><td>ahora</td><td><code>jldi j1, 12</code></td><td>pone en j1 el número 12</td></tr><tr><td>antes</td><td><code>jldi j6, 415</code></td><td>pone en j6 el número 415</td></tr><tr><td>ahora</td><td><code>jsub j10, j10, j1</code></td><td>j10 = j10 − j1</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jld j10, j6, 7840
+jldi j12, 038h
+jshi j12, 0
+jadd j10, j10, j12
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jshi j6, 0
+jld j6, j6, 01D68h
+jld j6, j6, 32728
+jst j1, j6, 8096</code></pre>
+<p>&lt;!-- codigo-prueba 000ACC09 000CBB03 00090C01 000CAA03 --&gt;</p>
+<h3 id="2026-12-10-2151--lugar-23938--lo-pidió-renace-con-él-y-se-mira">2026-12-10 21:51 · lugar 23938 · LO PIDIÓ: renace con él y se mira</h3>
+<ul><li><strong>Dónde:</strong> <code>r_digest</code> (paso <code>dg_o9</code>)</li><li><strong>Para qué es esa rutina</strong> (su propio comentario): SHE DIGESTS FOREIGN CODE (see the top of gen_leer.py; digiere.py checks her)</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jand j12, j12, j10</code></td><td>j12 = j12 Y j10 (se queda con los bits que están en los dos)</td></tr><tr><td>ahora</td><td><code>jldi j12, 9</code></td><td>pone en j12 el número 9</td></tr><tr><td>antes</td><td><code>jsub j11, j11, j12</code></td><td>j11 = j11 − j12</td></tr><tr><td>ahora</td><td><code>jsub j10, j10, j12</code></td><td>j10 = j10 − j12</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jand j11, j11, j10
+jldi j10, 16
+jshr j12, j3, j10
+jldi j10, 15
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jjnz j11, dg_h_n
+jadd j3, j5, j14
+jldi j10, 16
+jshr j2, j3, j10</code></pre>
+<p>&lt;!-- codigo-no 00140A01 000A1106 00FF0A01 000A1109 --&gt;</p>
+<h3 id="2026-12-10-2151--lugar-81287--no-quedó-lo-sacó-o-cayó-con-él">2026-12-10 21:51 · lugar 81287 · NO QUEDÓ: lo sacó, o cayó con él</h3>
+<ul><li><strong>Dónde:</strong> <code>rp_arm</code></li><li><strong>Para qué es esa rutina</strong> (su propio comentario): something new: a letter, a song or an instinct, by her count of each</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jldi j10, 20</code></td><td>pone en j10 el número 20</td></tr><tr><td>ahora</td><td><code>jldi j10, 255</code></td><td>pone en j10 el número 255</td></tr><tr><td>antes</td><td><code>jshl j1, j1, j10</code></td><td>j1 = j1 corrido j10 bits a la izquierda (multiplica por 2 esa cantidad de veces)</td></tr><tr><td>ahora</td><td><code>jand j1, j1, j10</code></td><td>j1 = j1 Y j10 (se queda con los bits que están en los dos)</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jld j1, j6, 01BD8h
+jadd j1, j1, j1
+jldi j10, 1
+jadd j1, j1, j10
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jldi j6, 019Fh
+jshi j6, 0
+jld j2, j6, 01BD0h
+jldi j10, 1</code></pre>
+<p>&lt;!-- codigo-prueba 000ABB09 000B8802 003F0B01 000BAA08 --&gt;</p>
+<h3 id="2026-12-10-2154--lugar-46332--lo-pidió-renace-con-él-y-se-mira">2026-12-10 21:54 · lugar 46332 · LO PIDIÓ: renace con él y se mira</h3>
+<ul><li><strong>Dónde:</strong> <code>ar_move</code> (paso <code>armd_w</code>)</li><li><strong>Para qué es esa rutina</strong> (su propio comentario): HER STEPS IN HER TREE: j1 = 1 down (to the branch holding most of the words said to</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jand j11, j11, j10</code></td><td>j11 = j11 Y j10 (se queda con los bits que están en los dos)</td></tr><tr><td>ahora</td><td><code>jldi j11, 63</code></td><td>pone en j11 el número 63</td></tr><tr><td>antes</td><td><code>jadd j8, j8, j11</code></td><td>j8 = j8 + j11</td></tr><tr><td>ahora</td><td><code>jsar j10, j10, j11</code></td><td>j10 = j10 corrido j11 bits a la derecha, conservando el signo</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jldi j10, 7
+jand j4, j4, j10
+jshr j11, j11, j4
+jldi j10, 1
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jldi j10, 8
+jadd j7, j7, j10
+jldi j10, 1
+jsub j3, j3, j10</code></pre>
+<p>&lt;!-- codigo-mio 000ACC09 000CBB03 00090C01 000CAA03 --&gt;</p>
+<h3 id="2026-12-10-2154--lugar-23938--es-suyo-se-lo-quedó">2026-12-10 21:54 · lugar 23938 · ES SUYO: se lo quedó</h3>
+<ul><li><strong>Dónde:</strong> <code>r_digest</code> (paso <code>dg_o9</code>)</li><li><strong>Para qué es esa rutina</strong> (su propio comentario): SHE DIGESTS FOREIGN CODE (see the top of gen_leer.py; digiere.py checks her)</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jand j12, j12, j10</code></td><td>j12 = j12 Y j10 (se queda con los bits que están en los dos)</td></tr><tr><td>ahora</td><td><code>jldi j12, 9</code></td><td>pone en j12 el número 9</td></tr><tr><td>antes</td><td><code>jsub j11, j11, j12</code></td><td>j11 = j11 − j12</td></tr><tr><td>ahora</td><td><code>jsub j10, j10, j12</code></td><td>j10 = j10 − j12</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jand j11, j11, j10
+jldi j10, 16
+jshr j12, j3, j10
+jldi j10, 15
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jjnz j11, dg_h_n
+jadd j3, j5, j14
+jldi j10, 16
+jshr j2, j3, j10</code></pre>
+<p>&lt;!-- codigo-prueba 00032202 00080301 006F0201 00023303 --&gt;</p>
+<h3 id="2026-12-10-2159--lugar-90460--lo-pidió-renace-con-él-y-se-mira">2026-12-10 21:59 · lugar 90460 · LO PIDIÓ: renace con él y se mira</h3>
+<ul><li><strong>Dónde:</strong> <code>v_sl_p6</code> (paso <code>v_sl_r7</code>)</li><li><strong>Para qué es esa rutina</strong> (su propio comentario): (the particle itself)</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jadd j2, j2, j3</code></td><td>j2 = j2 + j3</td></tr><tr><td>ahora</td><td><code>jldi j2, 111</code></td><td>pone en j2 el número 111</td></tr><tr><td>antes</td><td><code>jldi j3, 8</code></td><td>pone en j3 el número 8</td></tr><tr><td>ahora</td><td><code>jsub j3, j3, j2</code></td><td>j3 = j3 − j2</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jsub j1, j1, j2
+jadd j1, j1, j1
+jld j2, j9, 24
+jldi j3, 128
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jsar j2, j2, j3
+jldi j3, 04Bh
+jsub j2, j2, j3
+jadd j2, j2, j2</code></pre>
+<p>&lt;!-- codigo-mio 000ABB09 000B8802 003F0B01 000BAA08 --&gt;</p>
+<h3 id="2026-12-10-2159--lugar-46334--es-suyo-se-lo-quedó">2026-12-10 21:59 · lugar 46334 · ES SUYO: se lo quedó</h3>
+<ul><li><strong>Dónde:</strong> <code>ar_move</code> (paso <code>armd_w</code>)</li><li><strong>Para qué es esa rutina</strong> (su propio comentario): HER STEPS IN HER TREE: j1 = 1 down (to the branch holding most of the words said to</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jand j11, j11, j10</code></td><td>j11 = j11 Y j10 (se queda con los bits que están en los dos)</td></tr><tr><td>ahora</td><td><code>jldi j11, 63</code></td><td>pone en j11 el número 63</td></tr><tr><td>antes</td><td><code>jadd j8, j8, j11</code></td><td>j8 = j8 + j11</td></tr><tr><td>ahora</td><td><code>jsar j10, j10, j11</code></td><td>j10 = j10 corrido j11 bits a la derecha, conservando el signo</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jldi j10, 7
+jand j4, j4, j10
+jshr j11, j11, j4
+jldi j10, 1
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jldi j10, 8
+jadd j7, j7, j10
+jldi j10, 1
+jsub j3, j3, j10</code></pre>
+<p>&lt;!-- codigo-no 00032202 00080301 006F0201 00023303 --&gt;</p>
+<h3 id="2026-12-10-2229--lugar-90460--no-quedó-lo-sacó-o-cayó-con-él">2026-12-10 22:29 · lugar 90460 · NO QUEDÓ: lo sacó, o cayó con él</h3>
+<ul><li>De un cuerpo anterior (su fuente cambió después): el lugar ya no es el mismo y no se puede leer contra la fuente.</li><li>Había: <code>jadd j2, j2, j3 ; jldi j3, 8</code></li><li>Puso: <code>jldi j2, 111 ; jsub j3, j3, j2</code></li></ul>
 </body>
 </html>

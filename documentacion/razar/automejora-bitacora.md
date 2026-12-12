@@ -1149,3 +1149,172 @@ jld j6, j6, 01D68h
 jld j6, j6, 32728
 jst j1, j6, 8096
 ```
+
+<!-- codigo-prueba 000ACC09 000CBB03 00090C01 000CAA03 -->
+### 2026-12-10 21:51 · lugar 23938 · LO PIDIÓ: renace con él y se mira
+
+- **Dónde:** `r_digest` (paso `dg_o9`)
+- **Para qué es esa rutina** (su propio comentario): SHE DIGESTS FOREIGN CODE (see the top of gen_leer.py; digiere.py checks her)
+
+| | instrucción | qué hace |
+|---|---|---|
+| antes | `jand j12, j12, j10` | j12 = j12 Y j10 (se queda con los bits que están en los dos) |
+| ahora | `jldi j12, 9` | pone en j12 el número 9 |
+| antes | `jsub j11, j11, j12` | j11 = j11 − j12 |
+| ahora | `jsub j10, j10, j12` | j10 = j10 − j12 |
+
+Lo de alrededor:
+
+```
+jand j11, j11, j10
+jldi j10, 16
+jshr j12, j3, j10
+jldi j10, 15
+    >>> acá <<<
+jjnz j11, dg_h_n
+jadd j3, j5, j14
+jldi j10, 16
+jshr j2, j3, j10
+```
+
+<!-- codigo-no 00140A01 000A1106 00FF0A01 000A1109 -->
+### 2026-12-10 21:51 · lugar 81287 · NO QUEDÓ: lo sacó, o cayó con él
+
+- **Dónde:** `rp_arm`
+- **Para qué es esa rutina** (su propio comentario): something new: a letter, a song or an instinct, by her count of each
+
+| | instrucción | qué hace |
+|---|---|---|
+| antes | `jldi j10, 20` | pone en j10 el número 20 |
+| ahora | `jldi j10, 255` | pone en j10 el número 255 |
+| antes | `jshl j1, j1, j10` | j1 = j1 corrido j10 bits a la izquierda (multiplica por 2 esa cantidad de veces) |
+| ahora | `jand j1, j1, j10` | j1 = j1 Y j10 (se queda con los bits que están en los dos) |
+
+Lo de alrededor:
+
+```
+jld j1, j6, 01BD8h
+jadd j1, j1, j1
+jldi j10, 1
+jadd j1, j1, j10
+    >>> acá <<<
+jldi j6, 019Fh
+jshi j6, 0
+jld j2, j6, 01BD0h
+jldi j10, 1
+```
+
+<!-- codigo-prueba 000ABB09 000B8802 003F0B01 000BAA08 -->
+### 2026-12-10 21:54 · lugar 46332 · LO PIDIÓ: renace con él y se mira
+
+- **Dónde:** `ar_move` (paso `armd_w`)
+- **Para qué es esa rutina** (su propio comentario): HER STEPS IN HER TREE: j1 = 1 down (to the branch holding most of the words said to
+
+| | instrucción | qué hace |
+|---|---|---|
+| antes | `jand j11, j11, j10` | j11 = j11 Y j10 (se queda con los bits que están en los dos) |
+| ahora | `jldi j11, 63` | pone en j11 el número 63 |
+| antes | `jadd j8, j8, j11` | j8 = j8 + j11 |
+| ahora | `jsar j10, j10, j11` | j10 = j10 corrido j11 bits a la derecha, conservando el signo |
+
+Lo de alrededor:
+
+```
+jldi j10, 7
+jand j4, j4, j10
+jshr j11, j11, j4
+jldi j10, 1
+    >>> acá <<<
+jldi j10, 8
+jadd j7, j7, j10
+jldi j10, 1
+jsub j3, j3, j10
+```
+
+<!-- codigo-mio 000ACC09 000CBB03 00090C01 000CAA03 -->
+### 2026-12-10 21:54 · lugar 23938 · ES SUYO: se lo quedó
+
+- **Dónde:** `r_digest` (paso `dg_o9`)
+- **Para qué es esa rutina** (su propio comentario): SHE DIGESTS FOREIGN CODE (see the top of gen_leer.py; digiere.py checks her)
+
+| | instrucción | qué hace |
+|---|---|---|
+| antes | `jand j12, j12, j10` | j12 = j12 Y j10 (se queda con los bits que están en los dos) |
+| ahora | `jldi j12, 9` | pone en j12 el número 9 |
+| antes | `jsub j11, j11, j12` | j11 = j11 − j12 |
+| ahora | `jsub j10, j10, j12` | j10 = j10 − j12 |
+
+Lo de alrededor:
+
+```
+jand j11, j11, j10
+jldi j10, 16
+jshr j12, j3, j10
+jldi j10, 15
+    >>> acá <<<
+jjnz j11, dg_h_n
+jadd j3, j5, j14
+jldi j10, 16
+jshr j2, j3, j10
+```
+
+<!-- codigo-prueba 00032202 00080301 006F0201 00023303 -->
+### 2026-12-10 21:59 · lugar 90460 · LO PIDIÓ: renace con él y se mira
+
+- **Dónde:** `v_sl_p6` (paso `v_sl_r7`)
+- **Para qué es esa rutina** (su propio comentario): (the particle itself)
+
+| | instrucción | qué hace |
+|---|---|---|
+| antes | `jadd j2, j2, j3` | j2 = j2 + j3 |
+| ahora | `jldi j2, 111` | pone en j2 el número 111 |
+| antes | `jldi j3, 8` | pone en j3 el número 8 |
+| ahora | `jsub j3, j3, j2` | j3 = j3 − j2 |
+
+Lo de alrededor:
+
+```
+jsub j1, j1, j2
+jadd j1, j1, j1
+jld j2, j9, 24
+jldi j3, 128
+    >>> acá <<<
+jsar j2, j2, j3
+jldi j3, 04Bh
+jsub j2, j2, j3
+jadd j2, j2, j2
+```
+
+<!-- codigo-mio 000ABB09 000B8802 003F0B01 000BAA08 -->
+### 2026-12-10 21:59 · lugar 46334 · ES SUYO: se lo quedó
+
+- **Dónde:** `ar_move` (paso `armd_w`)
+- **Para qué es esa rutina** (su propio comentario): HER STEPS IN HER TREE: j1 = 1 down (to the branch holding most of the words said to
+
+| | instrucción | qué hace |
+|---|---|---|
+| antes | `jand j11, j11, j10` | j11 = j11 Y j10 (se queda con los bits que están en los dos) |
+| ahora | `jldi j11, 63` | pone en j11 el número 63 |
+| antes | `jadd j8, j8, j11` | j8 = j8 + j11 |
+| ahora | `jsar j10, j10, j11` | j10 = j10 corrido j11 bits a la derecha, conservando el signo |
+
+Lo de alrededor:
+
+```
+jldi j10, 7
+jand j4, j4, j10
+jshr j11, j11, j4
+jldi j10, 1
+    >>> acá <<<
+jldi j10, 8
+jadd j7, j7, j10
+jldi j10, 1
+jsub j3, j3, j10
+```
+
+<!-- codigo-no 00032202 00080301 006F0201 00023303 -->
+### 2026-12-10 22:29 · lugar 90460 · NO QUEDÓ: lo sacó, o cayó con él
+
+- De un cuerpo anterior (su fuente cambió después): el lugar ya no es el mismo y no se puede leer contra la fuente.
+- Había: `jadd j2, j2, j3 ; jldi j3, 8`
+- Puso: `jldi j2, 111 ; jsub j3, j3, j2`

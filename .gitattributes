@@ -3,3 +3,4 @@
 *.mp3 -delta binary
 *.mp4 -delta binary
 *.ico -delta binary
+*.png -delta binary

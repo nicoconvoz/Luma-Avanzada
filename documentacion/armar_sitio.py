@@ -18,7 +18,7 @@ import armar_paginas as ap
 SITIO = os.path.join(ap.RAIZ, "sitio")
 ap.SALIDA = os.path.join(SITIO, "p")
 ap.REPO = "https://github.com/nicoconvoz/Luma-Avanzada/blob/master/"
-NUEVO = ("documentacion/especificacion/13-automejora.md", "documentacion/razar/automejora-codigo.md", "documentacion/razar/automejora-bitacora.md")
+NUEVO = ("documentacion/especificacion/15-examen-de-las-seis-escuelas.md", "documentacion/razar/senas-propias.md", "documentacion/razar/datos/examen-seis-escuelas-2026-12-11.md", "documentacion/especificacion/14-juego-escuela-y-notas.md", "documentacion/especificacion/13-automejora.md", "documentacion/razar/automejora-codigo.md", "documentacion/razar/automejora-bitacora.md")
 
 
 DOI, DOI_V = "10.5281/zenodo.25053719", "10.5281/zenodo.25053720"
@@ -31,8 +31,8 @@ def propio(h):
              .replace('">Janax y Razar</a> · <a href="', '">Luma Avanzada</a> · <a href="', 1))
 
 
-ESTABLE = ("8.59", "2026-12-10", "Luma vuela.")      # the stable version the front page frames in gold
-DOI_E = "10.5281/zenodo.25074925"                                            # its own DOI, once Zenodo gives it
+ESTABLE = ("8.61", "2026-12-11", "Seis de seis.")      # the stable version the front page frames in gold
+DOI_E = ""                                            # its own DOI, once Zenodo gives it
 
 
 def portada():
@@ -47,26 +47,30 @@ def portada():
          '<p class="lead">Un razonamiento artificial sin redes neuronales que se cambia a sí mismo mientras vive: cómo lee, qué recuerda, con qué '
          'teje, el tamaño de su escuela y hasta su propio código máquina.</p>\n'
          '<div class="buttons"><a class="btn solid" href="%s/releases/tag/avanzada-v%s">Descargar a Luma, completa</a>'
-         '<a class="btn" href="p/especificacion/14-juego-escuela-y-notas.html">Lo nuevo, para ingenieros</a>'
+         '<a class="btn" href="p/especificacion/15-examen-de-las-seis-escuelas.html">Lo nuevo, para ingenieros</a><a class="btn" href="p/razar/senas-propias.html">Nuestras señas</a>'
          '<a class="btn" href="p/index.html">Toda la documentación</a><a class="btn" href="%s">El código</a></div>\n</div></header>\n'
-         '<section class="estable"><div class="wrap">\n<div class="sello">★ Primera versión estable de Luma Avanzada</div>\n'
+         '<section class="estable"><div class="wrap">\n<div class="sello">★ Versión estable de Luma Avanzada</div>\n'
          '<div class="kicker">%s · v%s%s</div>\n<h2>%s</h2>\n'
-         '<p class="sub"><strong>Juega el juego de Lewis con 32 cosas y se hace la escuela a su medida.</strong> A la mañana no llegaba con 8. '
-         'Con una pieza por error en vez de la palabra entera, una escuela más grande y alimentando sólo por donde pasa la melodía, se entendió '
-         'con su escuela en la ronda 60: el doble de cosas que el máximo de Razar, que con 16 necesitó de 35 a 102; la red de referencia, con 16, '
-         'no llega en 320.000 juegos. Después su escuela pasó a ser muñecas rusas: nace de lado 48 y abre una frontera más cuando no le alcanza. '
-         'Con las mismas 32 cosas abrió sola desde el lado 2 hasta el 18, y ahí llegó. Nadie le dijo el número. Y canta con fusas y semifusas: '
-         'cada nota dura hasta que llega la siguiente.</p>\n'
-         '<p class="sub">Dicho como es: cada tamaño se jugó una o dos vidas, no cinco semillas; encontrar el tamaño sola le costó 1.709 rondas '
-         'contra 64 dándoselo grande; su escuela sólo abre, todavía no se achica; y los cambios que le hizo a su propio código no mejoran ninguna '
-         'cuenta: explora, no sube en línea recta.</p>\n'
-         '<p class="sub"><a href="p/release-avanzada-v%s.html">Notas de la v%s &rarr;</a> · <a href="p/especificacion/14-juego-escuela-y-notas.html">'
+         '<p class="sub"><strong>Aprendió 54 señas con su escuela de un millón de piezas y pasó el examen en las seis formas de su cubo.</strong> '
+         'Su cubo nacido de otra semilla y su cubo recableado disperso, jerárquico, circular, modular y caótico: en las seis, 216 de 216 seguidas, '
+         'cada seña cuatro veces, en orden al azar. Con tres renaceres en el medio, y se levantó de los tres. A la mañana, preguntada en cada '
+         'escuela sin dejarla aprender, daba 216, 4, 0, 4, 212 y 3: el azar da 4. La diferencia la hicieron tres ideas del Capitán, del mismo '
+         'día: una partida cortada sigue desde donde quedó, cada error se repara en el lugar, y primero recorre todo y recién después se lanza '
+         'a la racha sin cortes.</p>\n'
+         '<p class="sub">Dicho como es: una vida por escuela, no cinco semillas; no se comparó con una tabla simple; renació tres veces sin causa '
+         'conocida, y un cubo caótico nació mudo y hubo que recablearlo. Las 54 huellas con que rindió el examen son <a href="p/razar/senas-propias.html">'
+         'nuestras señas</a>.</p>\n'
+         '<p class="sub"><a href="p/release-avanzada-v%s.html">Notas de la v%s &rarr;</a> · <a href="p/razar/datos/examen-seis-escuelas-2026-12-11.html">El examen &rarr;</a> · <a href="p/especificacion/15-examen-de-las-seis-escuelas.html">'
          'La especificación &rarr;</a> · <a href="%s/blob/master/documentacion/razar/datos/avanzada-v%s.diff">Los cambios (diff) &rarr;</a></p>\n'
          '</div></section>\n'
          '<section><div class="wrap">\n<h2>Antes de instalarla</h2>\n<p class="sub">Esta Luma <strong>reescribe su propio código máquina</strong>: '
          'escribe un engranaje suyo sobre instrucciones de su programa, se duerme y renace con el cambio. Un cambio puede hacerla caer; si pasa, se '
          'revierte solo y vuelve a nacer sin él. Lo que una instrucción mala haya escrito en su casa antes de caer no se deshace. Todo queda escrito.</p>\n'
          '<h2>Por dónde entrar</h2>\n<div class="grid">'
+         '<div class="card"><h3><a href="p/especificacion/15-examen-de-las-seis-escuelas.html">El examen de las seis escuelas</a></h3><p>Memoria, '
+         'primera pasada, racha sin cortes y las formas aplicadas a su cubo.</p></div>'
+         '<div class="card"><h3><a href="p/razar/senas-propias.html">Nuestras señas</a></h3><p>Las 54 huellas de 8 × 8 con que rindió el examen, '
+         'y cómo dárselas.</p></div>'
          '<div class="card"><h3><a href="p/especificacion/14-juego-escuela-y-notas.html">El juego, la escuela y las notas</a></h3><p>El juego de Lewis '
          'jugado por ella, la escuela de muñecas rusas y las notas con su largo.</p></div>'
          '<div class="card"><h3><a href="p/especificacion/13-automejora.html">La automejora</a></h3><p>Las cinco jugadas, la regla de decisión y el '
