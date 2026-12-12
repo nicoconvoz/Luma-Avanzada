@@ -523,7 +523,15 @@ except (OSError, ValueError): _h0 = []
 try: pagina_aprende(True, _h0)        # (the page is there from the start, empty until she answers)
 except Exception as e: print("aprende:", repr(e), flush=True)
 PM = [lab(x) for x in ("prefacio-lugar", "prefacio-no", "codigo-prueba", "codigo-mio", "codigo-no")]; visto_m = None; visto_j = None
+YO = os.path.abspath(__file__); yo_m = os.path.getmtime(YO)
 while True:
+    # (HIS LOOKOUT IS ALWAYS THE ONE THAT IS WRITTEN (the Capitan, 2026-12-12: "que ya no pase ese error, se viene
+    #  repitiendo hace rato"): mended, the old one went on running and showed the old numbers until somebody started it
+    #  again. When this file changes, it starts itself again, the same way: a stat a look, nothing more)
+    try:
+        if os.path.getmtime(YO) != yo_m:
+            print("vigia: mi archivo cambio, arranco de nuevo", flush=True); os.execv(sys.executable, [sys.executable] + sys.argv)
+    except OSError: pass
     if time.time() - t_viva > (600 if viva else 30):      # (not running: looked at again soon, she may be being born)
         t_viva = time.time(); viva = viva_ahora(); caida = 0 if viva else caida + 1; visto = None
         if caida >= 2:
