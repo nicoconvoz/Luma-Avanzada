@@ -45,12 +45,15 @@ armar() {
   fi
   # her own code: the changes of it she kept, and the one she asked for (codigo.sh)
   codigo "$carpeta"
-  # HER SCHOOL IS NEW EACH LIFE, AS IN EVERY SCHOOL OF THE EXAM (gen_leer.py, G7): a game of questions (test 5) she
-  # already arrived at is played again in this life's school, from where she was: her names and all she heard come
-  # back (juego-memoria), and she repasses them; then her school answers him. Only its marks of arrival are cleared.
+  # HER SCHOOL IS NEW EACH LIFE, AS IN EVERY SCHOOL OF THE EXAM (gen_leer.py, G7): what she learned is hers, not her
+  # school's (the Capitan, 2026-12-12: "sus pesos no dicen nada, lo que aprendio es la memoria"; measured that day: in a
+  # new school, with her memory, her run of 120 took 123 rounds). A game of questions (test 5) she already arrived at
+  # comes back from where she was (juego-memoria) and goes straight to the questions never practised, asked of this
+  # life's school without learning (phase 4); then her school answers him. No run again to confirm what she knows.
   jg="$carpeta/casa/$(etiqueta juego)"
   if [ -f "$jg" ] && [ "$(od -An -tu8 -j 0 -N 8 "$jg" | tr -d ' ')" = 5 ] && [ "$(od -An -tu8 -j 80 -N 8 "$jg" | tr -d ' ')" = 1 ]; then
-    for w in 6 7 10 17 18 19; do printf '\0\0\0\0\0\0\0\0' | dd of="$jg" bs=1 seek=$((8 * w)) conv=notrunc 2>/dev/null; done
+    for w in 10 18 19; do printf '\0\0\0\0\0\0\0\0' | dd of="$jg" bs=1 seek=$((8 * w)) conv=notrunc 2>/dev/null; done
+    printf '\4\0\0\0\0\0\0\0' | dd of="$jg" bs=1 seek=$((8 * 17)) conv=notrunc 2>/dev/null
   fi
   # EVERYTHING IS WRITTEN DOWN (the Capitan, 2026-12-10: "dejala que explore, no le impongamos nada, pero documentemos
   # todo"): what each change of her code is, added to the log by itself at every birth. It does not wait for it and

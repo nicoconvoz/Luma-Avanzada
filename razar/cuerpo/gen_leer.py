@@ -9611,6 +9611,8 @@ def make(g, ST, free):
         o("r_mus_sing:                     ; what she says (D_OUT), sung to her school if it is born and quiet: order 6, how many")
         o("                                ; words (up to 255), then each word as its three bottom pieces, from its print")
         dl("j1", MU_KID); J("jjz j1, ms_r"); gl("j1", JZP); J("jjz j1, ms_g"); jl("j1", GJ_ON); J("jjnz j1, ms_r               ; (she is playing with her school: see GJ)")
+        o("  ; (her school answers him, see G7: nothing else is sung to it, so it sounds all her life as she remembers it)")
+        jl("j1", G7_RDY); J("jjnz j1, ms_r")
         o("ms_g:")
         J("jcall mu_pay                   ; (how her answers were paid: her school may open one doll more, see MU_MAX)")
         dl("j1", MU_ST); J("jjz j1, ms_q", "jldi j10, 4", "jsub j10, j1, j10", "jjnz j10, ms_r")
