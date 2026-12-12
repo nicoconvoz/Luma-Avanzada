@@ -536,7 +536,9 @@ MU_FRAMES = 1                 # frames per step: her pulse is one frame, 33 ms, 
 # steps at most (criterion: with side 48 they lasted about a hundred; a longer one is cut, and said). Her school of
 # every day keeps its 256 waves: what she says to him can be 255 words long.
 MU_GWAVES, MU_GSTEPS = 4, 4096
-MU_MAX = 48                   # the largest side: the Capitan's ("dale un tamano maximo de 48")
+MU_MAX = 100                  # the largest side: the Capitan's ("dale un tamano maximo de 48"; 2026-12-11, after the six
+                              # schools: "el cubo de 100 permanente, que se automodifique"). She opens it herself, doll
+                              # by doll; its room is paid only where it is written (cardumen_cubo.jsm: A NEW ROOM IS CLEAN)
 (ME_GAME, ME_OPEN, ME_S, ME_Q, ME_LS, ME_LN, ME_NP, ME_SP, ME_LBL, ME_C1, ME_C2, ME_CN, ME_CS, ME_CLB) = (120, 128, 136, 144, 152, 160, 168, 176, 192, 200, 208, 216, 224, 232)
 MU_HELD = D_MU + 120          # 1 once a note began at the step being sounded (the ones before it were let go)
 MU_TXT = MU_LBL + 32          # the line of her living kernel, over her music (128 bytes)

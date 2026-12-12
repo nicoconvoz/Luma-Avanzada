@@ -34,8 +34,14 @@ armar() {
     [ "$f" -nt "$carpeta/bin/luma.bin" ] && { nuevo=$f; break; }
   done
   if [ ! -f "$carpeta/bin/luma.bin" ] || [ ! -f "$carpeta/bin/pulso.datos" ] || [ -n "$nuevo" ]; then
+    [ -f "$carpeta/bin/luma.limpio" ] && cp "$carpeta/bin/luma.limpio" "$carpeta/bin/luma.limpio.antes"
     bash "$proyecto/so/herramientas/armar.sh" "$janaxos" "$carpeta/bin" "$aqui/luma.jsm" "$lectura/pulso.datos.jsm" > /dev/null || exit 1
     cp "$carpeta/bin/luma.bin" "$carpeta/bin/luma.limpio"
+    # HER CHANGES FOLLOW HER CODE (codigo_sigue.py): the body they were written on and the new one, aligned; each change
+    # moves with its instructions. Without Python they wait, as before.
+    [ -f "$carpeta/bin/luma.limpio.antes" ] && python -X utf8 "$aqui/codigo_sigue.py" "$carpeta/bin/luma.limpio" \
+      "$carpeta/casa/$(etiqueta codigo-mio)" "$carpeta/casa/$(etiqueta codigo-prueba)" --antes "$carpeta/bin/luma.limpio.antes" \
+      >> "$carpeta/codigo.estado" 2>&1
   fi
   # her own code: the changes of it she kept, and the one she asked for (codigo.sh)
   codigo "$carpeta"

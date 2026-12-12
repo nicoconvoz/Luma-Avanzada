@@ -52,7 +52,7 @@ ACTN  = 2B8h                    ; how many in each
 TOUCHN = 2C0h
 WOKN  = 2C8h
 PSLEN = 2D0h                    ; the greetings of the song before (the waves to clean)
-FRESH = 2D8h                    ; 1 once every table was filled whole (the first song)
+FRESH = 2D8h                    ; 0: its tables are to be filled whole at the first song; 2: its room is new; 1: done
 LCNT  = 2E0h                    ; learning: which of AWOKL
 ; RUSSIAN DOLLS (the Capitan, 2026-12-10: "dale un tamano maximo y mete un cubo mas pequeno dentro y otro mas pequeno
 ; dentro, como las munecas rusas: si con una capacidad no alcanza se abre una frontera mas, hasta que alcance"). It is
@@ -471,6 +471,8 @@ b_say:
   jst j13, j1, ROOMB
   jld j2, j1, NEED
   jst j2, j1, HAVE
+  jldi j2, 2                    ; (a new room: see A NEW ROOM IS CLEAN)
+  jst j2, j1, FRESH
 b_kept:
   jldi j1, 0
   jld j13, j1, ROOMB
@@ -906,14 +908,24 @@ p_done:
 
 ; One song: its SLEN greetings (SONG) go in, one per step, each a wave; their pushes add up; the top face of each step
 ; is kept (ATOP) and the shape learns from it. Uses j1-j14.
+; A NEW ROOM IS CLEAN (the Capitan, 2026-12-11: her school of every day of side 100, "se usa lo que se necesita").
+; Every room the engine builds is new memory, all zeros, and the host gives it a page only when it is written
+; (ambientes.inc, box_new). So in a new room only what is not zero is written: the step each piece first woke, -1.
+; Filling the rest with zeros wrote it all, and a cube of side 100 with its 256 waves and its longest song wrote some
+; 2 GB that no song touches while its doll is small. A room it keeps (born again, as big) is filled whole, as before.
 sing:
   jldi j13, 0
   jld j1, j13, FRESH
-  jjnz j1, sg_part
-  jld j1, j13, AFT              ; the first song: every table whole, once
+  jldi j2, 1
+  jsub j2, j1, j2
+  jjz j2, sg_part
+  jld j1, j13, AFT              ; the first song: what is not zero, and every table whole if its room is not new
   jld j2, j13, PP
   jldi j3, 0FFFFh
   jcall0 j13, fillq
+  jldi j13, 0
+  jld j1, j13, FRESH
+  jjnz j1, sg_new
   jld j1, j13, ANOW
   jld j2, j13, PP
   jld j3, j13, WCAP
@@ -958,6 +970,8 @@ sing:
   jshr j2, j2, j3
   jldi j3, 0
   jcall0 j13, fillq
+sg_new:
+  jldi j13, 0
   jst j13, j13, PTOPW
   jldi j1, 1
   jst j1, j13, FRESH
