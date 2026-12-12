@@ -8,7 +8,7 @@ A question is said BY ITS OWN WORDS: lower case, without accents or signs, its t
 say most of it; with fewer words they repeat), each sixteen bits (FNV-1a of its letters), one piece of her floor
 each (gj_piezas). Two questions that share a word share a piece; that is all the game is given to understand a
 question it never heard. Writes "dialogos" in her house: K prints of 8 bytes, then {print, thing} for each one never
-practised; and says what to put in "juego" (mode 5, K, and P as its twenty-third word)."""
+practised; "dialogos-r", the answer of each, 256 bytes; and says what to put in "juego" (mode 5, K, and P as its twenty-third word)."""
 import os, re, struct, sys, unicodedata
 
 
@@ -46,6 +46,9 @@ def main(a):
         if k is None: raise SystemExit("no es una de las preguntas: %r" % p)
         h, t = huella(n); out += struct.pack("<2Q", h, k); print("   %-38s -> %2d  %s" % (n, k, " ".join(t)))
     open(os.path.join(casa, "dialogos".encode().hex()), "wb").write(out)
+    # the answers, 256 bytes each (her school answers him with them: gen_leer.py, G7)
+    ans = b"".join(r.strip().encode("utf-8")[:255].ljust(256, b"\0") for _, r in pares)
+    open(os.path.join(casa, "dialogos-r".encode().hex()), "wb").write(ans)
     print("K = %d preguntas, P = %d nunca vistas: juego modo 5, K en su segunda palabra, P en la vigesimotercera" % (len(pares), len(nuevas)))
 
 
