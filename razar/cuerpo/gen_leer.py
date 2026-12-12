@@ -1259,6 +1259,12 @@ G9_LV, G9_T = G8 + 224, G8 + 232
 # where its answer begins and how long it is (16 bytes a thing). What she keeps for this life (G9_MEM) is {print, its
 # length, where it is}: each answer in a room of its own size.
 G9_AT, G9_AN, G9_AC = G8 + 240, G8 + 248, G8 + 256
+# SHE IS CORRECTED (the Capitan, 2026-12-12, after "eso esta mal" was learned as a question: "armalo asi"). His last
+# question is kept (G9_QBUF, its bytes, its print). A line of his that is not a question and that her school does not
+# know speaks of her last answer: she asks "que tendria que contestar a <his last question>?", and what he says replaces
+# what she had learned of it: at once (its answer in her text, and first in what she keeps for this life), and for her
+# next lives (the newest answer of a question wins in "dialogos-vivos", estudio_dialogos.py).
+G9_QBUF, G9_QLEN, G9_QPR, G9_REPL, G9_CB = G8 + 264, G8 + 272, G8 + 280, G8 + 288, G8 + 296
 GJ_SIZE, GJ_SAVE = 576, 112                                   # (the Capitan, 2026-12-10: "ahora 32 cosas". It was made for 16,
                                                               #  the bench's largest: now her rows and her table are made
                                                               #  as she is born, the size K asks. A round's line keeps the
@@ -10225,7 +10231,9 @@ def make(g, ST, free):
         jl("j1", G9_TEACH); J("jjz j1, g7a_t0"); jl("j1", G7_ON); J("jjnz j1, g7a_t0"); js("j14", G9_TEACH)
         o("  ; (a line of his that ends in '?' asks something new: it is not the answer she asked for)")
         jl("j1", G7_BUF); jl("j2", G7_LEN); J("jadd j1, j1, j2", "jldi j10, 1", "jsub j1, j1, j10", "jldb j1, j1, 0", "jldi j10, 63", "jsub j10, j1, j10", "jjz j10, g7a_t0")
-        jl("j2", G9_TBUF); jl("j3", G9_TLEN); jl("j4", G7_BUF); jl("j5", G7_LEN); J("jcall g9_live")
+        jl("j1", G9_REPL); J("jjz j1, g7a_t1"); jl("j1", G9_QPR); js("j1", G7_PR)
+        o("g7a_t1:")
+        jl("j2", G9_TBUF); jl("j3", G9_TLEN); jl("j4", G7_BUF); jl("j5", G7_LEN); J("jcall g9_live"); js("j14", G9_REPL)
         jl("j1", G7_BUF); js("j1", G7_AP); jl("j1", G7_LEN); js("j1", G7_AL); J("jldi j1, 3"); js("j1", G7_HINT); J("jjmp r_g7_show")
         o("g7a_t0:")
         jl("j1", G7_ON); J("jjz j1, g7a_go")
@@ -10238,10 +10246,14 @@ def make(g, ST, free):
         jl("j1", G8_SB); js("j1", G7_BUF); jl("j1", G8_SL); js("j1", G7_LEN)
         o("g7a_pr:")
         J("jcall g7_print", "jjz j0, g7a_no")
-        o("  ; (taught in this life: answered with it, see G9_MEM)")
-        jl("j7", G9_MEM); J("jjz j7, g7a_m0"); jl("j2", G9_MN); jl("j1", G7_PR)
+        o("  ; (his last question, kept: see G9_QBUF)")
+        jl("j1", G7_BUF); jl("j2", G7_LEN); J("jadd j1, j1, j2", "jldi j10, 1", "jsub j1, j1, j10", "jldb j1, j1, 0", "jldi j10, 63", "jsub j10, j1, j10", "jjnz j10, g7a_q0")
+        jl("j1", G7_LEN); J("jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G9_QBUF); J("jadd j7, j0, j14"); jl("j2", G7_BUF); jl("j3", G7_LEN); js("j3", G9_QLEN); J("jadd j8, j3, j14", "jldi j4, 0", "jcall brg_cp"); jl("j1", G7_PR); js("j1", G9_QPR)
+        o("g7a_q0:")
+        o("  ; (taught in this life: answered with it, the newest first, see G9_MEM)")
+        jl("j7", G9_MEM); J("jjz j7, g7a_m0"); jl("j2", G9_MN); J("jjz j2, g7a_m0", "jldi j10, 1", "jsub j3, j2, j10", "jldi j10, 24", "jmul j3, j3, j10", "jadd j7, j7, j3"); jl("j1", G7_PR)
         o("g7a_ml:")
-        J("jjz j2, g7a_m0", "jld j3, j7, 0", "jsub j10, j3, j1", "jjz j10, g7a_mh", "jldi j10, 24", "jadd j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjmp g7a_ml")
+        J("jjz j2, g7a_m0", "jld j3, j7, 0", "jsub j10, j3, j1", "jjz j10, g7a_mh", "jldi j10, 24", "jsub j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjmp g7a_ml")
         o("g7a_mh:")
         J("jld j3, j7, 8", "jld j2, j7, 16"); js("j2", G7_AP); js("j3", G7_AL); J("jldi j1, 1"); js("j1", G7_HINT); J("jjmp r_g7_show")
         o("g7a_m0:")
@@ -10274,6 +10286,16 @@ def make(g, ST, free):
         J("jldi j10, 2", "jsub j10, j5, j10", "jjn j10, g9_ask")
         jl("j2", G7_BUF); jl("j3", G7_LEN); jl("j4", G7_AP); jl("j5", G7_AL); J("jcall g9_live", "jjmp g7d_s")
         o("g9_ask:                         ; (not of its kind: she asks him to teach her, see G9)")
+        o("  ; (a line that is not a question, after his last question: it speaks of her answer to it, see G9_QBUF)")
+        jl("j1", G7_BUF); jl("j2", G7_LEN); J("jadd j1, j1, j2", "jldi j10, 1", "jsub j1, j1, j10", "jldb j1, j1, 0", "jldi j10, 63", "jsub j10, j1, j10", "jjz j10, g9_ask0"); jl("j1", G9_QLEN); J("jjz j1, g9_ask0")
+        jl("j2", G9_QBUF); jl("j7", G9_TBUF); jl("j3", G9_QLEN); js("j3", G9_TLEN); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp", "jldi j1, 1"); js("j1", G9_TEACH); js("j1", G9_REPL)
+        q1, q2 = "¿qué tendría que contestar a «".encode(), "»?".encode()
+        jl("j1", G9_QLEN); J("jldi j10, %d" % (len(q1) + len(q2) + 64), "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G9_CB); J("jadd j7, j0, j14", "jldi j4, 0")
+        for ch in q1: J("jldi j10, %d" % ch, "jadd j11, j7, j4", "jstb j10, j11, 0", "jldi j10, 1", "jadd j4, j4, j10")
+        jl("j2", G9_QBUF); jl("j3", G9_QLEN); J("jldi j8, 100000", "jcall brg_cp")
+        for ch in q2: J("jldi j10, %d" % ch, "jadd j11, j7, j4", "jstb j10, j11, 0", "jldi j10, 1", "jadd j4, j4, j10")
+        jl("j1", G9_CB); js("j1", G7_AP); js("j4", G7_AL); J("jldi j1, 3"); js("j1", G7_HINT); J("jjmp g7d_s")
+        o("g9_ask0:")
         jl("j2", G7_BUF); jl("j7", G9_TBUF); jl("j3", G7_LEN); js("j3", G9_TLEN); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp", "jldi j1, 1"); js("j1", G9_TEACH)
         gl("j1", JZP); li("j10", G9_ASK); J("jadd j1, j1, j10"); js("j1", G7_AP); J("jldi j1, %d" % len("¿me enseñás a contestar a eso?".encode())); js("j1", G7_AL); J("jldi j1, 4"); js("j1", G7_HINT); J("jjmp g7d_s")
         o("g7d_no:")
@@ -10351,7 +10373,17 @@ def make(g, ST, free):
         o("g9_grow:                        ; his line (its print G7_PR, its answer at G9_TEACH+200, +208 bytes): one more thing, see G9_LV")
         jl("j7", G4_ROW); J("jjz j7, g9g_r"); jl("j2", GJ_K); jl("j1", G7_PR); J("jjz j1, g9g_r")
         o("g9g_d:                          ; (a print she has: not twice)")
-        J("jjz j2, g9g_k", "jld j3, j7, 0", "jsub j10, j3, j1", "jjz j10, g9g_r", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjmp g9g_d")
+        J("jjz j2, g9g_k", "jld j3, j7, 0", "jsub j10, j3, j1", "jjz j10, g9g_ex", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjmp g9g_d")
+        o("g9g_ex:                         ; (a print she has: corrected, see G9_REPL, else nothing)")
+        jl("j1", G9_REPL); J("jjz j1, g9g_r"); jl("j1", GJ_K); J("jsub j1, j1, j2"); js("j1", G9_T)
+        jl("j1", G9_AN); jl("j3", G9_TEACH + 208); J("jadd j1, j1, j3", "jldi j10, 1", "jadd j1, j1, j10"); jl("j2", G9_AC); J("jsub j10, j1, j2", "jjn j10, g9g_xf")
+        jl("j2", G9_AC); J("jadd j2, j2, j2", "jsub j10, j2, j1", "jjnn j10, g9g_xb", "jadd j2, j1, j14")
+        o("g9g_xb:")
+        js("j2", G9_AC); J("jldi j10, 64", "jadd j1, j2, j10", "jcall r_alloc", "jadd j7, j0, j14", "jldi j4, 0"); jl("j2", G9_AT); jl("j3", G9_AN); jl("j8", G9_AC); J("jcall brg_cp"); js("j7", G9_AT)
+        o("g9g_xf:")
+        jl("j9", G7_ANS); jl("j2", G9_T); J("jldi j10, 4", "jshl j3, j2, j10", "jadd j9, j9, j3"); jl("j1", G9_AN); J("jst j1, j9, 0"); jl("j3", G9_TEACH + 208); J("jst j3, j9, 8")
+        jl("j7", G9_AT); jl("j4", G9_AN); jl("j2", G9_TEACH + 200); jl("j8", G9_AC); J("jcall brg_cp", "jadd j10, j7, j4", "jldi j11, 10", "jstb j11, j10, 0", "jldi j10, 1", "jadd j4, j4, j10"); js("j4", G9_AN)
+        J("jjmp g9g_r")
         o("g9g_k:                          ; (its kind: the first thing with the same answer, see G9_T)")
         J("jldi j1, -1"); js("j1", G9_T); jl("j7", G7_ANS); J("jjz j7, g9g_g", "jldi j9, 0")
         o("g9g_t:")

@@ -20,11 +20,15 @@ def main(a):
     # what she learned talking with him (gen_leer.py, G9: "dialogos-vivos", his line|its answer), each question once
     vv = os.path.join(casa, "dialogos-vivos".encode().hex())
     if os.path.exists(vv):
-        vistas = {dialogos_juego.huella(l.lstrip(">").split("|", 1)[0])[0] for l in lines}
+        # (each question once, where it first was; its newest answer wins: she was corrected, gen_leer.py G9_QBUF)
+        donde = {dialogos_juego.huella(l.lstrip(">").split("|", 1)[0])[0]: i for i, l in enumerate(lines)}
         for l in open(vv, encoding="utf-8", errors="replace").read().splitlines():
             if "|" not in l or not dialogos_juego.palabras(l.split("|", 1)[0]): continue
             h = dialogos_juego.huella(l.split("|", 1)[0])[0]
-            if h not in vistas: vistas.add(h); lines.append(l.replace(">", ""))
+            if h in donde:
+                i = donde[h]; pre = ">" if lines[i].startswith(">") else ""
+                lines[i] = pre + lines[i].lstrip(">").split("|", 1)[0] + "|" + l.split("|", 1)[1]
+            else: donde[h] = len(lines); lines.append(l.replace(">", ""))
     t = os.path.join(tempfile.gettempdir(), "luma-preguntas.txt"); open(t, "w", encoding="utf-8").write("\n".join(lines) + "\n")
     dialogos_juego.main([t, os.path.join(carpeta, "nunca-vistas.txt"), casa])
     p = os.path.join(casa, "juego".encode().hex()); b = bytearray(open(p, "rb").read())
