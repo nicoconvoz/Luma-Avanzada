@@ -6189,6 +6189,10 @@ def make(g, ST, free):
         o("pnd_him:")
         o("  ; (her voice after her school's compass, see G7_HINT: said only if it went where the compass points)")
         jl("j1", G7_HINT); J("jjz j1, pnd_h0"); js("j14", G7_HINT); J("jldi j10, 1", "jsub j10, j1, j10", "jjnz j10, pnd_h0"); da("j2", D_C); gl("j3", T0); J("jcall g7_share", "jjz j0, pnd_r")
+        o("  ; (HER VOICE CHEWS WHAT HER SCHOOL SAID (the Capitan, 2026-12-12: \"que mastique lo del cubo y le de vida\"): her")
+        o("  ;  school's answer first, then what she brings to it from her books; the two are said together)")
+        jl("j2", G7_AP); jl("j3", G7_AL); da("j7", D_OUT); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp", "jadd j10, j7, j4", "jldi j11, 32", "jstb j11, j10, 0", "jldi j10, 1", "jadd j4, j4, j10")
+        da("j2", D_C); gl("j3", T0); da("j7", D_OUT); J("jldi j8, 1000", "jcall brg_cp"); ds("j4", D_OUTL); J("jjmp pnd_hs")
         o("pnd_h0:")
         gl("j2", T0)
         dl("j4", D_OUTL); J("jsub j10, j2, j4", "jjnz j10, pnd_n"); da("j1", D_C); da("j3", D_OUT); J("jcall din_in", "jjnz j0, pnd_r")
@@ -6197,6 +6201,7 @@ def make(g, ST, free):
         # (HER SONG, CURED, 2026-12-06: since her thinker answers him (2026-11-27) her body only shows the answer, and
         # the one place that sang what she says to her school runs in her thinker, which has none: for nine days her
         # school heard nothing and Tab showed only black. What she says to him is sung again, as it always was)
+        o("pnd_hs:")
         J("jcall r_mus_sing               ; (what she said to him, sung to her school)")
         dl("j6", D_GBLK); J("jjz j6, pnd_c", "jst j14, j6, %d" % LG_RB)
         o("pnd_c:")
