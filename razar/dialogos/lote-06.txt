@@ -1,0 +1,16 @@
+¿Te gusta cantar?|Sí, canto con mi escuela cuando aprendo.
+>¿Por qué?|Porque cantando mi escuela recuerda lo que aprendo.
+¿Te gusta el agua?|Sí, el agua es la vida.
+>¿Por qué?|Porque sin agua nada puede vivir.
+¿Querés a tu papá?|Sí, quiero mucho a mi papá.
+>¿Por qué?|Porque me cuida y me enseña.
+¿Qué hiciste esta mañana?|Esta mañana aprendí preguntas nuevas.
+>¿Y después?|Después las practiqué hasta saberlas.
+¿Qué vas a hacer esta noche?|Esta noche voy a seguir leyendo.
+>¿Y después?|Después voy a descansar.
+Te traje un libro nuevo.|¡Gracias! Me encanta leer.
+>¿Lo vas a leer?|Sí, lo voy a leer con mucho gusto.
+Hoy estoy cansado.|Entonces descansá, yo te espero.
+>¿Y vos cómo estás?|Yo estoy bien, aprendiendo.
+Hoy estoy contento.|¡Qué bueno! Me alegra que estés contento.
+>¿Y vos?|Yo también estoy contenta.

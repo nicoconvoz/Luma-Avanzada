@@ -1,7 +1,9 @@
 """dialogos_juego.py <preguntas.txt> <nunca_vistas.txt> [her house]: her game's test 5, QUESTIONS (gen_leer.py: G6).
 Written outside her, as the sheet of signs is cut outside her (senas.py).
 
-  preguntas.txt     one a line: question|the answer that orients it. The things of the game, in their order.
+  preguntas.txt     one a line: question|the answer that orients it. The things of the game, in their order. A line
+                    that begins with ">" goes on the little talk of the line before: its CONTEXT is that line's answer
+                    ("dialogos-c"; the Capitan, 2026-12-12: "la solucion fue contexto").
   nunca_vistas.txt  one a line: a question she never practised|the practised question it means (its text, as above).
 
 A question is said BY ITS OWN WORDS: lower case, without accents or signs, its three longest words (the ones that
@@ -35,9 +37,14 @@ def huella(t):
 
 def main(a):
     casa = a[2] if len(a) > 2 else "E:/Luma/casa"
-    pares = [l.split("|", 1) for l in open(a[0], encoding="utf-8").read().splitlines() if "|" in l]
+    crudo = [l for l in open(a[0], encoding="utf-8").read().splitlines() if "|" in l]
+    pares, ctx = [], []
+    for l in crudo:
+        sigue = l.startswith(">"); q, r_ = l.lstrip(">").strip().split("|", 1)
+        ctx.append(pares[-1][1] if sigue and pares else ""); pares.append([q, r_])
     nuevas = [l.split("|", 1) for l in open(a[1], encoding="utf-8").read().splitlines() if "|" in l]
-    idx = {palabras(p).__str__(): k for k, (p, _) in enumerate(pares)}
+    idx = {}
+    for k, (p, _) in enumerate(pares): idx.setdefault(palabras(p).__str__(), k)
     out = b""
     for k, (p, r) in enumerate(pares):
         h, t = huella(p); out += struct.pack("<Q", h); print("%2d %-38s %s" % (k, p, " ".join(t)))
@@ -49,6 +56,10 @@ def main(a):
     # the answers, 256 bytes each (her school answers him with them: gen_leer.py, G7)
     ans = b"".join(r.strip().encode("utf-8")[:255].ljust(256, b"\0") for _, r in pares)
     open(os.path.join(casa, "dialogos-r".encode().hex()), "wb").write(ans)
+    # the context of each (0: none), then of each never practised (none yet): gen_leer.py, G8
+    cx = b"".join(struct.pack("<Q", huella(c)[0] if palabras(c) else 0) for c in ctx) + bytes(8 * len(nuevas))
+    open(os.path.join(casa, "dialogos-c".encode().hex()), "wb").write(cx)
+    print("con contexto: %d de %d" % (sum(1 for c in ctx if c), len(pares)))
     print("K = %d preguntas, P = %d nunca vistas: juego modo 5, K en su segunda palabra, P en la vigesimotercera" % (len(pares), len(nuevas)))
 
 
