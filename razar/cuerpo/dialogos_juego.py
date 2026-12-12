@@ -10,7 +10,7 @@ A question is said BY ITS OWN WORDS: lower case, without accents or signs, its t
 say most of it; with fewer words they repeat), each sixteen bits (FNV-1a of its letters), one piece of her floor
 each (gj_piezas). Two questions that share a word share a piece; that is all the game is given to understand a
 question it never heard. Writes "dialogos" in her house: K prints of 8 bytes, then {print, thing} for each one never
-practised; "dialogos-r", the answer of each, 256 bytes; and says what to put in "juego" (mode 5, K, and P as its twenty-third word)."""
+practised; "dialogos-r", the answer of each, a line as long as it is; and says what to put in "juego" (mode 5, K, and P as its twenty-third word)."""
 import os, re, struct, sys, unicodedata
 
 
@@ -50,7 +50,7 @@ def main(a):
     # one is said with the first part of the first that has it (its third part), as she does when she learns it at once.
     primera, hs = {}, []
     for k, (p, r) in enumerate(pares):
-        h, t = huella(p); clave = r.strip().encode("utf-8")[:255]
+        h, t = huella(p); clave = r.replace("\n", " ").strip().encode("utf-8")
         if clave in primera: h = (h & 0xFFFFFFFF) | (hs[primera[clave]] & 0xFFFF) << 32
         else: primera[clave] = k
         hs.append(h); out += struct.pack("<Q", h); print("%2d %-38s %s" % (k, p, " ".join(t)))
@@ -59,8 +59,8 @@ def main(a):
         if k is None: raise SystemExit("no es una de las preguntas: %r" % p)
         h, t = huella(n); out += struct.pack("<2Q", h, k); print("   %-38s -> %2d  %s" % (n, k, " ".join(t)))
     open(os.path.join(casa, "dialogos".encode().hex()), "wb").write(out)
-    # the answers, 256 bytes each (her school answers him with them: gen_leer.py, G7)
-    ans = b"".join(r.strip().encode("utf-8")[:255].ljust(256, b"\0") for _, r in pares)
+    # the answers, one a line, each as long as it is (gen_leer.py, G7 and G9_AT: "si es corta, corta; si es larga, larga")
+    ans = b"".join(r.replace("\n", " ").strip().encode("utf-8") + b"\n" for _, r in pares)
     open(os.path.join(casa, "dialogos-r".encode().hex()), "wb").write(ans)
     # the context of each (0: none), then of each never practised (none yet): gen_leer.py, G8
     cx = b"".join(struct.pack("<Q", huella(c)[0] if palabras(c) else 0) for c in ctx) + bytes(8 * len(nuevas))

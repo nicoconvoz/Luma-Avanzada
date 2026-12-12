@@ -1239,12 +1239,12 @@ G8 = G7 + 280
 # she was taught to (r_ensenado, the Capitan, 2026-12-02: "me ensenas a contestar a eso?"), and what he says next is the
 # answer of his line: it joins her repertoire, and she says it back. Her next lot of study learns them all.
 (G9_TEACH, G9_TBUF, G9_TLEN, G9_LB, _g9a, G9_CH) = (G8 + 96 + 8 * i for i in range(6))
-G9_ASK = G8 + 144                 # her question, as she was taught to ask it (32 bytes)
-G9_TR, G9_TH = G8 + 176, G8 + 184 # her check's counts, kept while a line of his is answered (they stay what her check said)
+G9_ASK = G8 + 144                 # her question, as she was taught to ask it (40 bytes: it is 33)
+G9_TR, G9_TH = G8 + 184, G8 + 192 # her check's counts, kept while a line of his is answered (they stay what her check said)
 # WHAT HE TAUGHT HER, AT ONCE (the Capitan, 2026-12-12: "ya le ensene pero me vuelve a preguntar"): her school learns it at
 # her next study; in this life she keeps it too, {his line's print, its answer (256 bytes)}, and his same line is
 # answered with it before her school is asked. Her room for it grows as she is taught (doubled when full).
-G9_MEM, G9_MN, G9_MC = G8 + 192, G8 + 200, G8 + 208
+G9_MEM, G9_MN, G9_MC = G8 + 200, G8 + 208, G8 + 216
 # STUDIED AT ONCE (the Capitan, 2026-12-12: "quiero que lo estudie en el mismo instante, no tareas separadas, todo al mismo
 # tiempo"). What he teaches her, or a new way of asking she took into a kind, becomes at once one more thing of her game
 # (her rows grow by one; a print she already has is not added twice), and her school studies it there and then: her
@@ -1252,7 +1252,13 @@ G9_MEM, G9_MN, G9_MC = G8 + 192, G8 + 200, G8 + 208
 # AND THE SENTENCE IS AN ATOM (his rule of the places): two questions with the same answer share a place, the answer;
 # they are of one kind, and the new one is said with the first part of the first that has that answer (dialogos_juego.py
 # says the same of her repertoire). G9_K0: the thing being grown; G9_T: the one of its kind.
-G9_LV, G9_T = G8 + 216, G8 + 224
+G9_LV, G9_T = G8 + 224, G8 + 232
+# EACH ANSWER AS LONG AS IT IS (the Capitan, 2026-12-12: "no pongas limites, autoajustable siempre, regla de la casa";
+# "si es corta, corta; si es larga, larga"). Her answers are one text ("dialogos-r": each a line), kept whole in a room
+# that grows as she is taught (doubled when it is full: G9_AT, G9_AN used, G9_AC its size); G7_ANS says, for each thing,
+# where its answer begins and how long it is (16 bytes a thing). What she keeps for this life (G9_MEM) is {print, its
+# length, where it is}: each answer in a room of its own size.
+G9_AT, G9_AN, G9_AC = G8 + 240, G8 + 248, G8 + 256
 GJ_SIZE, GJ_SAVE = 576, 112                                   # (the Capitan, 2026-12-10: "ahora 32 cosas". It was made for 16,
                                                               #  the bench's largest: now her rows and her table are made
                                                               #  as she is born, the size K asks. A round's line keeps the
@@ -9859,10 +9865,20 @@ def make(g, ST, free):
         q = "¿me enseñás a contestar a eso?".encode()
         for i in range(0, len(q), 8):
             li("j1", int.from_bytes(q[i:i + 8], "little")); js("j1", G9_ASK + i)
-        jl("j1", GJ_K); J("jldi j10, 8", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G7_ANS)
+        jl("j1", GJ_K); J("jldi j10, 4", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G7_ANS)
         li("j1", int.from_bytes(b"dialogos", "little")); js("j1", G7_LB); li("j1", int.from_bytes(b"-r", "little")); js("j1", G7_LB + 8)
         gl("j11", JZP); li("j10", G7_LB); J("jadd j11, j11, j10", "jldi j12, 10", "jcall r_open"); ld("j9", "FH"); J("jjn j9, g4_no")
-        jl("j11", G7_ANS); jl("j12", GJ_K); J("jldi j10, 8", "jshl j12, j12, j10", "jldi j10, 5", "jcall r_file", "jldi j10, 7", "jcall r_file")
+        J("jldi j10, 38", "jldi j11, -1", "jldi j12, 0", "jcall r_file"); js("j13", G9_AN); js("j13", G9_AC); J("jldi j10, 38", "jldi j11, 0", "jldi j12, 0", "jcall r_file")
+        jl("j1", G9_AC); J("jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G9_AT)
+        jl("j11", G9_AT); jl("j12", G9_AN); J("jldi j10, 5", "jcall r_file", "jldi j10, 7", "jcall r_file")
+        o("  ; (each answer, a line of that text: where it begins and how long it is)")
+        jl("j7", G9_AT); jl("j9", G7_ANS); jl("j2", G9_AN); J("jldi j1, 0", "jldi j3, 0"); jl("j4", GJ_K)
+        o("g9a_l:")
+        J("jsub j10, j1, j2", "jjnn j10, g9a_e", "jjz j4, g9a_e", "jadd j10, j7, j1", "jldb j10, j10, 0", "jldi j11, 10", "jsub j10, j10, j11", "jjnz j10, g9a_n")
+        J("jst j3, j9, 0", "jsub j10, j1, j3", "jst j10, j9, 8", "jldi j10, 16", "jadd j9, j9, j10", "jldi j10, 1", "jsub j4, j4, j10", "jadd j3, j1, j10")
+        o("g9a_n:")
+        J("jldi j10, 1", "jadd j1, j1, j10", "jjmp g9a_l")
+        o("g9a_e:")
         o("  ; (and the context of each, if her repertoire has it: see G8)")
         jl("j1", GJ_K); J("jldi j10, 3", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G8_CTX)
         jl("j1", G3_KT); J("jldi j10, 3", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G8_PC)
@@ -10206,9 +10222,9 @@ def make(g, ST, free):
         o("  ; (taught in this life: answered with it, see G9_MEM)")
         jl("j7", G9_MEM); J("jjz j7, g7a_m0"); jl("j2", G9_MN); jl("j1", G7_PR)
         o("g7a_ml:")
-        J("jjz j2, g7a_m0", "jld j3, j7, 0", "jsub j10, j3, j1", "jjz j10, g7a_mh", "jldi j10, 264", "jadd j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjmp g7a_ml")
+        J("jjz j2, g7a_m0", "jld j3, j7, 0", "jsub j10, j3, j1", "jjz j10, g7a_mh", "jldi j10, 24", "jadd j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjmp g7a_ml")
         o("g7a_mh:")
-        J("jld j3, j7, 8", "jldi j10, 16", "jadd j2, j7, j10"); js("j2", G7_AP); js("j3", G7_AL); J("jldi j1, 1"); js("j1", G7_HINT); J("jjmp r_g7_show")
+        J("jld j3, j7, 8", "jld j2, j7, 16"); js("j2", G7_AP); js("j3", G7_AL); J("jldi j1, 1"); js("j1", G7_HINT); J("jjmp r_g7_show")
         o("g7a_m0:")
         o("  ; (his print, kept in her house as it was made: \"huella-charla\")")
         li("j1", int.from_bytes(b"huella-c", "little")); js("j1", G7_HLB); li("j1", int.from_bytes(b"harla", "little")); js("j1", G7_HLB + 8)
@@ -10227,9 +10243,7 @@ def make(g, ST, free):
         o("g7_done:                        ; the round of his line ended: her school's guess is her answer (see G7)")
         js("j14", G7_ON); jl("j7", G6_ROW); jl("j1", G7_R0A); J("jst j1, j7, 0"); jl("j1", G7_R0B); J("jst j1, j7, 8"); jl("j1", G7_KT0); js("j1", G3_KT)
         jl("j1", G9_TR); js("j1", G3_TR); jl("j1", G9_TH); js("j1", G3_TH); J("jcall gj_save")
-        jl("j1", GJ_NF); J("jjz j1, g7d_no"); jl("j2", G7_ANS); J("jjz j2, g7d_no"); jl("j1", GJ_BEST); J("jjn j1, g7d_no", "jldi j10, 8", "jshl j1, j1, j10", "jadd j2, j2, j1", "jldi j3, 0")
-        o("g7d_c:")
-        J("jadd j10, j2, j3", "jldb j10, j10, 0", "jjz j10, g7d_e", "jldi j10, 1", "jadd j3, j3, j10", "jldi j10, 255", "jsub j10, j3, j10", "jjn j10, g7d_c")
+        jl("j1", GJ_NF); J("jjz j1, g7d_no"); jl("j2", G7_ANS); J("jjz j2, g7d_no"); jl("j1", GJ_BEST); J("jjn j1, g7d_no", "jldi j10, 4", "jshl j1, j1, j10", "jadd j2, j2, j1", "jld j3, j2, 8", "jld j1, j2, 0"); jl("j2", G9_AT); J("jadd j2, j2, j1", "jjmp g7d_e")
         o("g7d_e:")
         J("jjz j3, g7d_no"); js("j2", G7_AP); js("j3", G7_AL); J("jldi j1, 1"); js("j1", G7_HINT)
         o("  ; (of the kind of the nearest, if they share two parts or more: see G9)")
@@ -10296,15 +10310,15 @@ def make(g, ST, free):
         jl("j1", G9_MN); jl("j2", G9_MC); J("jsub j10, j1, j2", "jjn j10, g9m_s")
         jl("j1", G9_MC); J("jadd j1, j1, j1", "jjnz j1, g9m_a", "jldi j1, 16")
         o("g9m_a:")
-        js("j1", G9_MC); J("jldi j10, 264", "jmul j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); jl("j2", G9_MEM); js("j0", G9_MEM); J("jjz j2, g9m_s")
-        jl("j1", G9_MN); J("jldi j10, 264", "jmul j1, j1, j10", "jldi j5, 0")
+        js("j1", G9_MC); J("jldi j10, 24", "jmul j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); jl("j2", G9_MEM); js("j0", G9_MEM); J("jjz j2, g9m_s")
+        jl("j1", G9_MN); J("jldi j10, 24", "jmul j1, j1, j10", "jldi j5, 0")
         o("g9m_c:")
         J("jsub j10, j5, j1", "jjnn j10, g9m_s", "jadd j10, j2, j5", "jld j11, j10, 0"); jl("j10", G9_MEM); J("jadd j10, j10, j5", "jst j11, j10, 0", "jldi j10, 8", "jadd j5, j5, j10", "jjmp g9m_c")
         o("g9m_s:")
-        jl("j7", G9_MEM); jl("j1", G9_MN); J("jldi j10, 264", "jmul j1, j1, j10", "jadd j7, j7, j1"); jl("j1", G7_PR); J("jst j1, j7, 0")
-        jl("j3", G9_TEACH + 208); J("jldi j10, 255", "jsub j10, j3, j10", "jjn j10, g9m_l", "jldi j3, 255")
-        o("g9m_l:")
-        J("jst j3, j7, 8", "jldi j10, 16", "jadd j7, j7, j10", "jldi j4, 0"); jl("j2", G9_TEACH + 200); J("jldi j8, 256", "jcall brg_cp")
+        jl("j1", G9_TEACH + 208); J("jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G9_TEACH + 216)
+        jl("j7", G9_MEM); jl("j1", G9_MN); J("jldi j10, 24", "jmul j1, j1, j10", "jadd j7, j7, j1"); jl("j1", G7_PR); J("jst j1, j7, 0")
+        jl("j3", G9_TEACH + 208); J("jst j3, j7, 8"); jl("j1", G9_TEACH + 216); J("jst j1, j7, 16")
+        jl("j7", G9_TEACH + 216); J("jldi j4, 0"); jl("j2", G9_TEACH + 200); jl("j3", G9_TEACH + 208); J("jadd j8, j3, j14", "jcall brg_cp")
         jl("j1", G9_MN); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", G9_MN)
         li("j1", int.from_bytes(b"dialogos", "little")); js("j1", G9_LB); li("j1", int.from_bytes(b"-vivos", "little")); js("j1", G9_LB + 8)
         gl("j11", JZP); li("j10", G9_LB); J("jadd j11, j11, j10", "jldi j12, 14", "jcall r_open"); ld("j9", "FH"); J("jjn j9, g9l_r")
@@ -10322,15 +10336,13 @@ def make(g, ST, free):
         o("g9g_k:                          ; (its kind: the first thing with the same answer, see G9_T)")
         J("jldi j1, -1"); js("j1", G9_T); jl("j7", G7_ANS); J("jjz j7, g9g_g", "jldi j9, 0")
         o("g9g_t:")
-        jl("j2", GJ_K); J("jsub j10, j9, j2", "jjnn j10, g9g_g", "jldi j5, 0"); jl("j3", G9_TEACH + 208)
+        jl("j2", GJ_K); J("jsub j10, j9, j2", "jjnn j10, g9g_g", "jld j3, j7, 8"); jl("j4", G9_TEACH + 208); J("jsub j10, j3, j4", "jjnz j10, g9g_tn", "jld j6, j7, 0"); jl("j11", G9_AT); J("jadd j6, j6, j11", "jldi j5, 0")
         o("g9g_c:")
-        J("jsub j10, j5, j3", "jjnn j10, g9g_ce", "jadd j10, j7, j5", "jldb j11, j10, 0"); jl("j10", G9_TEACH + 200); J("jadd j10, j10, j5", "jldb j12, j10, 0", "jsub j10, j11, j12", "jjnz j10, g9g_tn", "jldi j10, 1", "jadd j5, j5, j10", "jjmp g9g_c")
-        o("g9g_ce:")
-        J("jldi j10, 256", "jsub j10, j5, j10", "jjnn j10, g9g_tf", "jadd j10, j7, j5", "jldb j11, j10, 0", "jjnz j11, g9g_tn")
+        J("jsub j10, j5, j3", "jjnn j10, g9g_tf", "jadd j10, j6, j5", "jldb j11, j10, 0"); jl("j10", G9_TEACH + 200); J("jadd j10, j10, j5", "jldb j12, j10, 0", "jsub j10, j11, j12", "jjnz j10, g9g_tn", "jldi j10, 1", "jadd j5, j5, j10", "jjmp g9g_c")
         o("g9g_tf:")
         js("j9", G9_T); J("jjmp g9g_g")
         o("g9g_tn:")
-        J("jldi j10, 256", "jadd j7, j7, j10", "jldi j10, 1", "jadd j9, j9, j10", "jjmp g9g_t")
+        J("jldi j10, 16", "jadd j7, j7, j10", "jldi j10, 1", "jadd j9, j9, j10", "jjmp g9g_t")
         o("g9g_g:                          ; (her rows grow by one)")
         jl("j2", GJ_SAY); J("jjz j2, g9g_n_GJ_SAY"); jl("j1", GJ_K); J("jldi j10, 1", "jadd j1, j1, j10", "jldi j10, 8", "jmul j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); jl("j2", GJ_SAY); jl("j1", GJ_K); J("jldi j10, 8", "jmul j1, j1, j10", "jldi j5, 0")
         o("g9g_c_GJ_SAY:")
@@ -10382,11 +10394,11 @@ def make(g, ST, free):
         o("g9g_s_G4_ROW:")
         js("j0", G4_ROW)
         o("g9g_n_G4_ROW:")
-        jl("j2", G7_ANS); J("jjz j2, g9g_n_G7_ANS"); jl("j1", GJ_K); J("jldi j10, 1", "jadd j1, j1, j10", "jldi j10, 256", "jmul j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); jl("j2", G7_ANS); jl("j1", GJ_K); J("jldi j10, 256", "jmul j1, j1, j10", "jldi j5, 0")
+        jl("j2", G7_ANS); J("jjz j2, g9g_n_G7_ANS"); jl("j1", GJ_K); J("jldi j10, 1", "jadd j1, j1, j10", "jldi j10, 16", "jmul j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); jl("j2", G7_ANS); jl("j1", GJ_K); J("jldi j10, 16", "jmul j1, j1, j10", "jldi j5, 0")
         o("g9g_c_G7_ANS:")
         J("jsub j10, j5, j1", "jjnn j10, g9g_z_G7_ANS", "jadd j10, j2, j5", "jld j11, j10, 0", "jadd j10, j0, j5", "jst j11, j10, 0", "jldi j10, 8", "jadd j5, j5, j10", "jjmp g9g_c_G7_ANS")
         o("g9g_z_G7_ANS:")
-        J("jldi j10, 256", "jadd j3, j1, j10")
+        J("jldi j10, 16", "jadd j3, j1, j10")
         o("g9g_y_G7_ANS:")
         J("jsub j10, j5, j3", "jjnn j10, g9g_s_G7_ANS", "jadd j10, j0, j5", "jst j14, j10, 0", "jldi j10, 8", "jadd j5, j5, j10", "jjmp g9g_y_G7_ANS")
         o("g9g_s_G7_ANS:")
@@ -10406,11 +10418,17 @@ def make(g, ST, free):
         jl("j1", G7_PR); jl("j2", G9_T); J("jjn j2, g9g_p"); jl("j7", GJ_SAY); J("jldi j10, 3", "jshl j3, j2, j10", "jadd j7, j7, j3"); jl("j7", G4_ROW); J("jadd j7, j7, j3", "jld j4, j7, 0"); li("j10", 0xFFFF); J("jand j4, j4, j10", "jldi j10, 32", "jshl j4, j4, j10"); li("j10", 0xFFFFFFFF); J("jand j1, j1, j10", "jor j1, j1, j4")
         o("g9g_p:")
         jl("j7", G4_ROW); jl("j2", GJ_K); J("jldi j10, 3", "jshl j3, j2, j10", "jadd j7, j7, j3", "jst j1, j7, 0")
-        jl("j7", G7_ANS); J("jldi j10, 8", "jshl j3, j2, j10", "jadd j7, j7, j3", "jldi j4, 0"); jl("j2", G9_TEACH + 200); jl("j3", G9_TEACH + 208); J("jldi j10, 255", "jsub j10, j3, j10", "jjn j10, g9g_al", "jldi j3, 255")
-        o("g9g_al:")
-        J("jldi j8, 255", "jcall brg_cp")
+        o("  ; (its answer at the end of her text, see G9_AT: the room doubled when it does not fit)")
+        jl("j1", G9_AN); jl("j3", G9_TEACH + 208); J("jadd j1, j1, j3", "jldi j10, 1", "jadd j1, j1, j10"); jl("j2", G9_AC); J("jsub j10, j1, j2", "jjn j10, g9g_af")
+        jl("j2", G9_AC); J("jadd j2, j2, j2", "jsub j10, j2, j1", "jjnn j10, g9g_ab", "jadd j2, j1, j14")
+        o("g9g_ab:")
+        js("j2", G9_AC); J("jldi j10, 64", "jadd j1, j2, j10", "jcall r_alloc", "jadd j7, j0, j14", "jldi j4, 0"); jl("j2", G9_AT); jl("j3", G9_AN); jl("j8", G9_AC); J("jcall brg_cp"); js("j7", G9_AT)
+        o("g9g_af:")
+        jl("j9", G7_ANS); jl("j2", GJ_K); J("jldi j10, 4", "jshl j3, j2, j10", "jadd j9, j9, j3"); jl("j1", G9_AN); J("jst j1, j9, 0"); jl("j3", G9_TEACH + 208); J("jst j3, j9, 8")
+        jl("j7", G9_AT); jl("j4", G9_AN); jl("j2", G9_TEACH + 200); jl("j8", G9_AC); J("jcall brg_cp", "jadd j10, j7, j4", "jldi j11, 10", "jstb j11, j10, 0", "jldi j10, 1", "jadd j4, j4, j10"); js("j4", G9_AN)
         o("  ; (one more thing; her first pass goes through it alone, and a lap without a miss is her arrival)")
-        jl("j1", GJ_K); js("j1", G3_TA); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_K); J("jcall gj_setkn")
+        jl("j1", GJ_K); js("j1", G3_TA); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_K); J("jldi j1, 5"); js("j1", GJ_ON)
+        J("jcall gj_setkn                 ; (after GJ_ON is 5: in no other game do her laps go through the new ones alone)")
         for f in (GJ_PASS, GJ_PST, GJ_POF, GJ_LMISS, GJ_STREAK, GJ_ARR, GJ_DONE, G7_RDY, G3_PH, GJ_ST, GJ_FIX, G6_PZ, G8_PCTX):
             js("j14", f)
         J("jldi j1, 1"); js("j1", G9_LV); J("jldi j1, 5"); js("j1", GJ_ON)
