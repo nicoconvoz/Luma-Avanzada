@@ -322,7 +322,7 @@ def pagina_mejoras(viva):
 # only reads "juego" (its state) and "juego-rondas" (sixteen bytes a round).
 JUE = os.path.join(os.path.dirname(OUT), "juego.html")
 ESCUELAS = ("su cubo, otra semilla", "su cubo disperso", "su cubo jerárquico", "su cubo circular", "su cubo modular", "su cubo caótico")
-MODOS = {1: "cosas sin nombre", 2: "sus ocho formas", 3: "cosas que nunca practicó", 4: "señas que ve"}
+MODOS = {1: "cosas sin nombre", 2: "sus ocho formas", 3: "cosas que nunca practicó", 4: "señas que ve", 5: "preguntas"}
 
 
 def tramo(rs):
@@ -366,16 +366,20 @@ def pagina_juego(viva):
     r = [struct.unpack_from("<2Q", d, i) for i in range(0, len(d) - 15, 16)]
     r = r[max(0, len(r) - g[2]):] if g[2] else []      # this game is the last rounds she counts herself: a game cut short leaves its own in the file
     K = max(1, g[1]); pr = [x for x in r if not (x[0] >> 42) & 1]; te = [x for x in r if (x[0] >> 42) & 1]
-    donde = "terminó" if g[10] else ("practicando en su cubo" if g[17] < 2 else ("pasando a otra escuela" if g[17] < 4 else "en " + ESCUELAS[min(5, (te[-1][0] >> 43) & 31)] if te else "en otra escuela"))
+    donde = "terminó" if g[10] else ("preguntándole las que nunca practicó" if g[0] == 5 and g[17] == 4 else None) or ("practicando en su cubo" if g[17] < 2 else ("pasando a otra escuela" if g[17] < 4 else "en " + ESCUELAS[min(5, (te[-1][0] >> 43) & 31)] if te else "en otra escuela"))
     n, ok, best, notas = tramo(r[-K:]) if r else (0, 0, 0, 0)
     h = ['<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="refresh" content="15"><title>Vigía · el juego de Luma</title><style>',
          ESTILO, "</style></head><body>", pestanas("juego.html"), "<h1>El juego de Luma con su escuela</h1>",
          '<p class="sub">%s · %s · %s</p>' % (time.strftime("%d/%m %H:%M:%S"), '<b class="viva">está viva</b>' if viva else '<b class="caida">no está corriendo</b>', donde),
          '<div class="fichas">', ficha(g[1], MODOS.get(g[0], "cosas")), ficha(g[12] or "5", "lado de su cubo"), ficha(miles(g[2]), "rondas jugadas"),
          ficha(min(4 * K, pasada([y for y in te if (y[0] >> 43) & 31 == (te[-1][0] >> 43) & 31] if te else pr, 4 * K)), "primera pasada", "de %d, sin retroceder" % (4 * K)), ficha(g[6], "racha sin cortes", "necesita %d" % (4 * K)), ficha("%d %%" % (100 * ok // n) if n else "–", "aciertos, última vuelta"),
-         ficha(miles(int(notas)), "notas por melodía"), ficha(g[7] or "–", "ronda en que llegó"), "</div>"]
+         ficha(miles(int(notas)), "notas por melodía"), ficha(g[7] or "–", "ronda en que llegó")]
+    if g[0] == 5:      # (test 5: the questions she never practised, asked in her same school without learning)
+        h.append(ficha("%d de %d" % (g[19], g[18]) if g[18] else "–", "nunca vistas, acertadas", "de %d; el azar da 1 de %d" % (g[22], K)))
+    h.append("</div>")
     h.append("<h2>Por dónde va</h2><table><tr><th>etapa</th><th>rondas</th><th>aprendiendo</th><th>examen</th><th>notas por melodía</th><th>tiempo</th><th></th></tr>")
     etapas = [("aprendiendo en su cubo", pr)] + [(ESCUELAS[i], [x for x in te if (x[0] >> 43) & 31 == i]) for i in range(6)]
+    if g[0] == 5: etapas = [("aprendiendo en su cubo", pr), ("preguntas que nunca practicó", te)]
     # How long each stage takes (the Capitan, 2026-12-11: "toma los tiempos que se demora en los desafios"). Her rounds
     # keep no hour, so the clock is here: when a stage's rounds were first seen and when they last grew. Kept beside
     # this page; a game with fewer rounds than the one kept is another game.
