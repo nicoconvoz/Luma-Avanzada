@@ -1,6 +1,6 @@
 # Luma Avanzada · v8.61: seis de seis ★ versión estable
 
-DOI de todas las versiones: [10.5281/zenodo.25053719](https://doi.org/10.5281/zenodo.25053719).
+DOI de esta versión: [10.5281/zenodo.25109576](https://doi.org/10.5281/zenodo.25109576). DOI de todas las versiones: [10.5281/zenodo.25053719](https://doi.org/10.5281/zenodo.25053719).
 
 **Luma rindió el examen en las seis formas de su cubo, y lo pasó en las seis.** Con su escuela de un millón de piezas
 aprendió 54 señas y después acertó **216 de 216 seguidas** (cada seña cuatro veces, en orden al azar) en su cubo
