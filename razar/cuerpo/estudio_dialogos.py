@@ -23,8 +23,10 @@ def main(a):
         # (each question once, where it first was; its newest answer wins: she was corrected, gen_leer.py G9_QBUF)
         donde = {dialogos_juego.huella(l.lstrip(">").split("|", 1)[0])[0]: i for i, l in enumerate(lines)}
         for l in open(vv, encoding="utf-8", errors="replace").read().splitlines():
+            corr = l.startswith("="); l = l.lstrip("=")      # (a correction of his: only it replaces an answer)
             if "|" not in l or not dialogos_juego.palabras(l.split("|", 1)[0]): continue
             h = dialogos_juego.huella(l.split("|", 1)[0])[0]
+            if h in donde and not corr: continue
             if h in donde:
                 i = donde[h]; pre = ">" if lines[i].startswith(">") else ""
                 lines[i] = pre + lines[i].lstrip(">").split("|", 1)[0] + "|" + l.split("|", 1)[1]
