@@ -1202,6 +1202,12 @@ G7_S = G7 + 160                   # her three longest words so far: length, orde
 # four letters or more of what her school said (it went where the compass points); else her school's answer stays.
 # When her school did not know ("no se"), her thinker is given his line alone, and what it brings is said.
 G7_CB, G7_HINT = G7 + 232, G7 + 240     # the line her thinker is given; 1 her school answered, 2 it did not know
+# A WHOLE LAP WITHOUT A MISS ENDS HER FIRST PASS (the Capitan, 2026-12-12: "si llega al 100%... no es necesario que termine
+# la primera vuelta, seria desperdiciar tiempo; podriamos correr la definitiva"). Each lap of her first pass goes through
+# every thing exactly once (GJ_PST, a step coprime with K): a lap with no miss has shown every one of them. Her first pass
+# ends there and her run, the proof, begins; what she did not know breaks it and is mended, as ever. (Not "130 %": a
+# share of hits in a row does not say every thing was there; a lap does.)
+GJ_LMISS = G7 + 248                     # misses in this lap of her first pass
 GJ_SIZE, GJ_SAVE = 576, 112                                   # (the Capitan, 2026-12-10: "ahora 32 cosas". It was made for 16,
                                                               #  the bench's largest: now her rows and her table are made
                                                               #  as she is born, the size K asks. A round's line keeps the
@@ -10293,7 +10299,10 @@ def make(g, ST, free):
         jl("j4", GJ_T4); J("jjz j4, gjr_w"); js("j14", GJ_FIX)
         J("jcall gj_inpass", "jjz j0, gjr_kr"); jl("j1", GJ_PASS)
         o("  ; (in her first pass: one more, and it does not go back; her run has not begun)")
-        J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_PASS); jl("j1", GJ_HITS); J("jadd j1, j1, j10"); js("j1", GJ_HITS); J("jjmp gjr_ok")
+        J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_PASS); jl("j1", GJ_HITS); J("jadd j1, j1, j10"); js("j1", GJ_HITS)
+        o("  ; (a lap ended: with no miss in it, her first pass is over, see GJ_LMISS)")
+        jl("j1", GJ_PASS); jl("j2", GJ_K); J("jdiv j3, j1, j2", "jmul j3, j3, j2", "jsub j3, j1, j3", "jjnz j3, gjr_ok"); jl("j3", GJ_LMISS); js("j14", GJ_LMISS); J("jjnz j3, gjr_ok")
+        jl("j2", GJ_K); J("jldi j10, 2", "jshl j2, j2, j10"); js("j2", GJ_PASS); J("jjmp gjr_ok")
         o("gjr_kr:")
         jl("j1", GJ_HITS); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_HITS); jl("j1", GJ_STREAK); J("jadd j1, j1, j10"); js("j1", GJ_STREAK)
         jl("j2", GJ_K); J("jldi j10, 2", "jshl j2, j2, j10", "jsub j3, j1, j2", "jjn j3, gjr_ok"); jl("j3", GJ_ARR); J("jjnz j3, gjr_ok")
@@ -10307,6 +10316,8 @@ def make(g, ST, free):
         o("gjr_ok:                         ; (sung once more: her school settles it)")
         J("jcall gj_sing", "jldi j1, 2"); js("j1", GJ_ST); J("jjmp gjr_e")
         o("gjr_w:                          ; (wrong: the thing is named again, and it is the one of the next rounds)")
+        J("jcall gj_inpass", "jjz j0, gjr_wl"); jl("j1", GJ_LMISS); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_LMISS)
+        o("gjr_wl:")
         js("j14", GJ_STREAK); jl("j1", GJ_M); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_FIX)
         jl("j1", GJ_M); gj_at("j7", GJ_MISS, "j1"); J("jld j2, j7, 0", "jldi j10, 1", "jadd j2, j2, j10", "jst j2, j7, 0", "jldi j10, 4", "jsub j10, j2, j10", "jjn j10, gjr_wx")
         jl("j1", GJ_OPEN); dl("j2", MU_SIDE); J("jsub j10, j1, j2", "jjnn j10, gjr_wx", "jcall gj_open1")
