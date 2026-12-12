@@ -527,7 +527,8 @@ def pagina_preguntas(g, r, viva):
         ctl = []
         if x[1]: cur.append(x)
     pc = lambda v: 100 * sum((a >> 16) & 1 for a, w in v) // len(v) if v else 0
-    estado = "terminó: lista para charlar" if g[10] else ("estudiando lo nuevo" if g[17] == 0 else "preguntándole las que nunca practicó")
+    lista = g[10] and g[17] == 4 and g[22] and g[18] >= g[22]     # (ready in THIS life: her check was done; she clears it at birth)
+    estado = "terminó: lista para charlar" if lista else ("estudiando lo nuevo" if g[17] == 0 else "naciendo: haciendo su control, todavía no le escribas")
     ult = lotes[-1] if lotes else ([], [])
     h = ['<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="refresh" content="10"><title>Vigía · el juego de Luma</title><style>',
          ESTILO, "</style></head><body>", pestanas("juego.html"), "<h1>Luma estudia preguntas, lote por lote</h1>",

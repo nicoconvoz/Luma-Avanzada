@@ -1240,6 +1240,7 @@ G8 = G7 + 280
 # answer of his line: it joins her repertoire, and she says it back. Her next lot of study learns them all.
 (G9_TEACH, G9_TBUF, G9_TLEN, G9_LB, _g9a, G9_CH) = (G8 + 96 + 8 * i for i in range(6))
 G9_ASK = G8 + 144                 # her question, as she was taught to ask it (32 bytes)
+G9_TR, G9_TH = G8 + 176, G8 + 184 # her check's counts, kept while a line of his is answered (they stay what her check said)
 GJ_SIZE, GJ_SAVE = 576, 112                                   # (the Capitan, 2026-12-10: "ahora 32 cosas". It was made for 16,
                                                               #  the bench's largest: now her rows and her table are made
                                                               #  as she is born, the size K asks. A round's line keeps the
@@ -10190,6 +10191,7 @@ def make(g, ST, free):
         J("jldi j10, 6"); gl("j11", JZP); li("j12", G7_PR); J("jadd j11, j11, j12", "jldi j12, 8", "jcall r_file", "jldi j10, 7", "jcall r_file")
         o("g7a_h:")
         jl("j7", G6_ROW); J("jld j1, j7, 0"); js("j1", G7_R0A); J("jld j1, j7, 8"); js("j1", G7_R0B); jl("j1", G3_KT); js("j1", G7_KT0)
+        jl("j1", G3_TR); js("j1", G9_TR); jl("j1", G3_TH); js("j1", G9_TH)
         jl("j1", G7_PR); jl("j7", G6_ROW); J("jst j1, j7, 0", "jst j14, j7, 8", "jldi j1, 1"); js("j1", G3_KT)
         for f in (G3_TR, G3_TH, G6_PZ, GJ_DONE, GJ_ST):
             js("j14", f)
@@ -10198,6 +10200,7 @@ def make(g, ST, free):
         J("jjmp g7d_no")
         o("g7_done:                        ; the round of his line ended: her school's guess is her answer (see G7)")
         js("j14", G7_ON); jl("j7", G6_ROW); jl("j1", G7_R0A); J("jst j1, j7, 0"); jl("j1", G7_R0B); J("jst j1, j7, 8"); jl("j1", G7_KT0); js("j1", G3_KT)
+        jl("j1", G9_TR); js("j1", G3_TR); jl("j1", G9_TH); js("j1", G3_TH); J("jcall gj_save")
         jl("j1", GJ_NF); J("jjz j1, g7d_no"); jl("j2", G7_ANS); J("jjz j2, g7d_no"); jl("j1", GJ_BEST); J("jjn j1, g7d_no", "jldi j10, 8", "jshl j1, j1, j10", "jadd j2, j2, j1", "jldi j3, 0")
         o("g7d_c:")
         J("jadd j10, j2, j3", "jldb j10, j10, 0", "jjz j10, g7d_e", "jldi j10, 1", "jadd j3, j3, j10", "jldi j10, 255", "jsub j10, j3, j10", "jjn j10, g7d_c")
