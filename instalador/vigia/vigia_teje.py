@@ -439,11 +439,21 @@ def pagina_juego(viva):
 APR = os.path.join(os.path.dirname(OUT), "aprende.html"); APJ = os.path.join(os.path.dirname(OUT), "aprende.json")
 
 
+_vos_visto = [None]
+
+
 def anota_respuesta():
+    """only her FIRST answer after a new line of his: "respuesta" also holds what she thinks while she studies alone
+    (her books read aloud), every few seconds, and that is not an answer to him (seen 2026-12-12: sixty lines in an
+    hour after one question of his)"""
     try: hist = json.load(open(APJ, encoding="utf-8"))
     except (OSError, ValueError): hist = []
     try:
         d = open(lab("dialogo"), "rb").read().decode("utf-8", "replace").splitlines()
+        nv = sum(1 for l in d if l.startswith("vos:"))
+        if _vos_visto[0] is None or nv == _vos_visto[0]:
+            _vos_visto[0] = nv; return hist
+        _vos_visto[0] = nv
         vos = next((l[4:].strip() for l in reversed(d) if l.startswith("vos:")), "")
         resp = open(lab("respuesta"), "rb").read().decode("utf-8", "replace").strip()
         e = struct.unpack("<7q", (open(lab("escuela"), "rb").read() + bytes(56))[:56])
