@@ -449,6 +449,7 @@ def pagina_juego(viva):
         h.append('<p class="ley"><i style="background:var(--bv);margin-left:0"></i>aprendiendo<i style="background:var(--ok)"></i>examen: la racha sin cortes · pasá el mouse por una barra para ver el número</p>')
     h.append('<p class="sub" style="margin-top:18px">Aprendiendo: la primera pasada, donde falla y repara, y los intentos de racha que se cortaron. Examen: '
              'cada cosa cuatro veces seguidas, al azar, sin un solo error; cuando llega, es el cien por ciento.</p></body></html>')
+    if g[0] == 5: h = pagina_preguntas(g, r, viva)      # (her questions: lot by lot, see pagina_preguntas)
     tmp = JUE + ".tmp"; open(tmp, "w", encoding="utf-8").write(chr(10).join(h)); os.replace(tmp, JUE)
 
 
@@ -512,6 +513,37 @@ def pagina_aprende(viva, hist):
         h.append("<tr><td>%s</td><td>%s</td><td><b>%s</b></td><td>%d</td><td>%.0f %%</td></tr>" % (x["t"], _h.escape(x["vos"]), _h.escape(x["luma"]), x["abierta"], pg))
     h.append("</table></body></html>")
     tmp = APR + ".tmp"; open(tmp, "w", encoding="utf-8").write(chr(10).join(h)); os.replace(tmp, APR)
+
+
+def pagina_preguntas(g, r, viva):
+    """HER QUESTIONS, LOT BY LOT (the Capitan, 2026-12-12: "para mi que el vigia me muestra todo mal"). The page of the
+    schools added up all her lots. Here each lot is what she studied between two of her checks (the questions she never
+    practised, asked in a row without learning), and its check. A single asked round alone is a line of his."""
+    P = max(1, g[22]); lotes, cur, ctl = [], [], []
+    for x in r + [(0, 0)]:
+        if x[1] and (x[0] >> 42) & 1: ctl.append(x); continue
+        if len(ctl) > 1:
+            lotes.append((cur, ctl[:P])); cur = []
+        ctl = []
+        if x[1]: cur.append(x)
+    pc = lambda v: 100 * sum((a >> 16) & 1 for a, w in v) // len(v) if v else 0
+    estado = "terminó: lista para charlar" if g[10] else ("estudiando lo nuevo" if g[17] == 0 else "preguntándole las que nunca practicó")
+    ult = lotes[-1] if lotes else ([], [])
+    h = ['<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="refresh" content="10"><title>Vigía · el juego de Luma</title><style>',
+         ESTILO, "</style></head><body>", pestanas("juego.html"), "<h1>Luma estudia preguntas, lote por lote</h1>",
+         '<p class="sub">%s · %s · %s</p>' % (time.strftime("%d/%m %H:%M:%S"), '<b class="viva">está viva</b>' if viva else '<b class="caida">no está corriendo</b>', estado),
+         '<div class="fichas">', ficha(g[1], "preguntas que sabe"), ficha((g[1] - 30) // 16, "lote", "terminado" if g[10] else "estudiándolo"),
+         ficha(len(cur), "rondas del lote de ahora"), ficha("%d %%" % pc(cur[-max(1, g[1] - (lotes and 0 or 0)):]) if cur else "–", "aciertos en este lote"),
+         ficha("%d de %d" % (sum((a >> 16) & 1 for a, w in ult[1]), len(ult[1])) if ult[1] else "–", "control del último lote", "el azar da 1 de %d" % max(1, g[1])), "</div>",
+         "<h2>Lote por lote</h2><table><tr><th>lote</th><th>rondas de estudio</th><th>acertó estudiando</th><th>control (nunca vistas)</th></tr>"]
+    n_ult = (g[1] - 30) // 16 if g[10] else (g[1] - 30) // 16 - 1     # (her lots: 30 questions, then 16 each)
+    for i, (est, c) in enumerate(lotes):
+        h.append("<tr><td>%d</td><td>%d</td><td>%d %%</td><td>%d de %d</td></tr>" % (n_ult - (len(lotes) - 1 - i), len(est), pc(est), sum((a >> 16) & 1 for a, w in c), len(c)))
+    if not g[10] and cur:
+        h.append('<tr><td>%d (ahora)</td><td>%d</td><td>%d %%</td><td>–</td></tr>' % ((g[1] - 30) // 16, len(cur), pc(cur)))
+    h.append('</table><p class="sub" style="margin-top:18px">Cada lote estudia sólo sus preguntas nuevas, hasta una vuelta '
+             'sin errar; después se le preguntan las 16 que nunca practicó, sin dejarla aprender. Lo que ya sabía no se repasa.</p></body></html>')
+    return h
 
 
 def viva_ahora():
