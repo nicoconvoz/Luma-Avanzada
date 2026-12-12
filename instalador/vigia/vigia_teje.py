@@ -128,7 +128,7 @@ ESTILO = "".join([
 
 def pestanas(aqui):
     """The tabs every page of the lookout wears: what she weaves, and how she changes herself."""
-    t = (("tejido.html", "Lo que teje"), ("mejoras.html", "Se mejora sola"), ("juego.html", "El juego"))
+    t = (("tejido.html", "Lo que teje"), ("mejoras.html", "Se mejora sola"), ("juego.html", "El juego"), ("aprende.html", "Cómo aprende"))
     return '<nav class="tabs">' + "".join("<b>%s</b>" % n if f == aqui else '<a href="%s">%s</a>' % (f, n) for f, n in t) + "</nav>"
 
 
@@ -427,6 +427,58 @@ def pagina_juego(viva):
     tmp = JUE + ".tmp"; open(tmp, "w", encoding="utf-8").write(chr(10).join(h)); os.replace(tmp, JUE)
 
 
+# HOW SHE LEARNS (the Capitan, 2026-12-12, while she was being taught with his own sentences: "anda mostrandome como
+# aprende en el vigia, no quiero quedarme ciego justo cuando aprende"). Her "dialogo" keeps what he says and not what
+# she answers; her answer is in "respuesta". Each time that file changes, a line is kept beside this file
+# (aprende.json): when, his last sentence, her answer, and her school as "escuela" has it (the doll open, the answers
+# judged and paid in her life). Nothing is looked at on a timer of its own: only when she answered.
+APR = os.path.join(os.path.dirname(OUT), "aprende.html"); APJ = os.path.join(os.path.dirname(OUT), "aprende.json")
+
+
+def anota_respuesta():
+    try: hist = json.load(open(APJ, encoding="utf-8"))
+    except (OSError, ValueError): hist = []
+    try:
+        d = open(lab("dialogo"), "rb").read().decode("utf-8", "replace").splitlines()
+        vos = next((l[4:].strip() for l in reversed(d) if l.startswith("vos:")), "")
+        resp = open(lab("respuesta"), "rb").read().decode("utf-8", "replace").strip()
+        e = struct.unpack("<7q", (open(lab("escuela"), "rb").read() + bytes(56))[:56])
+    except OSError: return hist
+    hist.append({"t": time.strftime("%d/%m %H:%M:%S"), "vos": vos, "luma": resp, "abierta": e[0], "juzgadas": e[4], "pagadas": e[3]})
+    tmp = APJ + ".tmp"; json.dump(hist, open(tmp, "w", encoding="utf-8"), ensure_ascii=False); os.replace(tmp, APJ)
+    return hist
+
+
+def linea(vals, color, alto, ancho, tope):
+    if len(vals) < 2: return ""
+    pts = " ".join("%.1f,%.1f" % (ancho * i / (len(vals) - 1), alto - alto * v / tope) for i, v in enumerate(vals))
+    return '<polyline fill="none" stroke="%s" stroke-width="2" points="%s"/>' % (color, pts)
+
+
+def pagina_aprende(viva, hist):
+    import html as _h
+    u = hist[-1] if hist else {"abierta": 0, "juzgadas": 0, "pagadas": 0}
+    paga = [100.0 * x["pagadas"] / x["juzgadas"] if x["juzgadas"] else 0 for x in hist]
+    lado = [x["abierta"] for x in hist]
+    W, A = 900, 160
+    h = ['<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="refresh" content="10"><title>Vigía · cómo aprende Luma</title><style>',
+         ESTILO, "</style></head><body>", pestanas("aprende.html"), "<h1>Cómo aprende Luma charlando</h1>",
+         '<p class="sub">%s · %s · su escuela es un cubo de 100 y abre una muñeca más cuando sus respuestas pagan claramente menos que su vida</p>'
+         % (time.strftime("%d/%m %H:%M:%S"), '<b class="viva">está viva</b>' if viva else '<b class="caida">no está corriendo</b>'),
+         '<div class="fichas">', ficha(len(hist), "respuestas vistas"), ficha(u["abierta"], "lado abierto de su cubo", "de 100"),
+         ficha(miles(u["juzgadas"]), "respuestas juzgadas"), ficha(miles(u["pagadas"]), "le pagaron"),
+         ficha("%.0f %%" % (paga[-1] if paga else 0), "le pagan"), "</div>"]
+    if len(hist) > 1:
+        h.append('<h2>Su escuela, respuesta por respuesta</h2><svg viewBox="0 0 %d %d" style="width:100%%;max-width:%dpx;background:#0b1720;border-radius:8px">' % (W, A + 10, W)
+                 + linea(paga, "#4cc38a", A, W, 100) + linea(lado, "#e0b040", A, W, max(10, max(lado) + 2)) + "</svg>"
+                 '<p class="sub"><span style="color:#4cc38a">verde</span>: qué parte de sus respuestas le pagan · <span style="color:#e0b040">dorado</span>: el lado abierto de su cubo</p>')
+    h.append("<h2>Lo último que charlaron</h2><table><tr><th>hora</th><th>vos</th><th>Luma</th><th>lado</th><th>le pagan</th></tr>")
+    for x, pg in list(zip(hist, paga))[::-1][:40]:
+        h.append("<tr><td>%s</td><td>%s</td><td><b>%s</b></td><td>%d</td><td>%.0f %%</td></tr>" % (x["t"], _h.escape(x["vos"]), _h.escape(x["luma"]), x["abierta"], pg))
+    h.append("</table></body></html>")
+    tmp = APR + ".tmp"; open(tmp, "w", encoding="utf-8").write(chr(10).join(h)); os.replace(tmp, APR)
+
+
 def viva_ahora():
     r = subprocess.run(["powershell", "-NoProfile", "-Command",
                         "(Get-CimInstance Win32_Process -Filter \"Name='janaxos.exe'\" | Where-Object { $_.ExecutablePath -like '%s\\*' -or $_.CommandLine -like '*%s/*' } | Measure-Object).Count" % (BIN, BIN.replace(chr(92), "/"))],
@@ -435,6 +487,13 @@ def viva_ahora():
 
 
 P = lab("armonia"); visto = None; t0 = time.time(); t_viva = 0; viva = True; caida = 0
+visto_r = None
+try: visto_r = os.path.getmtime(lab("respuesta"))   # (what she said before the lookout came: not a new answer)
+except OSError: pass
+try: _h0 = json.load(open(APJ, encoding="utf-8"))
+except (OSError, ValueError): _h0 = []
+try: pagina_aprende(True, _h0)        # (the page is there from the start, empty until she answers)
+except Exception as e: print("aprende:", repr(e), flush=True)
 PM = [lab(x) for x in ("prefacio-lugar", "prefacio-no", "codigo-prueba", "codigo-mio", "codigo-no")]; visto_m = None; visto_j = None
 while True:
     if time.time() - t_viva > (600 if viva else 30):      # (not running: looked at again soon, she may be being born)
@@ -458,7 +517,15 @@ while True:
         visto_j = (mj, viva)
         try: pagina_juego(viva)
         except Exception as e: print("juego:", repr(e), flush=True)
+    try: mr = os.path.getmtime(lab("respuesta"))
+    except OSError: mr = None
+    if mr is not None and mr != visto_r:
+        visto_r = mr
+        try: pagina_aprende(viva, anota_respuesta())
+        except Exception as e: print("aprende:", repr(e), flush=True)
     if len(sys.argv) > 2: print("una pasada, escrita", OUT); sys.exit(0)
     if time.time() - t0 > HORAS * 3600:
         print("vigia: termino solo a las %.1f horas" % HORAS, flush=True); sys.exit(0)
-    time.sleep(15)
+    # (2 s: while he teaches her she answers every 3 or 4 s, and each answer must be seen; looking whether a file
+    #  changed costs a stat, near nothing. Criterion, not measured)
+    time.sleep(2)
