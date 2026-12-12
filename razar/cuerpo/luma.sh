@@ -52,6 +52,14 @@ armar() {
   # life's school without learning (phase 4); then her school answers him. No run again to confirm what she knows.
   # When her repertoire grew (more questions in the game than in her memory), she learns the new ones: from her first
   # pass, with what she knows in its place (gen_leer.py, gro_ok); the questions never practised come after it.
+  # What she learned talking with him ("dialogos-vivos") is studied at her birth: her repertoire, every lot and what
+  # he taught her, written again if he taught her something since (the Capitan, 2026-12-12: "ya le ensene pero me
+  # vuelve a preguntar").
+  vv="$carpeta/casa/$(etiqueta dialogos-vivos)"; dg="$carpeta/casa/$(etiqueta dialogos)"; lotes="$aqui/../dialogos"
+  if [ -f "$vv" ] && [ -f "$dg" ] && [ "$vv" -nt "$dg" ] && [ -d "$lotes" ]; then
+    n=$(( $(ls "$lotes"/lote-*.txt 2>/dev/null | wc -l) - 1 ))
+    [ "$n" -ge 0 ] && python -X utf8 "$aqui/estudio_dialogos.py" "$lotes" "$n" "$carpeta/casa" >> "$carpeta/codigo.estado" 2>&1
+  fi
   jg="$carpeta/casa/$(etiqueta juego)"; jm="$carpeta/casa/$(etiqueta juego-memoria)"
   if [ -f "$jg" ] && [ -f "$jm" ] && [ "$(od -An -tu8 -j 0 -N 8 "$jg" | tr -d ' ')" = 5 ]; then
     for w in 10 18 19; do printf '\0\0\0\0\0\0\0\0' | dd of="$jg" bs=1 seek=$((8 * w)) conv=notrunc 2>/dev/null; done

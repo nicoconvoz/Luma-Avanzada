@@ -46,8 +46,14 @@ def main(a):
     idx = {}
     for k, (p, _) in enumerate(pares): idx.setdefault(palabras(p).__str__(), k)
     out = b""
+    # THE SENTENCE IS AN ATOM (gen_leer.py, G9_T): two questions with the same answer share a place, the answer; the later
+    # one is said with the first part of the first that has it (its third part), as she does when she learns it at once.
+    primera, hs = {}, []
     for k, (p, r) in enumerate(pares):
-        h, t = huella(p); out += struct.pack("<Q", h); print("%2d %-38s %s" % (k, p, " ".join(t)))
+        h, t = huella(p); clave = r.strip().encode("utf-8")[:255]
+        if clave in primera: h = (h & 0xFFFFFFFF) | (hs[primera[clave]] & 0xFFFF) << 32
+        else: primera[clave] = k
+        hs.append(h); out += struct.pack("<Q", h); print("%2d %-38s %s" % (k, p, " ".join(t)))
     for n, p in nuevas:
         k = idx.get(palabras(p).__str__())
         if k is None: raise SystemExit("no es una de las preguntas: %r" % p)
