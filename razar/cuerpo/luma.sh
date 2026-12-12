@@ -60,6 +60,8 @@ armar() {
     n=$(( $(ls "$lotes"/lote-*.txt 2>/dev/null | wc -l) - 1 ))
     [ "$n" -ge 0 ] && python -X utf8 "$aqui/estudio_dialogos.py" "$lotes" "$n" "$carpeta/casa" >> "$carpeta/codigo.estado" 2>&1
   fi
+  # The half of her books (Razar's nitidez: what is said everywhere says nothing): measured once, gen_leer.py G10_MB
+  [ -f "$carpeta/casa/$(etiqueta mitad)" ] || python -X utf8 "$aqui/mitad_dialogos.py" "$carpeta/casa" >> "$carpeta/codigo.estado" 2>&1
   # Her steps, by Razar's chaining (encadena's rule), from all she knows: gen_leer.py, G10
   [ -d "$lotes" ] && python -X utf8 "$aqui/pasos_dialogos.py" "$lotes" "$carpeta/casa" >> "$carpeta/codigo.estado" 2>&1
   jg="$carpeta/casa/$(etiqueta juego)"; jm="$carpeta/casa/$(etiqueta juego-memoria)"
