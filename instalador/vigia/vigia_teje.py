@@ -379,7 +379,18 @@ def pagina_juego(viva):
     h.append("</div>")
     h.append("<h2>Por dónde va</h2><table><tr><th>etapa</th><th>rondas</th><th>aprendiendo</th><th>examen</th><th>notas por melodía</th><th>tiempo</th><th></th></tr>")
     etapas = [("aprendiendo en su cubo", pr)] + [(ESCUELAS[i], [x for x in te if (x[0] >> 43) & 31 == i]) for i in range(6)]
-    if g[0] == 5: etapas = [("aprendiendo en su cubo", pr), ("preguntas que nunca practicó", te)]
+    if g[0] == 5:      # (test 5: the questions never practised are asked once each life, apart; a round alone is a line of his)
+        etapas = [("aprendiendo en su cubo", pr)]
+        vez, run = [], []
+        for x in r + [(0, 0)]:
+            if x[1] and (x[0] >> 42) & 1: run.append(x); continue
+            if run: vez.append(run); run = []
+        P = max(1, g[22]); nv = [v[:P] for v in vez if len(v) > 1]; ch = sum(len(v) - P if len(v) > 1 else 1 for v in vez if len(v) != P)
+        g5 = ['<h2>Preguntas que nunca practicó, vez por vez</h2><table><tr><th>vez</th><th>acertadas</th><th></th></tr>']
+        for i, v in enumerate(nv, 1):
+            ok = sum((a >> 16) & 1 for a, w in v)
+            g5.append("<tr><td>%d</td><td>%d de %d (%d %%)</td><td>%s</td></tr>" % (i, ok, len(v), 100 * ok // len(v), "la de ahora" if i == len(nv) else ""))
+        g5.append("</table><p class=\"sub\">Cada vez que nace, se le preguntan sin dejarla aprender; el azar da 1 de %d. Charlas tuyas contestadas por su cubo: %d.</p>" % (K, ch))
     # How long each stage takes (the Capitan, 2026-12-11: "toma los tiempos que se demora en los desafios"). Her rounds
     # keep no hour, so the clock is here: when a stage's rounds were first seen and when they last grew. Kept beside
     # this page; a game with fewer rounds than the one kept is another game.
@@ -425,6 +436,7 @@ def pagina_juego(viva):
                 h.append('<div title="%s: %d de %d (%d %%)" style="flex:1;max-width:28px;height:%d%%;min-height:1px;background:var(--%s);border-radius:2px 2px 0 0"></div>'
                          % ("examen" if c == "ok" else "aprendiendo", sum((a >> 16) & 1 for a, w in x), len(x), p, p, c))
             h.append("</div>")
+        if g[0] == 5: h += g5
         h.append('<p class="ley"><i style="background:var(--bv);margin-left:0"></i>aprendiendo<i style="background:var(--ok)"></i>examen: la racha sin cortes · pasá el mouse por una barra para ver el número</p>')
     h.append('<p class="sub" style="margin-top:18px">Aprendiendo: la primera pasada, donde falla y repara, y los intentos de racha que se cortaron. Examen: '
              'cada cosa cuatro veces seguidas, al azar, sin un solo error; cuando llega, es el cien por ciento.</p></body></html>')
