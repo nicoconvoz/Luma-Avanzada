@@ -878,7 +878,7 @@ JZP, JZOK, JZMEAN, JZDEV = 0x1720, 0x1728, 0x1730, 0x1738
 JZ_LB3 = 304                 # the label of "armonia"
 JZ_NW, JZ_WB, JZ_AS = 296, 328, 344   # how many words she ascended, a word being written (sixteen bytes), 1 = this reading ascends
 JZ_G, JZ_GH, JZ_SVM = 272, 280, 288   # the genome being asked, its synapse, what the mutant saved in this reading
-JZ_LB, JZ_LB2, JZ_HD, JZ_LN, JZ_SV, JZ_ROOM = 384, 392, 408, 504, 536, 704 + 384 + 4752 + 464 + 1536  # (the last ones: her preface, PJ, and its way into her body, PB)
+JZ_LB, JZ_LB2, JZ_HD, JZ_LN, JZ_SV, JZ_ROOM = 384, 392, 408, 504, 536, 704 + 384 + 4752 + 464 + 1792  # (the last ones: her preface, PJ, and its way into her body, PB)
 # HER PREFACE: SHE MENDS HOW SHE READS, ALONE (the Capitan, 2026-12-09: "quiero que el taller sea ella misma
 # regenerandose y mejorando siempre, con un backup del diff a cuestas"; "se autoregenera y mejora guardando el diff
 # solo de la mejora; si pasa la prueba se vuelve a mejorar y queda guardado en la carpeta de diff de cambios";
@@ -1278,6 +1278,11 @@ G9_XA, G9_XL, G9_XC = G10 + 80, G10 + 88, G10 + 96    # an answer being learned:
 # of her books ("mitad", sixteen bits each, mitad_dialogos.py) are not a word in common (g7_share): "donde" is in her
 # question and in a line about Nazareth, and says nothing of either.
 G10_MB, G10_MN, G10_ML = G10 + 104, G10 + 112, G10 + 120
+# TWO QUESTIONS IN ONE (the Capitan, 2026-12-12: "no supo contestar una pregunta doble"). No word is said to join them:
+# his line is cut at each of its spaces, and when both pieces are questions she knows (the same print as one of hers),
+# she answers both, one after the other. What she knows says where a line is two.
+G11 = G10 + 128
+(G11_B, G11_L, G11_P, G11_I, G11_TL, G11_TR, G11_AB) = (G11 + 8 * i for i in range(7))
 GJ_SIZE, GJ_SAVE = 576, 112                                   # (the Capitan, 2026-12-10: "ahora 32 cosas". It was made for 16,
                                                               #  the bench's largest: now her rows and her table are made
                                                               #  as she is born, the size K asks. A round's line keeps the
@@ -10316,6 +10321,9 @@ def make(g, ST, free):
         J("jldi j10, 2", "jsub j10, j5, j10", "jjn j10, g9_ask")
         jl("j2", G7_BUF); jl("j3", G7_LEN); jl("j4", G7_AP); jl("j5", G7_AL); J("jcall g9_live", "jjmp g7d_s")
         o("g9_ask:                         ; (not of its kind: she asks him to teach her, see G9)")
+        o("  ; (two questions she knows in one line: both answered, and learned, see G11)")
+        J("jcall g11_two", "jjz j0, g9_tw0", "jldi j1, 1"); js("j1", G7_HINT); jl("j2", G7_BUF); jl("j3", G7_LEN); jl("j4", G7_AP); jl("j5", G7_AL); J("jcall g9_live", "jjmp g7d_s")
+        o("g9_tw0:")
         o("  ; (first she chains, see G10: what her steps make of his line, answered by the nearest she knows, and learned)")
         J("jcall g10_chain", "jjz j0, g9_ch0"); jl("j2", G7_ANS); jl("j1", G10_BT); J("jldi j10, 4", "jshl j1, j1, j10", "jadd j2, j2, j1", "jld j3, j2, 8", "jld j1, j2, 0"); jl("j2", G9_AT); J("jadd j2, j2, j1")
         js("j2", G7_AP); js("j3", G7_AL); J("jldi j1, 1"); js("j1", G7_HINT); jl("j2", G7_BUF); jl("j3", G7_LEN); jl("j4", G7_AP); jl("j5", G7_AL); J("jcall g9_live", "jjmp g7d_s")
@@ -10565,6 +10573,36 @@ def make(g, ST, free):
         J("jldi j0, 0")
         o("g10_r:")
         J("jret")
+        o("g11_find:                       ; j1 = a print -> j0 = the thing with that same print, or -1")
+        jl("j7", G4_ROW); jl("j2", GJ_K); J("jldi j0, 0")
+        o("g11f_l:")
+        J("jsub j10, j0, j2", "jjnn j10, g11f_no", "jld j3, j7, 0", "jsub j10, j3, j1", "jjz j10, g11f_r", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jadd j0, j0, j10", "jjmp g11f_l")
+        o("g11f_no:")
+        J("jldi j0, -1")
+        o("g11f_r:")
+        J("jret")
+        o("g11_two:                        ; his line, two questions she knows? (see G11) -> j0 = 1 with G7_AP, G7_AL both answers")
+        jl("j1", G7_BUF); js("j1", G11_B); jl("j1", G7_LEN); js("j1", G11_L); jl("j1", G7_PR); js("j1", G11_P); J("jldi j1, 1"); js("j1", G11_I)
+        o("g11_l:")
+        jl("j1", G11_I); jl("j2", G11_L); J("jsub j10, j1, j2", "jjnn j10, g11_no"); jl("j7", G11_B); J("jadd j7, j7, j1", "jldb j3, j7, 0", "jldi j10, 32", "jsub j10, j3, j10", "jjnz j10, g11_n")
+        o("  ; (a space: the piece before it and the piece after it)")
+        jl("j1", G11_I); js("j1", G7_LEN); J("jcall g7_print", "jjz j0, g11_n", "jadd j1, j0, j14", "jcall g11_find", "jjn j0, g11_n"); js("j0", G11_TL)
+        jl("j1", G11_B); jl("j2", G11_I); J("jadd j1, j1, j2", "jldi j10, 1", "jadd j1, j1, j10"); js("j1", G7_BUF); jl("j1", G11_L); jl("j2", G11_I); J("jsub j1, j1, j2", "jldi j10, 1", "jsub j1, j1, j10"); js("j1", G7_LEN)
+        J("jcall g7_print", "jjz j0, g11_n", "jadd j1, j0, j14", "jcall g11_find", "jjn j0, g11_n"); js("j0", G11_TR)
+        jl("j1", G11_TL); jl("j2", G11_TR); J("jsub j10, j1, j2", "jjz j10, g11_n")
+        o("  ; (both known, and two: their answers one after the other, in a room of their size)")
+        jl("j1", G11_B); js("j1", G7_BUF); jl("j1", G11_L); js("j1", G7_LEN); jl("j1", G11_P); js("j1", G7_PR)
+        jl("j9", G7_ANS); jl("j1", G11_TL); J("jldi j10, 4", "jshl j1, j1, j10", "jadd j1, j9, j1", "jld j3, j1, 8"); jl("j1", G11_TR); J("jldi j10, 4", "jshl j1, j1, j10", "jadd j1, j9, j1", "jld j4, j1, 8", "jadd j1, j3, j4", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G11_AB)
+        J("jadd j7, j0, j14", "jldi j4, 0")
+        for side in ("G11_TL", "G11_TR"):
+            jl("j9", G7_ANS); jl("j1", eval(side)); J("jldi j10, 4", "jshl j1, j1, j10", "jadd j1, j9, j1", "jld j3, j1, 8", "jld j2, j1, 0"); jl("j1", G9_AT); J("jadd j2, j2, j1"); jl("j7", G11_AB); J("jldi j8, 1000000", "jcall brg_cp")
+            if side == "G11_TL":
+                J("jadd j10, j7, j4", "jldi j11, 32", "jstb j11, j10, 0", "jldi j10, 1", "jadd j4, j4, j10")
+        jl("j1", G11_AB); js("j1", G7_AP); js("j4", G7_AL); J("jldi j0, 1", "jret")
+        o("g11_n:")
+        jl("j1", G11_B); js("j1", G7_BUF); jl("j1", G11_L); js("j1", G7_LEN); jl("j1", G11_I); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", G11_I); J("jjmp g11_l")
+        o("g11_no:")
+        jl("j1", G11_B); js("j1", G7_BUF); jl("j1", G11_L); js("j1", G7_LEN); jl("j1", G11_P); js("j1", G7_PR); J("jldi j0, 0", "jret")
         o("gj_piezas:                      ; j1 = a print -> j0 = three bottom pieces of it, sixteen bits each")
         J("jldi j9, 0")
         for k in range(3):
