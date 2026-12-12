@@ -366,6 +366,12 @@ def pagina_juego(viva):
     r = [struct.unpack_from("<2Q", d, i) for i in range(0, len(d) - 15, 16)]
     r = r[max(0, len(r) - g[2]):] if g[2] else []      # this game is the last rounds she counts herself: a game cut short leaves its own in the file
     K = max(1, g[1]); RK = K if g[0] == 5 else 4 * K      # (her run: one lap studying questions, four times K otherwise)
+    KN = K                                                  # (test 5 with a grown repertoire: her pass goes through the new ones only)
+    if g[0] == 5:
+        try:
+            km = struct.unpack("<q", open(lab("juego-memoria"), "rb").read()[:8])[0]
+            if 0 < km < K and not g[10]: KN = K - km
+        except (OSError, struct.error): pass
     pr = [x for x in r if not (x[0] >> 42) & 1]; te = [x for x in r if (x[0] >> 42) & 1]
     if g[0] == 5 and g[17] == 0:      # (test 5: a lot of new questions began after the last questions never practised)
         u = max([i for i, x in enumerate(r) if (x[0] >> 42) & 1] or [-1]); pr = [x for x in r[u + 1:] if not (x[0] >> 42) & 1]
@@ -375,7 +381,7 @@ def pagina_juego(viva):
          ESTILO, "</style></head><body>", pestanas("juego.html"), "<h1>El juego de Luma con su escuela</h1>",
          '<p class="sub">%s · %s · %s</p>' % (time.strftime("%d/%m %H:%M:%S"), '<b class="viva">está viva</b>' if viva else '<b class="caida">no está corriendo</b>', donde),
          '<div class="fichas">', ficha(g[1], MODOS.get(g[0], "cosas")), ficha(g[12] or "5", "lado de su cubo"), ficha(miles(g[2]), "rondas jugadas"),
-         ficha(min(4 * K, pasada(pr if g[0] == 5 else [y for y in te if (y[0] >> 43) & 31 == (te[-1][0] >> 43) & 31] if te else pr, 4 * K)), "primera pasada", "de %d, sin retroceder" % (4 * K)), ficha(g[6], "racha sin cortes", "necesita %d" % RK), ficha("%d %%" % (100 * ok // n) if n else "–", "aciertos, última vuelta"),
+         ficha(min(4 * KN, pasada(pr if g[0] == 5 else [y for y in te if (y[0] >> 43) & 31 == (te[-1][0] >> 43) & 31] if te else pr, 4 * KN)), "primera pasada", "de %d, sin retroceder" % (4 * KN)), ficha(g[6], "racha sin cortes", "necesita %d" % RK), ficha("%d %%" % (100 * ok // n) if n else "–", "aciertos, última vuelta"),
          ficha(miles(int(notas)), "notas por melodía"), ficha(g[7] or "–", "ronda en que llegó")]
     if g[0] == 5:      # (test 5: the questions she never practised, asked in her same school without learning)
         h.append(ficha("%d de %d" % (g[19], g[18]) if g[18] else "–", "nunca vistas, acertadas", "de %d; el azar da 1 de %d" % (g[22], K)))
