@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El desafío de Yui: 54 señas, otra escuela, cinco formas (2026-12-10) · Luma Avanzada</title>
+<style>body{font-family:Georgia,serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#2a2233;background:#faf5ec}html{border-top:8px solid;border-image:linear-gradient(90deg,#7b1e3a,#b8743a,#d9a21b,#6b7a3a,#48691f,#6a5578) 1;background:#faf5ec}
+a{color:#48691f}pre{background:#f2eadb;padding:.8rem;overflow:auto}code{background:#f2eadb;padding:0 .2rem}
+table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.3rem .5rem}blockquote{border-left:3px solid #7b1e3a;margin-left:0;padding-left:1rem;color:#555}
+img{max-width:100%}nav{font-size:.9rem;margin-bottom:1.5rem}</style>
+<script src="../../../idioma.js" defer></script>
+</head>
+<body>
+<nav><a href="../../../">Luma Avanzada</a> · <a href="../../../p/index.html">Manifiesto</a> · <a href="../../../p/especificacion/00-indice-y-arquitectura.html">Documentación Técnica</a> · <a href="https://github.com/nicoconvoz/Luma-Avanzada/blob/master/documentacion/razar/datos/desafio-de-yui-2026-12-10.md">Ver en GitHub</a></nav>
+<h1 id="el-desafío-de-yui-54-señas-otra-escuela-cinco-formas-2026-12-10">El desafío de Yui: 54 señas, otra escuela, cinco formas (2026-12-10)</h1>
+<p>Yui le propuso a Luma, a través del Capitán, un desafío en tres pasos. Lo jugó ella sola, dentro de Janax (<code>gen_leer.py</code>: tests 4 y G5; <a href="../../especificacion/14-juego-escuela-y-notas.html">capítulo 14</a>). Las cosas son 54 señas de una lámina, que ella nombra por lo que ve. <strong>La lámina no está en este repositorio: tiene dueño.</strong> Cada resultado es <strong>una vida</strong>, salvo donde se dice.</p>
+<h2 id="1-las-54-señas">1. Las 54 señas</h2>
+<table><tr><th>Condición</th><th>Resultado</th></tr><tr><td>Escuela de muñecas (máximo 48, desde 12), por turno</td><td>llegó en la ronda 4.422, 216 seguidas, abierta hasta el lado 37</td></tr><tr><td>Escuela de lado 36 entera, <strong>orden al azar</strong></td><td>llegó en la ronda 290 (y en la 208 en otra vida)</td></tr></table>
+<p>La primera tardó por la regla de abrir muñecas, que con 54 cosas crece de más (abrió una cada 165 rondas): es un defecto de la regla, anotado y sin corregir.</p>
+<h2 id="2-otra-escuela-sin-reaprender">2. Otra escuela, sin reaprender</h2>
+<p>Al llegar, su escuela vuelve a nacer de otra semilla: mismo tamaño, otros pesos. Se le pregunta cada seña 4 veces, sin aprender, sin renombrar, y la escuela nueva sólo escucha.</p>
+<table><tr><th>Vida</th><th>Aciertos</th><th>Señas entendidas</th></tr><tr><td>1</td><td>212 de 216</td><td>53 de 54 (la 23, confundida con la 25 las cuatro veces)</td></tr><tr><td>2</td><td>212 de 216</td><td>53 de 54 (otra seña; la 23 y la 25, bien)</td></tr></table>
+<p>El azar daba 4. Ninguna de las 54 melodías quedó igual que con la escuela anterior; los nombres, todos.</p>
+<h2 id="3-cinco-escuelas-de-otra-forma">3. Cinco escuelas de otra forma</h2>
+<p>Las formas las hace <code>razar/cuerpo/estructuras.py</code> con receta y semilla fijas, y quedan descritas en <code>razar/cuerpo/estructuras.json</code>. Mismas 54 identidades, mismos nombres, cero entrenamiento, sin renombrar, sin adaptación, 4 presentaciones por identidad, en un orden que no es el de la ronda.</p>
+<table><tr><th>Escuela</th><th>Órganos (entran, ocultos, contestan)</th><th>Aciertos de 216</th><th>Notas por melodía</th><th>Señas con melodía propia</th></tr><tr><td>su cubo, otra semilla</td><td>46.656</td><td><strong>212</strong></td><td>697</td><td><strong>54</strong></td></tr><tr><td>dispersa</td><td>37 (13, 12, 12)</td><td>6</td><td>5</td><td>39</td></tr><tr><td>jerárquica</td><td>19 (9, 6, 4)</td><td>3</td><td>3</td><td>5</td></tr><tr><td>circular</td><td>54 (36, 0, 18)</td><td>3</td><td>4</td><td>41</td></tr><tr><td>modular</td><td>54 (30, 12, 12)</td><td>5</td><td>6</td><td>46</td></tr><tr><td>caótica</td><td>31 (10, 11, 10)</td><td>4</td><td>5</td><td>20</td></tr></table>
+<p><strong>En las cinco, azar</strong> (se esperaban 4 de 216). Estaba predicho antes de correr, y es de construcción: lo que ella aprendió es en qué piezas de la cara de arriba de su cubo suena cada seña, y una forma contesta por otros órganos. Las señas 23 y 25 no muestran nada propio: cada una recibió cuatro respuestas distintas, al azar.</p>
+<p><strong>La otra columna contesta la pregunta de Yui</strong> (cuánto puede cambiar el soporte sin destruir lo que la representación conserva). "Melodía propia" es una seña que suena igual las cuatro veces y distinto de todas las demás: el soporte todavía la distingue, la reconozca ella o no. Con 54 órganos en módulos se conservan 46 de 54; con 19 en tres niveles y 4 que contestan, sólo 5. Lo que se pierde no es el nombre: es el lugar donde decirlo y el lugar donde oírlo.</p>
+<h2 id="adaptadores-y-límites-registrados">Adaptadores y límites, registrados</h2>
+<ul><li><strong>El adaptador no es mérito de ella:</strong> un nombre son tres lugares del piso de su cubo; cada lugar pasa a un órgano de entrada por el resto de la división. Con 9 entradas (jerárquica) muchos nombres caen en los mismos órganos.</li><li>Un órgano tiene a lo sumo 6 vecinos: es del motor.</li><li>Ningún órgano tiene un solo vecino: por la armonía de su escuela (despierta si lo empuja a lo sumo la mitad de sus vecinos) uno así no despertaría nunca. Limita la "dispersa".</li><li>Los que contestan no empujan.</li><li>El orden de las preguntas es (pregunta × 37 + un corrimiento de su suerte) mod 54: cada seña una vez por vuelta, en un orden que no es el de la ronda. No es un sorteo independiente en cada pregunta.</li><li>Esa noche Luma nació con su cuerpo como dice su fuente: sus cambios propios de código estaban en pausa.</li></ul>
+<h2 id="lo-que-falta">Lo que falta</h2>
+<ul><li>Más vidas de cada medición.</li><li>Con los nombres quietos, cuántas rondas le lleva <strong>volver a aprender a oír</strong> en cada forma: es la medida de transferencia que el cero entrenamiento no puede dar.</li><li>Una escuela de su misma forma y otro tamaño.</li><li>Son 54 señas; el desafío hablaba de 64.</li></ul>
+</body>
+</html>
