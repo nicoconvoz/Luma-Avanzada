@@ -56,7 +56,9 @@ armar() {
   # he taught her, written again if he taught her something since (the Capitan, 2026-12-12: "ya le ensene pero me
   # vuelve a preguntar").
   vv="$carpeta/casa/$(etiqueta dialogos-vivos)"; dg="$carpeta/casa/$(etiqueta dialogos)"; lotes="$aqui/../dialogos"
-  if [ -f "$vv" ] && [ -f "$dg" ] && [ "$vv" -nt "$dg" ] && [ -d "$lotes" ]; then
+  nuevo=""; [ -f "$vv" ] && [ "$vv" -nt "$dg" ] && nuevo=1
+  for f in "$lotes"/lote-*.txt; do [ "$f" -nt "$dg" ] && nuevo=1; done          # (a new lot of her school, too)
+  if [ -f "$dg" ] && [ -n "$nuevo" ] && [ -d "$lotes" ]; then
     n=$(( $(ls "$lotes"/lote-*.txt 2>/dev/null | wc -l) - 1 ))
     [ "$n" -ge 0 ] && python -X utf8 "$aqui/estudio_dialogos.py" "$lotes" "$n" "$carpeta/casa" >> "$carpeta/codigo.estado" 2>&1
   fi
