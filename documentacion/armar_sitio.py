@@ -18,6 +18,7 @@ import armar_paginas as ap
 SITIO = os.path.join(ap.RAIZ, "sitio")
 ap.SALIDA = os.path.join(SITIO, "p")
 ap.REPO = "https://github.com/nicoconvoz/Luma-Avanzada/blob/master/"
+ap.CRUDO = "https://raw.githubusercontent.com/nicoconvoz/Luma-Avanzada/master/"   # its images live here, not in Janax
 NUEVO = ("documentacion/especificacion/15-examen-de-las-seis-escuelas.md", "documentacion/razar/senas-propias.md", "documentacion/razar/datos/examen-seis-escuelas-2026-12-11.md", "documentacion/especificacion/14-juego-escuela-y-notas.md", "documentacion/especificacion/13-automejora.md", "documentacion/razar/automejora-codigo.md", "documentacion/razar/automejora-bitacora.md")
 
 
