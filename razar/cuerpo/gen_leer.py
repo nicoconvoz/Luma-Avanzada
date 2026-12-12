@@ -1230,6 +1230,16 @@ GJ_KN = G7 + 272
 # A question with no context is sung as it always was.
 G8 = G7 + 280
 (G8_CTX, G8_PC, G8_PCTX, G8_CZ, G8_LB, _g8a, G8_SB, G8_SL) = (G8 + 8 * i for i in range(8))
+# THE SENTENCE IS AN ATOM TOO (the Capitan, 2026-12-12: "el atomo como letra, como terminacion, como puntuacion, como
+# oracion o frase o incluso como parrafo"; "si algo no entendemos lo asociamos a lo mas proximo y construimos a partir de
+# ahi"; documentacion/razar/mapa-charla-por-el-cubo.md). His rule of the places: two atoms that share two places are of
+# one kind. His line is said by its parts (three of its words, gj_piezas); the question she knows that is nearest to it
+# is her school's guess. If his line shares two of its parts or more with it, it is of its kind: she answers with that
+# answer, and his line joins that kind in her repertoire ("dialogos-vivos": his line|the answer). If not, she asks as
+# she was taught to (r_ensenado, the Capitan, 2026-12-02: "me ensenas a contestar a eso?"), and what he says next is the
+# answer of his line: it joins her repertoire, and she says it back. Her next lot of study learns them all.
+(G9_TEACH, G9_TBUF, G9_TLEN, G9_LB, _g9a, G9_CH) = (G8 + 96 + 8 * i for i in range(6))
+G9_ASK = G8 + 144                 # her question, as she was taught to ask it (32 bytes)
 GJ_SIZE, GJ_SAVE = 576, 112                                   # (the Capitan, 2026-12-10: "ahora 32 cosas". It was made for 16,
                                                               #  the bench's largest: now her rows and her table are made
                                                               #  as she is born, the size K asks. A round's line keeps the
@@ -9817,7 +9827,10 @@ def make(g, ST, free):
         J("jldi j10, 7", "jcall r_file")
         o("  ; (and the answers, one each 256 bytes, and her rooms to hear him in: see G7)")
         J("jldi j1, 1024", "jcall r_alloc"); js("j0", G7_BUF); J("jldi j1, 1024", "jcall r_alloc"); js("j0", G7_PBUF)
-        J("jldi j1, 2048", "jcall r_alloc"); js("j0", G7_CB)
+        J("jldi j1, 2048", "jcall r_alloc"); js("j0", G7_CB); J("jldi j1, 1024", "jcall r_alloc"); js("j0", G9_TBUF)
+        q = "¿me enseñás a contestar a eso?".encode()
+        for i in range(0, len(q), 8):
+            li("j1", int.from_bytes(q[i:i + 8], "little")); js("j1", G9_ASK + i)
         jl("j1", GJ_K); J("jldi j10, 8", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G7_ANS)
         li("j1", int.from_bytes(b"dialogos", "little")); js("j1", G7_LB); li("j1", int.from_bytes(b"-r", "little")); js("j1", G7_LB + 8)
         gl("j11", JZP); li("j10", G7_LB); J("jadd j11, j11, j10", "jldi j12, 10", "jcall r_open"); ld("j9", "FH"); J("jjn j9, g4_no")
@@ -10145,6 +10158,11 @@ def make(g, ST, free):
         o("g7w_r:")
         li("j4", 2166136261); J("jldi j5, 0", "jret")
         o("g7_ask:                         ; his line, in G7_BUF (G7_LEN bytes): one round of test 5 in her school (see G7)")
+        o("  ; (she asked him to teach her, see G9: his line is the answer of what he had said)")
+        jl("j1", G9_TEACH); J("jjz j1, g7a_t0"); jl("j1", G7_ON); J("jjnz j1, g7a_t0"); js("j14", G9_TEACH)
+        jl("j2", G9_TBUF); jl("j3", G9_TLEN); jl("j4", G7_BUF); jl("j5", G7_LEN); J("jcall g9_live")
+        jl("j1", G7_BUF); js("j1", G7_AP); jl("j1", G7_LEN); js("j1", G7_AL); js("j14", G7_HINT); J("jjmp r_g7_show")
+        o("g7a_t0:")
         jl("j1", G7_ON); J("jjz j1, g7a_go")
         o("  ; (her school sings: his line waits its turn)")
         jl("j2", G7_BUF); jl("j7", G7_PBUF); jl("j3", G7_LEN); js("j3", G7_PLEN); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp", "jldi j1, 1"); js("j1", G7_PEND); J("jret")
@@ -10174,7 +10192,18 @@ def make(g, ST, free):
         o("g7d_c:")
         J("jadd j10, j2, j3", "jldb j10, j10, 0", "jjz j10, g7d_e", "jldi j10, 1", "jadd j3, j3, j10", "jldi j10, 255", "jsub j10, j3, j10", "jjn j10, g7d_c")
         o("g7d_e:")
-        J("jjz j3, g7d_no"); js("j2", G7_AP); js("j3", G7_AL); J("jldi j1, 1"); js("j1", G7_HINT); J("jjmp g7d_s")
+        J("jjz j3, g7d_no"); js("j2", G7_AP); js("j3", G7_AL); J("jldi j1, 1"); js("j1", G7_HINT)
+        o("  ; (of the kind of the nearest, if they share two parts or more: see G9)")
+        jl("j1", G7_PR); J("jcall gj_piezas"); jl("j1", GJ_BEST); gj_at("j7", GJ_SAY, "j1"); J("jld j2, j7, 0", "jldi j5, 0"); li("j8", 0xFFFF)
+        for a in range(3):
+            for b in range(3):
+                J("jldi j10, %d" % (16 * a), "jshr j3, j0, j10", "jand j3, j3, j8", "jldi j10, %d" % (16 * b), "jshr j4, j2, j10", "jand j4, j4, j8", "jsub j10, j3, j4", "jjnz j10, g9k_%d%d" % (a, b), "jldi j10, 1", "jadd j5, j5, j10")
+                o("g9k_%d%d:" % (a, b))
+        J("jldi j10, 2", "jsub j10, j5, j10", "jjn j10, g9_ask")
+        jl("j2", G7_BUF); jl("j3", G7_LEN); jl("j4", G7_AP); jl("j5", G7_AL); J("jcall g9_live", "jjmp g7d_s")
+        o("g9_ask:                         ; (not of its kind: she asks him to teach her, see G9)")
+        jl("j2", G7_BUF); jl("j7", G9_TBUF); jl("j3", G7_LEN); js("j3", G9_TLEN); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp", "jldi j1, 1"); js("j1", G9_TEACH)
+        gl("j1", JZP); li("j10", G9_ASK); J("jadd j1, j1, j10"); js("j1", G7_AP); J("jldi j1, %d" % len("¿me enseñás a contestar a eso?".encode())); js("j1", G7_AL); J("jldi j1, 2"); js("j1", G7_HINT); J("jjmp g7d_s")
         o("g7d_no:")
         li("j1", int.from_bytes(b"no se", "little")); js("j1", G7_NOSE); gl("j2", JZP); li("j10", G7_NOSE); J("jadd j2, j2, j10"); js("j2", G7_AP); J("jldi j3, 5"); js("j3", G7_AL); J("jldi j1, 2"); js("j1", G7_HINT)
         o("g7d_s:")
@@ -10222,6 +10251,17 @@ def make(g, ST, free):
         J("jldi j0, 1", "jret")
         o("g7h_no:")
         J("jldi j0, 0", "jret")
+        o("g9_live:                        ; j2 his line (j3 bytes), j4 its answer (j5): one more of her repertoire, \"dialogos-vivos\"")
+        js("j2", G8_SB); js("j3", G8_SL); js("j4", G9_TEACH + 8 * 0 + 200); js("j5", G9_TEACH + 208)
+        li("j1", int.from_bytes(b"dialogos", "little")); js("j1", G9_LB); li("j1", int.from_bytes(b"-vivos", "little")); js("j1", G9_LB + 8)
+        gl("j11", JZP); li("j10", G9_LB); J("jadd j11, j11, j10", "jldi j12, 14", "jcall r_open"); ld("j9", "FH"); J("jjn j9, g9l_r")
+        J("jldi j10, 38", "jldi j11, -1", "jldi j12, 0", "jcall r_file")
+        J("jldi j10, 6"); jl("j11", G8_SB); jl("j12", G8_SL); J("jcall r_file")
+        J("jldi j1, 124"); js("j1", G9_CH); J("jldi j10, 6"); gl("j11", JZP); li("j12", G9_CH); J("jadd j11, j11, j12", "jldi j12, 1", "jcall r_file")
+        J("jldi j10, 6"); jl("j11", G9_TEACH + 200); jl("j12", G9_TEACH + 208); J("jcall r_file")
+        J("jldi j1, 10"); js("j1", G9_CH); J("jldi j10, 6"); gl("j11", JZP); li("j12", G9_CH); J("jadd j11, j11, j12", "jldi j12, 1", "jcall r_file", "jldi j10, 7", "jcall r_file")
+        o("g9l_r:")
+        J("jret")
 
         o("gj_piezas:                      ; j1 = a print -> j0 = three bottom pieces of it, sixteen bits each")
         J("jldi j9, 0")
