@@ -1282,7 +1282,7 @@ G10_MB, G10_MN, G10_ML = G10 + 104, G10 + 112, G10 + 120
 # his line is cut at each of its spaces, and when both pieces are questions she knows (the same print as one of hers),
 # she answers both, one after the other. What she knows says where a line is two.
 G11 = G10 + 128
-(G11_B, G11_L, G11_P, G11_I, G11_TL, G11_TR, G11_AB) = (G11 + 8 * i for i in range(7))
+(G11_B, G11_L, G11_P, G11_I, G11_TL, G11_TR, G11_AB, G11_CL) = (G11 + 8 * i for i in range(8))   # G11_CL: what her voice was given
 GJ_SIZE, GJ_SAVE = 576, 112                                   # (the Capitan, 2026-12-10: "ahora 32 cosas". It was made for 16,
                                                               #  the bench's largest: now her rows and her table are made
                                                               #  as she is born, the size K asks. A round's line keeps the
@@ -6156,7 +6156,7 @@ def make(g, ST, free):
         jl("j2", G7_BUF); jl("j3", G7_LEN); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp"); jl("j1", G7_HINT); J("jldi j10, 1", "jsub j10, j1, j10", "jjnz j10, g7s_go")
         J("jadd j10, j7, j4", "jldi j11, 32", "jstb j11, j10, 0", "jldi j10, 1", "jadd j4, j4, j10"); jl("j2", G7_AP); jl("j3", G7_AL); J("jldi j8, 2000", "jcall brg_cp")
         o("g7s_go:")
-        jl("j2", G7_CB); J("jadd j3, j4, j14", "jjmp pna_send")
+        js("j4", G11_CL); jl("j2", G7_CB); J("jadd j3, j4, j14", "jjmp pna_send")
         o("g7s_x:")
         js("j14", G7_HINT); J("jret")
         o("pna_th:")
@@ -6213,7 +6213,11 @@ def make(g, ST, free):
         o("pnd_him:")
         o("  ; (her voice after her school's compass, see G7_HINT: said only if it went where the compass points)")
         jl("j1", G7_HINT); J("jjz j1, pnd_h0"); js("j14", G7_HINT); J("jldi j10, 4", "jsub j10, j1, j10", "jjz j10, pnd_h0"); jl("j10", G9_TEACH); J("jldi j11, 0"); js("j11", G9_TEACH)
-        J("jldi j10, 1", "jsub j10, j1, j10", "jjnz j10, pnd_h0"); da("j2", D_C); gl("j3", T0); J("jcall g7_share", "jjz j0, pnd_r")
+        J("jldi j10, 1", "jsub j10, j1, j10", "jjnz j10, pnd_h0")
+        o("  ; (THE COMPASS, SAID WHOLE: her voice speaks if it goes where he asked or where her school pointed: what she was")
+        o("  ;  given, his line and her school's answer (G7_CB). What her books know of what he asked is hers to say)")
+        jl("j1", G7_AP); js("j1", G8_SB); jl("j1", G7_AL); js("j1", G8_SL); jl("j1", G7_CB); js("j1", G7_AP); jl("j1", G11_CL); js("j1", G7_AL)
+        da("j2", D_C); gl("j3", T0); J("jcall g7_share"); jl("j1", G8_SB); js("j1", G7_AP); jl("j1", G8_SL); js("j1", G7_AL); J("jjz j0, pnd_r")
         o("  ; (HER VOICE CHEWS WHAT HER SCHOOL SAID (the Capitan, 2026-12-12: \"que mastique lo del cubo y le de vida\"): her")
         o("  ;  school's answer first, then what she brings to it from her books; the two are said together)")
         jl("j2", G7_AP); jl("j3", G7_AL); da("j7", D_OUT); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp", "jadd j10, j7, j4", "jldi j11, 32", "jstb j11, j10, 0", "jldi j10, 1", "jadd j4, j4, j10")
