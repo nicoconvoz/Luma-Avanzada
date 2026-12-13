@@ -878,7 +878,7 @@ JZP, JZOK, JZMEAN, JZDEV = 0x1720, 0x1728, 0x1730, 0x1738
 JZ_LB3 = 304                 # the label of "armonia"
 JZ_NW, JZ_WB, JZ_AS = 296, 328, 344   # how many words she ascended, a word being written (sixteen bytes), 1 = this reading ascends
 JZ_G, JZ_GH, JZ_SVM = 272, 280, 288   # the genome being asked, its synapse, what the mutant saved in this reading
-JZ_LB, JZ_LB2, JZ_HD, JZ_LN, JZ_SV, JZ_ROOM = 384, 392, 408, 504, 536, 704 + 384 + 4752 + 464 + 1792 + 64  # (the last ones: her preface, PJ, and its way into her body, PB)
+JZ_LB, JZ_LB2, JZ_HD, JZ_LN, JZ_SV, JZ_ROOM = 384, 392, 408, 504, 536, 704 + 384 + 4752 + 464 + 1792 + 128  # (the last ones: her preface, PJ, and its way into her body, PB)
 # HER PREFACE: SHE MENDS HOW SHE READS, ALONE (the Capitan, 2026-12-09: "quiero que el taller sea ella misma
 # regenerandose y mejorando siempre, con un backup del diff a cuestas"; "se autoregenera y mejora guardando el diff
 # solo de la mejora; si pasa la prueba se vuelve a mejorar y queda guardado en la carpeta de diff de cambios";
@@ -1285,6 +1285,7 @@ G11 = G10 + 128
 (G11_B, G11_L, G11_P, G11_I, G11_TL, G11_TR, G11_AB, G11_CL) = (G11 + 8 * i for i in range(8))   # G11_CL: what her voice was given
 G12 = G11 + 64                     # WHICH BOOK IS ABOUT IT (2026-12-12, see wysg_pzd): counting, the count in this book, where
 (BKC, BKK, BKI, BKB, BKBK, BKBL, BKO) = (G12 + 8 * i for i in range(7))   # it began, the best book, its count and lines, only it
+G7_QN, G7_QS = G12 + 56, G12 + 64  # his lines to her school, counted; the count when her voice was given one (see pnd_him)
 GJ_SIZE, GJ_SAVE = 576, 112                                   # (the Capitan, 2026-12-10: "ahora 32 cosas". It was made for 16,
                                                               #  the bench's largest: now her rows and her table are made
                                                               #  as she is born, the size K asks. A round's line keeps the
@@ -6156,6 +6157,7 @@ def make(g, ST, free):
         dl("j3", D_INL); ds("j3", D_OUTL); da("j2", D_IN); da("j7", D_OUT); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp")
         dl("j6", D_GBLK); J("jjz j6, pna_cs", "jst j14, j6, %d" % LG_RB)
         o("pna_cs:")
+        jl("j1", G7_QN); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", G7_QN)
         jl("j7", G7_BUF); da("j2", D_IN); dl("j3", D_INL); js("j3", G7_LEN); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp", "jcall g7_ask")
         o("pna_cz:")
         J("jldi j10, 0"); ds("j10", D_INL); g["setg"]("CHANGED", 1); J("jret")
@@ -6180,6 +6182,7 @@ def make(g, ST, free):
         jl("j2", G7_BUF); jl("j3", G7_LEN); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp"); jl("j1", G7_HINT); J("jldi j10, 1", "jsub j10, j1, j10", "jjnz j10, g7s_go")
         J("jadd j10, j7, j4", "jldi j11, 32", "jstb j11, j10, 0", "jldi j10, 1", "jadd j4, j4, j10"); jl("j2", G7_AP); jl("j3", G7_AL); J("jldi j8, 2000", "jcall brg_cp")
         o("g7s_go:")
+        jl("j1", G7_QN); js("j1", G7_QS)
         js("j4", G11_CL); jl("j2", G7_CB); J("jadd j3, j4, j14", "jjmp pna_send")
         o("g7s_x:")
         js("j14", G7_HINT); J("jret")
@@ -6235,6 +6238,10 @@ def make(g, ST, free):
         o("pnd_sn:")
         st("j3", "PL8"); st("j2", "PLL"); da("j2", D_C); gl("j3", T0); J("jldi j4, 1", "jcall r_flujo_put"); g["setg"]("CHANGED", 1); J("jjmp pnd_r")
         o("pnd_him:")
+        o("  ; (AN ANSWER LATE IS NOT SAID (the Capitan, 2026-12-12: her voice's answer to the fishes came after he had asked of")
+        o("  ;  the mammals, and was shown as its answer): what her voice says to a line of his that is no longer his last")
+        o("  ;  is not shown)")
+        jl("j1", G7_QN); jl("j11", G7_QS); J("jsub j10, j1, j11", "jjnz j10, pnd_r")
         o("  ; (her voice after her school's compass, see G7_HINT: said only if it went where the compass points)")
         jl("j1", G7_HINT); J("jjz j1, pnd_h0"); js("j14", G7_HINT); J("jldi j10, 4", "jsub j10, j1, j10", "jjz j10, pnd_h0"); jl("j10", G9_TEACH); J("jldi j11, 0"); js("j11", G9_TEACH)
         J("jldi j10, 1", "jsub j10, j1, j10", "jjnz j10, pnd_h0")
