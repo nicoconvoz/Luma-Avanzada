@@ -878,7 +878,7 @@ JZP, JZOK, JZMEAN, JZDEV = 0x1720, 0x1728, 0x1730, 0x1738
 JZ_LB3 = 304                 # the label of "armonia"
 JZ_NW, JZ_WB, JZ_AS = 296, 328, 344   # how many words she ascended, a word being written (sixteen bytes), 1 = this reading ascends
 JZ_G, JZ_GH, JZ_SVM = 272, 280, 288   # the genome being asked, its synapse, what the mutant saved in this reading
-JZ_LB, JZ_LB2, JZ_HD, JZ_LN, JZ_SV, JZ_ROOM = 384, 392, 408, 504, 536, 704 + 384 + 4752 + 464 + 1792  # (the last ones: her preface, PJ, and its way into her body, PB)
+JZ_LB, JZ_LB2, JZ_HD, JZ_LN, JZ_SV, JZ_ROOM = 384, 392, 408, 504, 536, 704 + 384 + 4752 + 464 + 1792 + 64  # (the last ones: her preface, PJ, and its way into her body, PB)
 # HER PREFACE: SHE MENDS HOW SHE READS, ALONE (the Capitan, 2026-12-09: "quiero que el taller sea ella misma
 # regenerandose y mejorando siempre, con un backup del diff a cuestas"; "se autoregenera y mejora guardando el diff
 # solo de la mejora; si pasa la prueba se vuelve a mejorar y queda guardado en la carpeta de diff de cambios";
@@ -1283,6 +1283,8 @@ G10_MB, G10_MN, G10_ML = G10 + 104, G10 + 112, G10 + 120
 # she answers both, one after the other. What she knows says where a line is two.
 G11 = G10 + 128
 (G11_B, G11_L, G11_P, G11_I, G11_TL, G11_TR, G11_AB, G11_CL) = (G11 + 8 * i for i in range(8))   # G11_CL: what her voice was given
+G12 = G11 + 64                     # WHICH BOOK IS ABOUT IT (2026-12-12, see wysg_pzd): counting, the count in this book, where
+(BKC, BKK, BKI, BKB, BKBK, BKBL, BKO) = (G12 + 8 * i for i in range(7))   # it began, the best book, its count and lines, only it
 GJ_SIZE, GJ_SAVE = 576, 112                                   # (the Capitan, 2026-12-10: "ahora 32 cosas". It was made for 16,
                                                               #  the bench's largest: now her rows and her table are made
                                                               #  as she is born, the size K asks. A round's line keeps the
@@ -4867,6 +4869,9 @@ def make(g, ST, free):
         o("dan_ohd:")
         ld("j11", "EXR"); J("jjz j11, dan_ohx"); li("j15", PL_BASE + PL_TMP); J("jadd j11, j11, j15", "jst j2, j11, 48")
         o("dan_ohx:")
+        o("  ; (the second reading, BKO: only the book that is about it, as the Book alone once was)")
+        jl("j1", BKO); J("jjz j1, dan_bk0"); dl("j9", D_LI); jl("j2", BKB); J("jsub j10, j9, j2", "jjnz j10, dan_n", "jjmp dan_obz")
+        o("dan_bk0:")
         o("  ; (THE BOOK, see wysg_pt: her first book, the one whose label is \"libro\" and nothing else. While only it is")
         o("  ; read, every other book is passed over)")
         ld("j11", "EXR"); J("jjz j11, dan_obz"); li("j15", PL_BASE + PL_TMP); J("jadd j11, j11, j15", "jld j1, j11, 80", "jjz j1, dan_obz"); dl("j9", D_LI); J("jld j3, j9, 0")
@@ -4910,6 +4915,7 @@ def make(g, ST, free):
         J("jldi j10, 5"); dl("j11", D_FB); dl("j12", D_FE); J("jcall r_file", "jldi j10, 7", "jcall r_file")
         dl("j1", D_FB); gs("j1", BP); dl("j2", D_FE); J("jadd j1, j1, j2"); gs("j1", BE)
         J("jcall ar_begin                 ; (a book new to her, or changed: its words leave their print as she reads it)")
+        js("j14", BKK); dl("j1", D_ID); js("j1", BKI)
         o("dan_line:")
         ld("j1", "CNB"); J("jldi j10, 2", "jand j10, j1, j10", "jjz j10, dd_nl"); ld("j9", "EXR"); J("jjz j9, dd_nl"); plr("j9")
         J("jst j14, j9, %d" % PL_PVP, "jst j14, j9, %d" % PL_PVX, "jst j14, j9, %d" % PL_PVS, "jst j14, j9, %d" % PL_PVE, "jst j14, j9, %d" % PL_PPS, "jst j14, j9, %d" % PL_PPP)
@@ -5047,7 +5053,11 @@ def make(g, ST, free):
             J("jldi j10, %d" % ch, "jsub j10, j5, j10", "jjz j10, dan_he")
         J("jjmp dan_hq")
         o("dan_he:")
-        J("jldi j10, 2", "jsub j10, j12, j10", "jjn j10, dan_hx", "jsub j4, j9, j3", "jldi j10, 480", "jsub j10, j4, j10", "jjnn j10, dan_hx"); ld("j1", "CNB"); J("jldi j10, 30", "jsub j10, j1, j10", "jjz j10, dan_hC"); ld("j7", "EXR"); ld("j5", "EXN"); J("jldi j10, 10", "jshl j5, j5, j10", "jadd j7, j7, j5", "jst j4, j7, 0", "jst j14, j7, 8", "jldi j5, 0")
+        J("jldi j10, 2", "jsub j10, j12, j10", "jjn j10, dan_hx", "jsub j4, j9, j3", "jldi j10, 480", "jsub j10, j4, j10", "jjnn j10, dan_hx")
+        o("  ; (WHICH BOOK IS ABOUT IT, the first reading, BKC: a sentence about his word is counted in its book, not kept)")
+        jl("j1", BKC); J("jjz j1, dan_hst"); jl("j1", BKK); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", BKK); J("jjmp dan_hx")
+        o("dan_hst:")
+        ld("j1", "CNB"); J("jldi j10, 30", "jsub j10, j1, j10", "jjz j10, dan_hC"); ld("j7", "EXR"); ld("j5", "EXN"); J("jldi j10, 10", "jshl j5, j5, j10", "jadd j7, j7, j5", "jst j4, j7, 0", "jst j14, j7, 8", "jldi j5, 0")
         o("dan_hc:")
         J("jsub j10, j5, j4", "jjnn j10, dan_hd", "jadd j10, j3, j5", "jldb j10, j10, 0", "jadd j11, j7, j5", "jstb j10, j11, 16", "jldi j10, 1", "jadd j5, j5, j10", "jjmp dan_hc")
         o("dan_hd:")
@@ -5179,6 +5189,14 @@ def make(g, ST, free):
         o("dan_free:")
         J("jcall ar_end                   ; (read: its print, and its place in her tree)")
         J("jldi j10, 0                   ; (her reading room is kept: r_bookroom)")
+        o("  ; (THE BOOK THAT IS ABOUT IT (the Capitan, 2026-12-12: \"que conteste el libro que trata del tema\"): a book is about")
+        o("  ;  his word as much as its sentences about it weigh among all its lines; two at least, her rule of the hole (one")
+        o("  ;  is luck, two say it). The one where it weighs most is kept, BKB; equal, the first read stays)")
+        jl("j1", BKC); J("jjz j1, dbk_z"); jl("j1", BKK); J("jldi j10, 2", "jsub j10, j1, j10", "jjn j10, dbk_z"); dl("j2", D_ID); jl("j3", BKI); J("jsub j2, j2, j3", "jjz j2, dbk_z")
+        jl("j4", BKB); J("jjz j4, dbk_set"); jl("j5", BKBL); J("jmul j6, j1, j5"); jl("j7", BKBK); J("jmul j8, j7, j2", "jsub j10, j6, j8", "jjn j10, dbk_z", "jjz j10, dbk_z")
+        o("dbk_set:")
+        js("j1", BKBK); js("j2", BKBL); dl("j9", D_LI); js("j9", BKB)
+        o("dbk_z:")
         o("dan_n:")
         dl("j9", D_LI); J("jld j3, j9, 0", "jldi j10, 7", "jadd j3, j3, j10", "jldi j10, -8", "jand j3, j3, j10", "jldi j10, 8", "jadd j3, j3, j10", "jadd j9, j9, j3"); ds("j9", D_LI); dinc(D_LC); J("jjmp dan_f")
         o("dan_end:")
@@ -6142,6 +6160,12 @@ def make(g, ST, free):
         o("pna_cz:")
         J("jldi j10, 0"); ds("j10", D_INL); g["setg"]("CHANGED", 1); J("jret")
         o("r_g7_show:                      ; her school's answer (G7_AP, G7_AL bytes): her last word, shown, and in \"respuesta\"")
+        o("  ; (HER BOOKS BEFORE HIM (the Capitan, 2026-12-12: \"primero me pregunta, pero si espero un poco mas responde\"): her")
+        o("  ;  school did not know it (G7_HINT 4); while her voice can look in her books, her question to him waits. It is")
+        o("  ;  shown only if her voice brings nothing, see pnd_nada)")
+        jl("j1", G7_HINT); J("jldi j10, 4", "jsub j10, j1, j10", "jjnz j10, g7s_sh"); ld("j1", "PKID"); J("jjz j1, g7s_sh"); ld("j1", "PREADY"); J("jjz j1, g7s_sh")
+        ld("j1", "PBUSY"); J("jjnz j1, g7s_sh"); jl("j7", G7_CB); J("jjz j7, g7s_sh", "jjmp g7s_r")
+        o("g7s_sh:")
         jl("j2", G7_AP); jl("j3", G7_AL); ds("j3", D_OUTL); da("j7", D_OUT); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp")
         dl("j6", D_GBLK); J("jjz j6, g7s_c", "jst j14, j6, %d" % LG_RB)
         o("g7s_c:")
@@ -6206,7 +6230,7 @@ def make(g, ST, free):
         o("  ; into her mind's flow; what she said to him is her last word, shown on the left. Her study used to cover their")
         o("  ; talk within seconds. The same thing again (her thinker had no new line) is nothing new)")
         J("jldi j10, 5"); da("j11", D_C); J("jldi j12, 1000", "jcall r_file"); gs("j13", T0); J("jldi j10, 7", "jcall r_file")
-        gl("j2", T0); J("jjn j2, pnd_r", "jjz j2, pnd_r"); ld("j9", "PTASK"); J("jldi j10, 2", "jsub j10, j9, j10", "jjnz j10, pnd_him")
+        gl("j2", T0); J("jjn j2, pnd_nada", "jjz j2, pnd_nada"); ld("j9", "PTASK"); J("jldi j10, 2", "jsub j10, j9, j10", "jjnz j10, pnd_him")
         da("j1", D_C); J("jld j3, j1, 0"); ld("j4", "PL8"); ld("j5", "PLL"); J("jsub j10, j3, j4", "jjnz j10, pnd_sn", "jsub j10, j2, j5", "jjz j10, pnd_r")
         o("pnd_sn:")
         st("j3", "PL8"); st("j2", "PLL"); da("j2", D_C); gl("j3", T0); J("jldi j4, 1", "jcall r_flujo_put"); g["setg"]("CHANGED", 1); J("jjmp pnd_r")
@@ -6245,6 +6269,11 @@ def make(g, ST, free):
         dl("j6", D_GBLK); J("jjz j6, pnd_c", "jst j14, j6, %d" % LG_RB)
         o("pnd_c:")
         g["setg"]("CHANGED", 1)
+        J("jjmp pnd_r")
+        o("pnd_nada:                       ; (her voice brought nothing: if her school asked, her question to him is shown now)")
+        ld("j9", "PTASK"); J("jldi j10, 2", "jsub j10, j9, j10", "jjz j10, pnd_r"); jl("j1", G7_HINT); J("jldi j10, 4", "jsub j10, j1, j10", "jjnz j10, pnd_r")
+        gl("j1", JZP); li("j10", G9_ASK); J("jadd j1, j1, j10"); js("j1", G7_AP); J("jldi j1, %d" % len("¿me enseñás a contestar a eso?".encode())); js("j1", G7_AL)
+        J("jldi j1, 3"); js("j1", G7_HINT); J("jcall r_g7_show")
         o("pnd_r:")
         o("  ; (what he said while it thought goes now)")
         ld("j3", "PQLEN"); J("jjz j3, pnd_e"); st("j14", "PQLEN"); ld("j2", "PQBUF"); J("jjmp pna_send")
@@ -6887,6 +6916,24 @@ def make(g, ST, free):
         o("wysg_pz:")
         J("jjz j1, wysg_pzd", "jldi j10, 8", "jsub j1, j1, j10", "jadd j11, j7, j1", "jst j14, j11, 0", "jjmp wysg_pz")
         o("wysg_pzd:")
+        o("  ; (THE BOOK THAT IS ABOUT IT ANSWERS (the Capitan, 2026-12-12). Her examples are seven, kept in the order of her")
+        o("  ;  reading: the books read first always answered, whatever they were about (\"que son los peces?\": the Nile of")
+        o("  ;  Exodus). First she reads to count which book is about it (BKC, see dbk_set); then that book alone, as the Book")
+        o("  ;  alone once was, and its sentences are said as they are. No book says it twice: as before, all her books)")
+        js("j14", BKB); js("j14", BKBK); js("j14", BKBL); J("jldi j10, 1"); js("j10", BKC)
+        st("j14", "EXN"); J("jldi j10, 0"); ds("j10", D_MODE); J("jcall r_dlg_answer"); js("j14", BKC); st("j14", "BFOR")
+        jl("j1", BKB); J("jjz j1, wysg_pz1")
+        plr("j7"); li("j1", PL_SIZE)
+        o("wysg_pq:")
+        J("jjz j1, wysg_pqd", "jldi j10, 8", "jsub j1, j1, j10", "jadd j11, j7, j1", "jst j14, j11, 0", "jjmp wysg_pq")
+        o("wysg_pqd:")
+        st("j14", "EXN"); J("jldi j10, 1"); js("j10", BKO); J("jldi j10, 0"); ds("j10", D_MODE); J("jcall r_dlg_answer"); js("j14", BKO); st("j14", "BFOR")
+        ld("j1", "EXN"); J("jjnz j1, wysg_pd")
+        o("wysg_pz1:")
+        plr("j7"); li("j1", PL_SIZE)
+        o("wysg_pr:")
+        J("jjz j1, wysg_prd", "jldi j10, 8", "jsub j1, j1, j10", "jadd j11, j7, j1", "jst j14, j11, 0", "jjmp wysg_pr")
+        o("wysg_prd:")
         st("j14", "EXN"); J("jldi j10, 0"); ds("j10", D_MODE); J("jcall r_dlg_answer"); st("j14", "BFOR")
         o("  ; (SHE LOOKS IN ALL HER BOOKS AS SHE LOOKS IN THE BOOK (the Capitan, 2026-12-02: 'como busca los pasajes del NT,")
         o("  ;  que busque igual en todos los libros'). In the Book this one search is all: the sentences about what he asks,")
