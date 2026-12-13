@@ -19,7 +19,7 @@ SITIO = os.path.join(ap.RAIZ, "sitio")
 ap.SALIDA = os.path.join(SITIO, "p")
 ap.REPO = "https://github.com/nicoconvoz/Luma-Avanzada/blob/master/"
 ap.CRUDO = "https://raw.githubusercontent.com/nicoconvoz/Luma-Avanzada/master/"   # its images live here, not in Janax
-NUEVO = ("documentacion/razar/mapa-charla-por-el-cubo.md", "documentacion/especificacion/15-examen-de-las-seis-escuelas.md", "documentacion/razar/senas-propias.md", "documentacion/razar/datos/examen-seis-escuelas-2026-12-11.md", "documentacion/especificacion/14-juego-escuela-y-notas.md", "documentacion/especificacion/13-automejora.md", "documentacion/razar/automejora-codigo.md", "documentacion/razar/automejora-bitacora.md")
+NUEVO = ("documentacion/release-avanzada-v8.77.md", "documentacion/razar/mapa-charla-por-el-cubo.md", "documentacion/especificacion/15-examen-de-las-seis-escuelas.md", "documentacion/razar/senas-propias.md", "documentacion/razar/datos/examen-seis-escuelas-2026-12-11.md", "documentacion/especificacion/14-juego-escuela-y-notas.md", "documentacion/especificacion/13-automejora.md", "documentacion/razar/automejora-codigo.md", "documentacion/razar/automejora-bitacora.md")
 
 
 DOI, DOI_V = "10.5281/zenodo.25053719", "10.5281/zenodo.25053720"
@@ -32,8 +32,8 @@ def propio(h):
              .replace('">Janax y Razar</a> · <a href="', '">Luma Avanzada</a> · <a href="', 1))
 
 
-ESTABLE = ("8.63", "2026-12-12", "Habla con su cubo.")      # the stable version the front page frames in gold
-DOI_E = "10.5281/zenodo.25140421"                                            # its own DOI, once Zenodo gives it
+ESTABLE = ("8.77", "2026-12-13", "Habla con su cubo, reparada.")      # the stable version the front page frames in gold
+DOI_E = ""                                            # its own DOI, once Zenodo gives it
 
 
 def portada():
@@ -57,8 +57,9 @@ def portada():
          'con la oración tal cual está escrita: a «¿qué es la fotosíntesis?», que no sabía, contestó con su libro de botánica en unos segundos. '
          'Si no lo encuentra, te pregunta cómo se contesta, y lo que le enseñás lo estudia en el momento. Los diálogos se le enseñan como las señas, '
          'por tandas, y encadena lo aprendido: «¿de dónde es tu papá?» → «Nico es de Junín, Mendoza, Argentina.»</p>\n'
-         '<p class="sub">Dicho como es: pocas preguntas en una noche, no un banco; lo que no sabe lo lee dos veces y tarda unos segundos; y lo que su '
-         'cubo aprende de su voz todavía no pasa por su juez: una respuesta mala hubo que corregirla a mano.</p>\n'
+         '<p class="sub"><strong>Reparada:</strong> lo que su cubo aprende de su voz pasa ahora por la regla de su brújula. Se dice y se aprende sólo '
+         'si habla de lo que preguntaste; si no, te pide que le enseñes. Dicho como es: pocas preguntas, no un banco, y lo que no sabe lo lee dos veces '
+         'y tarda unos segundos.</p>\n'
          '<p class="sub"><a href="p/release-avanzada-v%s.html">Notas de la v%s &rarr;</a> · <a href="p/razar/mapa-charla-por-el-cubo.html">El mapa de la charla &rarr;</a> · <a href="p/especificacion/15-examen-de-las-seis-escuelas.html">'
          'El examen de las seis escuelas &rarr;</a> · <a href="%s/blob/master/documentacion/razar/datos/avanzada-v%s.diff">Los cambios (diff) &rarr;</a></p>\n'
          '</div></section>\n'
