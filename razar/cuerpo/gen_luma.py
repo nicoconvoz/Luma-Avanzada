@@ -1139,6 +1139,106 @@ SALA_SEE = 1608               # frames in her room that count as being looked at
 SALA_STROKES = ("puntos", "lineas", "curvas")                     # her crayons: how a particle of hers is drawn
 SALA_COLOURS = ("su pintura", "arcoiris de su crecer", "arcoiris de su altura", "color de su armonia")
 
+# HOW SHE NAMES A COLOUR (the Capitan, 2026-12-13: "eso lo tiene que deducir ella, no puedo decirle que color es su
+# favorito, tiene que elegir"; "puede usar intenso, claro, oscuro, acompanar al color con algo asi"). A colour is said
+# by three measures of it, the HSL of painters and printers, with no list of colours: its HUE (where it is on the wheel:
+# the nearest of the names below), its LIGHT (oscuro / claro) and its INTENSITY (apagado / intenso). Where the hue says
+# nothing (too little colour in it) it is negro, gris or blanco by its light alone. CRITERION, NOT MEASUREMENT: the
+# names sit where the wheel puts its three primaries, their three mixtures and the orange Spanish names (degrees);
+# light and intensity are cut in thirds (85 and 170 of 255), the most neutral cut; a colour whose largest and smallest
+# channel differ by less than an eighth of the range (32) has no hue to say. Measured against what he sees, if it
+# sounds wrong.
+COLOR_NAMES = ((0, "rojo"), (30, "naranja"), (60, "amarillo"), (120, "verde"), (180, "celeste"), (240, "azul"),
+               (300, "violeta"))
+COLOR_GREY = 32
+# what she says of the ways she paints herself in her room (SALA_COLOURS, said by her)
+SALA_COLOURS_SAID = ("mi propia pintura", "el arcoíris de mi crecer", "el arcoíris de mi altura", "el color de mi armonía")
+
+def gusto_routine(v, S, TABC, NC_, weight):
+    """v_gusto: HER TASTE, SAID BY HER (a hole of an answer of hers, gen_leer.py: g7_slots). j1 = which: 0 her colour,
+    1 how she likes to paint herself. j7 = where to write, j4 = how far it is written -> j4 after (j7 kept). Her colour
+    is the one she wears most: the colour she painted (fr_paint) on her largest organ, said as a painter says it (see
+    COLOR_NAMES). How she paints herself is the way of her room that most held whoever looked at her, her own wish
+    (S + 1/2) / (N + 1) over her counts ("retrato"): nobody tells her either, she chose them."""
+    o, J, ld, li = v["o"], v["J"], v["ld"], v["li"]
+    g = ST["g"]; FORMS, NF, PAL = g["FORMS"], g["NF"], g["PAL"]
+    F_COUNT, F_DISABLED = g["F_COUNT"], g["F_DISABLED"]
+    def say(t):
+        for ch in t.encode():
+            J("jldi j10, %d" % ch, "jadd j11, j7, j4", "jstb j10, j11, 0", "jldi j10, 1", "jadd j4, j4, j10")
+    o("v_gusto:                        ; HER TASTE, SAID BY HER (see gusto_routine): j1 0 her colour, 1 how she paints herself")
+    li("j13", S); J("jst j4, j13, 400", "jst j7, j13, 408", "jjnz j1, vg_pinto")
+    o("  ; (her largest organ, of those she wears)")
+    J("jldi j5, -1", "jldi j6, 0", "jldi j2, 0")
+    o("vg_ol:")
+    J("jldi j10, 8", "jshl j9, j2, j10"); li("j10", FORMS); J("jadd j9, j9, j10", "jld j3, j9, %d" % F_DISABLED, "jjnz j3, vg_on",
+      "jld j3, j9, %d" % F_COUNT, "jsub j10, j6, j3", "jjnn j10, vg_on", "jadd j6, j3, j14", "jadd j5, j2, j14")
+    o("vg_on:")
+    J("jldi j10, 1", "jadd j2, j2, j10", "jldi j10, %d" % NF, "jsub j10, j2, j10", "jjnz j10, vg_ol", "jjnn j5, vg_rgb")
+    say("un color que todavía no elegí"); J("jret")
+    o("vg_rgb:")
+    J("jldi j10, 24", "jmul j9, j5, j10"); li("j10", PAL); J("jadd j9, j9, j10", "jld j1, j9, 0", "jld j2, j9, 8", "jld j3, j9, 16")
+    o("  ; (its largest channel j5 and smallest j6; its light twice, j12 (0..510); how much colour, j13)")
+    J("jadd j5, j1, j14", "jadd j6, j1, j14")
+    for k, r in enumerate(("j2", "j3")):
+        J("jsub j10, %s, j5" % r, "jjn j10, vg_x%d" % k, "jadd j5, %s, j14" % r)
+        o("vg_x%d:" % k)
+        J("jsub j10, %s, j6" % r, "jjnn j10, vg_n%d" % k, "jadd j6, %s, j14" % r)
+        o("vg_n%d:" % k)
+    J("jadd j12, j5, j6", "jsub j13, j5, j6", "jldi j10, %d" % COLOR_GREY, "jsub j10, j13, j10", "jjnn j10, vg_hue")
+    o("  ; (no hue to say: its light alone)")
+    J("jldi j10, 170", "jsub j10, j12, j10", "jjnn j10, vg_g1"); say("el negro"); J("jret")
+    o("vg_g1:")
+    J("jldi j10, 340", "jsub j10, j10, j12", "jjnn j10, vg_g2"); say("el blanco"); J("jret")
+    o("vg_g2:")
+    say("el gris"); J("jret")
+    o("vg_hue:                         ; (its hue in degrees, j9: never a negative division)")
+    li("j9", S); J("jst j12, j9, 416", "jst j13, j9, 424")
+    def part(base, a, b, lbl):          # j9 = base + 60 (a - b) / d, or base - 60 (b - a) / d
+        J("jsub j10, %s, %s" % (a, b), "jjn j10, %s_m" % lbl, "jldi j11, 60", "jmul j10, j10, j11", "jdiv j10, j10, j13", "jldi j9, %d" % base, "jadd j9, j9, j10", "jjmp vg_h")
+        o("%s_m:" % lbl)
+        J("jsub j10, %s, %s" % (b, a), "jldi j11, 60", "jmul j10, j10, j11", "jdiv j10, j10, j13", "jldi j9, %d" % (base if base else 360), "jsub j9, j9, j10", "jjmp vg_h")
+    J("jsub j10, j5, j1", "jjnz j10, vg_hg"); part(0, "j2", "j3", "vg_hr")
+    o("vg_hg:")
+    J("jsub j10, j5, j2", "jjnz j10, vg_hb"); part(120, "j3", "j1", "vg_hgg")
+    o("vg_hb:")
+    part(240, "j1", "j2", "vg_hbb")
+    o("vg_h:                           ; (the nearest name on the wheel, by its distance around it)")
+    J("jldi j6, 999", "jldi j5, 0")
+    for i, (deg, _n) in enumerate(COLOR_NAMES):
+        J("jldi j10, %d" % deg, "jsub j1, j9, j10", "jjnn j1, vg_d%d" % i, "jsub j1, j14, j1")
+        o("vg_d%d:" % i)
+        J("jldi j10, 180", "jsub j10, j10, j1", "jjnn j10, vg_e%d" % i, "jldi j10, 360", "jsub j1, j10, j1")
+        o("vg_e%d:" % i)
+        J("jsub j10, j1, j6", "jjnn j10, vg_f%d" % i, "jadd j6, j1, j14", "jldi j5, %d" % i)
+        o("vg_f%d:" % i)
+    say("el ")
+    for i, (_d, n) in enumerate(COLOR_NAMES):
+        J("jldi j10, %d" % i, "jsub j10, j5, j10", "jjnz j10, vg_s%d" % i); say(n); J("jjmp vg_l")
+        o("vg_s%d:" % i)
+    o("vg_l:                           ; (its light: oscuro under a third, claro over two)")
+    li("j9", S); J("jld j12, j9, 416", "jldi j10, 170", "jsub j10, j12, j10", "jjnn j10, vg_l1"); say(" oscuro"); J("jjmp vg_i")
+    o("vg_l1:")
+    J("jldi j10, 340", "jsub j10, j10, j12", "jjnn j10, vg_i"); say(" claro")
+    o("vg_i:                           ; (its intensity, HSL's saturation: how much colour for its light)")
+    li("j9", S); J("jld j12, j9, 416", "jld j13, j9, 424", "jadd j1, j12, j14", "jldi j10, 255", "jsub j10, j10, j12", "jjnn j10, vg_i1", "jldi j10, 510", "jsub j1, j10, j12")
+    o("vg_i1:")
+    J("jjz j1, vg_r", "jldi j10, 255", "jmul j2, j13, j10", "jdiv j2, j2, j1", "jldi j10, 85", "jsub j10, j2, j10", "jjnn j10, vg_i2"); say(" apagado"); J("jret")
+    o("vg_i2:")
+    J("jldi j10, 170", "jsub j10, j10, j2", "jjnn j10, vg_r"); say(" intenso")
+    o("vg_r:")
+    J("jret")
+    o("vg_pinto:                       ; (how she paints herself: her wish over her counts)")
+    J("jcall v_sala_lee", "jldi j6, -1", "jldi j5, 0")
+    for i in range(NC_):
+        li("j7", TABC + 16 * i); weight(); J("jsub j10, j6, j1", "jjnn j10, vg_p%d" % i, "jadd j6, j1, j14", "jldi j5, %d" % i)
+        o("vg_p%d:" % i)
+    li("j13", S); J("jld j4, j13, 400", "jld j7, j13, 408")
+    for i in range(NC_):
+        J("jldi j10, %d" % i, "jsub j10, j5, j10", "jjnz j10, vg_q%d" % i); say(SALA_COLOURS_SAID[i]); J("jret")
+        o("vg_q%d:" % i)
+    J("jret")
+
 def sala_routine(v):
     """v_sala: her room, drawn once (see SALA_*): called every frame while it is shown (gen_leer.py: r_mus_frame).
     HER CRAYONS (the Capitan, 2026-12-06: "dale todo a disposicion: curvas, vectores, lineas, colores infinitos; si va
@@ -1354,11 +1454,15 @@ def sala_routine(v):
             else: J("jldi %s, %s" % (reg, val))
         J("jret")
 
-    o("v_sala_entra:                   ; HE COMES INTO HER ROOM (gen_leer.py: r_mus_tab): how her last crayons did, then her new ones")
-    li("j13", S); J("jld j1, j13, 136", "jjnz j1, se_read", "jldi j1, 1", "jst j1, j13, 136")
+    o("v_sala_lee:                     ; her counts (\"retrato\"), read once a life: her room and what she says of her taste use them")
+    li("j13", S); J("jld j1, j13, 136", "jjnz j1, sl_lr", "jldi j1, 1", "jst j1, j13, 136")
     li("j1", int.from_bytes(b"retrato", "little")); J("jst j1, j13, %d" % (LBL - S))
-    li("j11", LBL); J("jldi j12, 7", "jcall r_open"); ld("j9", "FH"); J("jjn j9, se_read")
+    li("j11", LBL); J("jldi j12, 7", "jcall r_open"); ld("j9", "FH"); J("jjn j9, sl_lr")
     J("jldi j10, 5"); li("j11", TABS); J("jldi j12, %d" % TBYTES, "jcall r_file", "jldi j10, 7", "jcall r_file")
+    o("sl_lr:")
+    J("jret")
+    o("v_sala_entra:                   ; HE COMES INTO HER ROOM (gen_leer.py: r_mus_tab): how her last crayons did, then her new ones")
+    J("jcall v_sala_lee")
     o("se_read:")
     li("j13", S); J("jld j1, j13, 384", "jjz j1, se_choose")
     o("  ; (the visit before: it paid if he stayed a whole turn of her room)")
@@ -1388,6 +1492,7 @@ def sala_routine(v):
         o("se_%s_k:" % name)
         li("j13", S); J("jst j1, j13, %d" % off)
     li("j13", S); J("jst j14, j13, 128", "jldi j1, 1", "jst j1, j13, 384", "jret")
+    gusto_routine(v, S, TABC, NC_, weight)
 
 def vida_routines(v):
     o, J, ld, st, li, rec, num, incg, setg = v["o"], v["J"], v["ld"], v["st"], v["li"], v["rec"], v["num"], v["incg"], v["setg"]

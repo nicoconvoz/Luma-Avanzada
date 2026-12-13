@@ -1286,6 +1286,12 @@ G11 = G10 + 128
 G12 = G11 + 64                     # WHICH BOOK IS ABOUT IT (2026-12-12, see wysg_pzd): counting, the count in this book, where
 (BKC, BKK, BKI, BKB, BKBK, BKBL, BKO) = (G12 + 8 * i for i in range(7))   # it began, the best book, its count and lines, only it
 G7_QN, G7_QS = G12 + 56, G12 + 64  # his lines to her school, counted; the count when her voice was given one (see pnd_him)
+# A HOLE IN AN ANSWER OF HERS (the Capitan, 2026-12-13: "eso lo tiene que deducir ella"): "{color}" or "{pinto}" in
+# an answer is filled as it is said, with what she chose herself (gen_luma.py: v_gusto). The answer she keeps is
+# the one with its hole: tomorrow it says what she chooses tomorrow. G12_SL: where she was reading it.
+G12_SL = G12 + 72
+SLOTS = ("color", "pinto")
+assert G12_SL + 8 <= JZ_ROOM
 GJ_SIZE, GJ_SAVE = 576, 112                                   # (the Capitan, 2026-12-10: "ahora 32 cosas". It was made for 16,
                                                               #  the bench's largest: now her rows and her table are made
                                                               #  as she is born, the size K asks. A round's line keeps the
@@ -6161,7 +6167,33 @@ def make(g, ST, free):
         jl("j7", G7_BUF); da("j2", D_IN); dl("j3", D_INL); js("j3", G7_LEN); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp", "jcall g7_ask")
         o("pna_cz:")
         J("jldi j10, 0"); ds("j10", D_INL); g["setg"]("CHANGED", 1); J("jret")
+        o("g7_slots:                       ; HER ANSWER'S HOLES (see G12_SL): G7_AP, G7_AL -> the same, each hole said by her")
+        jl("j2", G7_AP); jl("j3", G7_AL); J("jjz j3, gsl_r", "jldi j5, 0", "jldi j1, 0")
+        o("gsl_c:")
+        J("jsub j10, j5, j3", "jjnn j10, gsl_cd", "jadd j10, j2, j5", "jldb j10, j10, 0", "jldi j11, 123", "jsub j10, j10, j11", "jjnz j10, gsl_cn", "jldi j10, 1", "jadd j1, j1, j10")
+        o("gsl_cn:")
+        J("jldi j10, 1", "jadd j5, j5, j10", "jjmp gsl_c")
+        o("gsl_cd:")
+        o("  ; (a room for the answer said: each hole may grow to 64 bytes)")
+        J("jjz j1, gsl_r", "jldi j10, 64", "jmul j1, j1, j10", "jadd j1, j1, j3", "jcall r_alloc", "jadd j7, j0, j14", "jldi j4, 0", "jldi j5, 0")
+        o("gsl_l:")
+        jl("j2", G7_AP); jl("j3", G7_AL); J("jsub j10, j5, j3", "jjnn j10, gsl_e", "jadd j10, j2, j5", "jldb j1, j10, 0", "jldi j11, 123", "jsub j11, j1, j11", "jjz j11, gsl_b")
+        o("gsl_p:")
+        J("jadd j11, j7, j4", "jstb j1, j11, 0", "jldi j10, 1", "jadd j4, j4, j10", "jadd j5, j5, j10", "jjmp gsl_l")
+        o("gsl_b:")
+        for si, nm in enumerate(SLOTS):
+            J("jldi j10, %d" % (len(nm) + 2), "jadd j10, j5, j10", "jsub j10, j3, j10", "jjn j10, gsl_n%d" % si)
+            for k, ch in enumerate(nm.encode() + b"}"):
+                J("jadd j10, j2, j5", "jldb j11, j10, %d" % (k + 1), "jldi j10, %d" % ch, "jsub j11, j11, j10", "jjnz j11, gsl_n%d" % si)
+            js("j5", G12_SL); J("jldi j1, %d" % si, "jcall v_gusto"); jl("j5", G12_SL); J("jldi j10, %d" % (len(nm) + 2), "jadd j5, j5, j10", "jjmp gsl_l")
+            o("gsl_n%d:" % si)
+        J("jldi j1, 123", "jjmp gsl_p")
+        o("gsl_e:")
+        js("j7", G7_AP); js("j4", G7_AL)
+        o("gsl_r:")
+        J("jret")
         o("r_g7_show:                      ; her school's answer (G7_AP, G7_AL bytes): her last word, shown, and in \"respuesta\"")
+        J("jcall g7_slots                 ; (its holes filled with what she chose, see G12_SL)")
         o("  ; (HER BOOKS BEFORE HIM (the Capitan, 2026-12-12: \"primero me pregunta, pero si espero un poco mas responde\"): her")
         o("  ;  school did not know it (G7_HINT 4); while her voice can look in her books, her question to him waits. It is")
         o("  ;  shown only if her voice brings nothing, see pnd_nada)")

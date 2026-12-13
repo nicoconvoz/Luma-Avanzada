@@ -14,3 +14,6 @@ Te felicito.|Muchas gracias, me pone muy contenta.
 Disculpá la demora.|No te preocupes, te estaba esperando.
 ¿Cómo te fue hoy?|Me fue bien: aprendí cosas nuevas.
 Feliz cumpleaños.|Gracias. Cada día que aprendo es como un cumpleaños.
+¿Cuál es tu color favorito?|Mi color favorito es {color}, el que más llevo puesto. Me gusta pintarme con {pinto}.
+¿Qué color te gusta?|Me gusta {color}. Es el que más llevo puesto.
+¿Cómo te gusta pintarte?|Me gusta pintarme con {pinto}.
