@@ -47,7 +47,6 @@ def portada():
     c = (paisaje + '\n<header><div class="wrap">\n<div class="kicker">El laboratorio · sobre Janax y Razar</div>\n<h1>Luma Avanzada</h1>\n'
          '<p class="lead">Un razonamiento artificial sin redes neuronales que se cambia a sí mismo mientras vive: cómo lee, qué recuerda, con qué '
          'teje, el tamaño de su escuela y hasta su propio código máquina.</p>\n'
-         '<div class="audio"><div class="kicker">Escuchala: Luma Avanzada, en audio</div><audio controls preload="none" src="luma-avanzada.mp3" style="width:100%%;max-width:640px"><a href="luma-avanzada.mp3">Descargar el audio (mp3)</a></audio></div>\n'
          '<div class="buttons"><a class="btn solid" href="%s/releases/tag/avanzada-v%s">Descargar a Luma, completa</a>'
          '<a class="btn" href="p/especificacion/16-charla-por-el-cubo.html">Lo nuevo, para ingenieros</a><a class="btn" href="p/razar/senas-propias.html">Nuestras señas</a>'
          '<a class="btn" href="p/index.html">Toda la documentación</a><a class="btn" href="%s">El código</a></div>\n</div></header>\n'
@@ -116,7 +115,6 @@ def main():
     ap.escribir(os.path.join(SITIO, "index.html"), portada())
     ap.escribir(os.path.join(SITIO, ".nojekyll"), "")
     shutil.copy(os.path.join(ap.RAIZ, "docs", "idioma.js"), os.path.join(SITIO, "idioma.js"))
-    shutil.copy(os.path.join(ap.RAIZ, "documentacion", "medios", "luma-avanzada.mp3"), os.path.join(SITIO, "luma-avanzada.mp3"))
     print("%d páginas en %s" % (len(hechas) + 2, SITIO))
 
 
