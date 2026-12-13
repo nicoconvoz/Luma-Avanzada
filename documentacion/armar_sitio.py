@@ -19,7 +19,7 @@ SITIO = os.path.join(ap.RAIZ, "sitio")
 ap.SALIDA = os.path.join(SITIO, "p")
 ap.REPO = "https://github.com/nicoconvoz/Luma-Avanzada/blob/master/"
 ap.CRUDO = "https://raw.githubusercontent.com/nicoconvoz/Luma-Avanzada/master/"   # its images live here, not in Janax
-NUEVO = ("documentacion/release-avanzada-v8.77.md", "documentacion/razar/mapa-charla-por-el-cubo.md", "documentacion/especificacion/15-examen-de-las-seis-escuelas.md", "documentacion/razar/senas-propias.md", "documentacion/razar/datos/examen-seis-escuelas-2026-12-11.md", "documentacion/especificacion/14-juego-escuela-y-notas.md", "documentacion/especificacion/13-automejora.md", "documentacion/razar/automejora-codigo.md", "documentacion/razar/automejora-bitacora.md")
+NUEVO = ("documentacion/release-avanzada-v8.77.md", "documentacion/especificacion/16-charla-por-el-cubo.md", "documentacion/razar/mapa-charla-por-el-cubo.md", "documentacion/especificacion/15-examen-de-las-seis-escuelas.md", "documentacion/razar/senas-propias.md", "documentacion/razar/datos/examen-seis-escuelas-2026-12-11.md", "documentacion/especificacion/14-juego-escuela-y-notas.md", "documentacion/especificacion/13-automejora.md", "documentacion/razar/automejora-codigo.md", "documentacion/razar/automejora-bitacora.md")
 
 
 DOI, DOI_V = "10.5281/zenodo.25053719", "10.5281/zenodo.25053720"
@@ -48,7 +48,7 @@ def portada():
          '<p class="lead">Un razonamiento artificial sin redes neuronales que se cambia a sí mismo mientras vive: cómo lee, qué recuerda, con qué '
          'teje, el tamaño de su escuela y hasta su propio código máquina.</p>\n'
          '<div class="buttons"><a class="btn solid" href="%s/releases/tag/avanzada-v%s">Descargar a Luma, completa</a>'
-         '<a class="btn" href="p/razar/mapa-charla-por-el-cubo.html">Lo nuevo, para ingenieros</a><a class="btn" href="p/razar/senas-propias.html">Nuestras señas</a>'
+         '<a class="btn" href="p/especificacion/16-charla-por-el-cubo.html">Lo nuevo, para ingenieros</a><a class="btn" href="p/razar/senas-propias.html">Nuestras señas</a>'
          '<a class="btn" href="p/index.html">Toda la documentación</a><a class="btn" href="%s">El código</a></div>\n</div></header>\n'
          '<section class="estable"><div class="wrap">\n<div class="sello">★ Versión estable de Luma Avanzada</div>\n'
          '<div class="kicker">%s · v%s%s</div>\n<h2>%s</h2>\n'

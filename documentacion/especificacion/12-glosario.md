@@ -22,6 +22,10 @@ Cada término enlaza a la sección que lo define; el orden es alfabético (sin t
 
 **asociación (pedido 27)** — Dos cabinas de una familia se nombran mutuamente con una palabra Venn; al nacer el próximo hijo, Venn elige qué cajas de ambos carteles recibe. [definido en capítulo 05, §11.6](05-nucleo-pantalla-teclado-vigia.md#116-protocolo-de-asociación-pedido-27)
 
+**automejora** — Luma se cambia a sí misma mientras vive: antes de una lectura sortea una palabra suya y una de cinco jugadas (0 a su lectora, 1 a su cuerpo, 2 a su pensadora, 3 sacar una, 4 a su código); cada pensamiento leído suma dos señales menos la media de su vida, y la vara decide si queda o se deshace. Sólo en Luma Avanzada. [definido en capítulo 13, §2](13-automejora.md#21-qué-es)
+
+**ayuda mutua (pnd_h0, pnd_hj)** — Cuando la escuela no sabía una línea (`G7_HINT = 4`), lo que trae la voz se dice y la escuela lo aprende en el acto como si él lo hubiera enseñado (`g9_live`), con `G9_REPL = 1`: si su línea siguiente no es pregunta, reemplaza lo aprendido. Desde la v8.77 pasa antes por el juez de lo aprendido. [definido en capítulo 16, §10.2](16-charla-por-el-cubo.md#102-la-voz-después-de-la-escuela-pnd_him)
+
 **ayudante** — Cabina interna del núcleo (P_HELPER = 1, P_ID = −1) que ejecuta el planificador; no puede usar la ventanilla. [definido en capítulo 03, §5.4](03-nucleo-arranque-memoria-procesos.md#54-ayudante-del-núcleo)
 
 ## B
@@ -37,6 +41,8 @@ Cada término enlaza a la sección que lo define; el orden es alfabético (sin t
 **bloque libre (B = ST["free"])** — Región de 64 KB con el estado de libertad, lectura, conversación y los datos iniciales de la lectora; una parte se guarda en el archivo libre. [definido en capítulo 08, §2.6.1](08-luma-cuerpo-procesos-y-casa.md#261-bloque-libre-b--stfree)
 
 **bolita** — Prioridad de una cabina en 65536avos (P_PRIO): la fracción de su tiempo dedicada a trabajo real. Vale 64881 por omisión y el pedido 20 la recorta a la bolita con que nació. [definido en capítulo 03, §12.1](03-nucleo-arranque-memoria-procesos.md#121-bolita-20)
+
+**brújula (g7_share)** — Lo que la voz trae después de que la escuela contestó (`G7_HINT = 1`) se dice, junto a la respuesta de la escuela, sólo si contiene una palabra de 4 bytes o más, no de la mitad, de lo que se le dio a la voz (su línea y la respuesta de la escuela); si no, no se dice nada. [definido en capítulo 16, §10.4](16-charla-por-el-cubo.md#104-la-brújula-g7_share)
 
 ## C
 
@@ -94,6 +100,8 @@ Cada término enlaza a la sección que lo define; el orden es alfabético (sin t
 
 **cf** — Tabla de 30 × 31 qwords con las confusiones del cubo que escribe voluntad_oraciones; memoria_pares la usa como temblor. [definido en capítulo 07, §5.6](07-razar-cardumen-canto-hilos.md#56-el-archivo-cf)
 
+**charla por el cubo (G7)** — Desde la v8.63, con el juego de preguntas cargado (`G7_ANS ≠ 0`) y la escuela de esta vida lista (`G7_RDY = 1`), `r_pens_ask` lleva la línea a `g7_ask`: la huella de tres palabras de la línea (`g7_print`) se oye en una ronda de la prueba 5, fase 4, sin aprender; `g7_done` acepta la conjetura, la toma por su clase (dos partes compartidas que no son de la mitad), la parte en dos preguntas (`g11_two`), la encadena (`g10_chain`) o pide que le enseñen o la corrijan. La voz recibe después la línea como brújula. [definido en capítulo 16, §3](16-charla-por-el-cubo.md#3-el-turno-completo)
+
 **charla-libros (archivo)** — Archivo de la conversación al que va cada enunciado cuando su árbol tiene activa la charla con libros (SF_ON) y no es un saludo; mismo formato de línea que dialogo. [definido en capítulo 08, §8.6.1](08-luma-cuerpo-procesos-y-casa.md#861-dialogo-me-comi-charla-libros)
 
 **clave** — Handle del anfitrión de una caja que tiene una cabina (RE_KEY). [definido en capítulo 03, §1](03-nucleo-arranque-memoria-procesos.md#1-convenciones-y-términos)
@@ -126,7 +134,7 @@ Cada término enlaza a la sección que lo define; el orden es alfabético (sin t
 
 **criatura** — Cuerpo de partículas que camina sobre un toro de 320 × 200 con su marcha; aprende piezas por MDL al tocarse y sueña melodías. En Luma no se dibuja: sus registros caen como lluvia. [definido en capítulo 10, §10.12.1](10-luma-pantalla-lluvia-y-organos-vivos.md#10121-qué-simula)
 
-**cubo (la escuela) / ola / armonía** — Cubo de n³ piezas con pesos hacia 6 vecinos. Cada saludo inicia una ola; una pieza despierta con suma ≥ 100 y armonía (2·direcciones que empujaron ≤ vecinos). [definido en capítulo 07, §4.1](07-razar-cardumen-canto-hilos.md#41-modelo-común)
+**cubo (la escuela) / ola / armonía** — Cubo de n³ piezas con pesos hacia 6 vecinos. Cada saludo inicia una ola; una pieza despierta con suma ≥ 100 y armonía (2·direcciones que empujaron ≤ vecinos). [definido en capítulo 07, §4.1](07-razar-cardumen-canto-hilos.md#41-modelo-común). En Luma Avanzada, su escuela es `cardumen_cubo.jsm`, hija del cuerpo en cada vida, que alimenta sólo por donde pasa la melodía y contesta un bit por nota ([capítulo 14, §6](14-juego-escuela-y-notas.md#6-la-escuela-por-dentro-cardumen_cubojsm)); desde la v8.63 es también la que contesta la charla: cada línea se le dice por tres de sus palabras en una ronda sin aprender ([capítulo 16, §7.4](16-charla-por-el-cubo.md#74-la-ronda)). Lo aprendido no vive en sus pesos sino en la memoria de ella: la escuela nace nueva en cada vida ([capítulo 16, §2.1](16-charla-por-el-cubo.md#21-decisiones-de-diseño-que-el-código-implementa)).
 
 ## D
 
@@ -149,6 +157,10 @@ Cada término enlaza a la sección que lo define; el orden es alfabético (sin t
 **despertando** — Estado del pensador mientras PKID ≠ 0 y PREADY = 0: el título avisa que no le escriban y los caracteres se descartan; la palabra 5 pone PREADY = 1. [definido en capítulo 10, §10.6.4](10-luma-pantalla-lluvia-y-organos-vivos.md#1064-despertar-del-pensador)
 
 **dialogo (archivo)** — Archivo de la conversación, siempre anexado por r_dlg_write: una línea por enunciado con prefijo según quién habla (`vos: `, `luma: `, `luma (une): `, `luma (cita): `, `libro: `). Recibe lo que no va a me-comi ni a charla-libros. [definido en capítulo 08, §8.6.1](08-luma-cuerpo-procesos-y-casa.md#861-dialogo-me-comi-charla-libros)
+
+**dialogos, dialogos-r, dialogos-c, dialogos-vivos (archivos)** — El repertorio de la charla por el cubo: `dialogos`, las huellas de frase de cada pregunta (8 bytes) y de cada nunca practicada con su cosa (16 bytes); `dialogos-r`, las respuestas en texto, una por línea; `dialogos-c`, la huella del contexto de cada pregunta; `dialogos-vivos`, lo que aprendió en la vida, anexado por `g9_live` (`=` al principio marca una corrección). Los escriben `dialogos_juego.py` y `estudio_dialogos.py` al nacer. [definido en capítulo 16, §5](16-charla-por-el-cubo.md#5-archivos-de-la-casa)
+
+**dichas tal cual (CNB = 5)** — Desde la v8.63, las oraciones que la voz halla en sus libros sobre lo preguntado (las del libro del tema, o las de todos si no lo hay) se dicen tal como están escritas (`wysg_pd` entra en `r_canto` con `CNB = 5`, memoria cercana): la primera no dicha, y cuando ya dijo todas, una al azar. Con `CNB = 3` se tejían con el canto; ese camino sigue emitido sin llamador. [definido en capítulo 16, §11.5](16-charla-por-el-cubo.md#115-dichas-tal-cual-wysg_pd)
 
 **diferencia** — Par no ordenado de llenados de un pulso, con su piso y, en el piso 3, si dio vuelta. Tiene clase: gemelos, interruptores, asociados o puertas. [definido en capítulo 06, §6.4](06-razar-lectura-y-organos.md#64-pulso-y-diferencia)
 
@@ -190,6 +202,8 @@ Cada término enlaza a la sección que lo define; el orden es alfabético (sin t
 
 **examen (ev_exam)** — Aprende de los renglones de aprendizaje y golpea sobre ellos mismos. La nota (EVS), en bits enteros, mide lo ganado contra el ciego menos el costo de las piezas. [definido en capítulo 06, §9.1](06-razar-lectura-y-organos.md#91-ev_exam)
 
+**examen de las seis escuelas** — El examen que Luma rindió el 2026-12-11 (v8.61): aprender 54 señas de 8 × 8 con su escuela de lado 100 y acertar después 216 seguidas en seis formas de su cubo (otra semilla y recableado disperso, jerárquico, circular, modular y caótico). Acertó 216 de 216 en las seis. [definido en capítulo 15, §2](15-examen-de-las-seis-escuelas.md#2-qué-es-el-examen)
+
 ## F
 
 **familia** — De una cabina X: su padre, uno de sus hijos o un hermano (mismo P_PARENT), que no sea X y no haya terminado. [definido en capítulo 04, §1](04-nucleo-abi-de-pedidos.md#1-definiciones-y-notación)
@@ -215,6 +229,8 @@ Cada término enlaza a la sección que lo define; el orden es alfabético (sin t
 **forma viva** — Una de las NF = 8 recetas que crecen como partículas con resortes dentro de su habitación de 40 × 50 celdas, mutan y son juzgadas. [definido en capítulo 10, §10.8.1](10-luma-pantalla-lluvia-y-organos-vivos.md#1081-población-y-registro-de-forma)
 
 ## G
+
+**G7_HINT** — Qué hacer con lo que traiga la voz después de la escuela: 0 nada pendiente (se dice tal cual); 1 la escuela contestó (se dice sólo si pasa la brújula); 2 la escuela no supo, `no se` (se dice tal cual); 3 ella pidió algo o repite lo enseñado (la voz no participa); 4 no sabe y preguntó `¿me enseñás a contestar a eso?` (si la voz está libre, la pregunta espera; lo que trae pasa por el juez de lo aprendido). [definido en capítulo 16, §4.2](16-charla-por-el-cubo.md#42-valores-de-g7_hint)
 
 **ganchos (COMER, LUMA)** — Espacios de nombres que gen_comer.py y gen_luma.py inyectan en gen_formas.py (layout, more_vars, init, routines) para componer luma.jsm desde un único esqueleto. [definido en capítulo 08, §2.2](08-luma-cuerpo-procesos-y-casa.md#22-orden-de-ejecución-mecanismo-de-ganchos)
 
@@ -286,11 +302,19 @@ Cada término enlaza a la sección que lo define; el orden es alfabético (sin t
 
 **jueces externos** — Programas Python que Razar nunca lee; miden desde afuera los archivos de la casa contra bancos que Razar no vio. [definido en capítulo 07, §7](07-razar-cardumen-canto-hilos.md#7-jueces-externos-razarjueces)
 
+**juego de Lewis (GJ)** — Juego de señales que Luma juega contra su propia escuela (bloque `GJ` de la sala del juez): elige una cosa, la nombra con piezas del piso, la escuela la canta, Luma lee la melodía, adivina y aprende de su tabla de lo oído; la regla de cada ronda es la de `razar/cardumen/lazo.pl` con `lee=ritmo`. Su modo 4 son las señas; su modo 5, el juego de preguntas de la charla. [definido en capítulo 14, §2](14-juego-escuela-y-notas.md#2-qué-es) y [§7](14-juego-escuela-y-notas.md#7-el-juego-gj)
+
+**juego de preguntas (prueba 5, modo 5)** — El juego de Lewis con el repertorio de la charla: cada pregunta es una cosa dicha por tres de sus palabras (`G6`); se estudia por tandas, con una vuelta perfecta como llegada, y después se preguntan las nunca practicadas sin aprender. Al terminar en esta vida, `G7_RDY ← 1` y la escuela contesta la charla. [definido en capítulo 16, §6](16-charla-por-el-cubo.md#6-al-nacer-el-repertorio-y-la-escuela-lista)
+
 **juez de armonía** — Asigna a cada diferencia los bits ahorrados en 2^-16 de bit: g·n menos el costo del nombre, lg16(U)·P/2. [definido en capítulo 06, §7](06-razar-lectura-y-organos.md#7-el-juez-de-armonía)
 
 **juez de la marcha (DL)** — Longitud de descripción en bits de un modelo de K motivos sobre L miembros, con códigos gamma y zigzag. [definido en capítulo 10, §10.12.4](10-luma-pantalla-lluvia-y-organos-vivos.md#10124-juez-de-la-marcha)
 
 **juez de las formas** — Valor L(C − M) − n·3907 milésimas de bit por forma. Un candidato gana si el total de la población con él más TIEOK supera el TOTAL vigente; si pierde, queda un motivo (no-better, crowds, not-new, longer). [definido en capítulo 10, §10.8.4](10-luma-pantalla-lluvia-y-organos-vivos.md#1084-juez)
+
+**juez de lo aprendido (g9_judge)** — Desde la v8.77: lo que trae la voz cuando la escuela no sabía (`G7_HINT = 4`) se dice y se aprende sólo si contiene una palabra de 4 letras o más de la línea de él que no es de la mitad (`dh_wl < HF_T`), comparadas por sus letras base; si no, se pregunta `¿me enseñás a contestar a eso?`. Es la regla de la brújula aplicada a la ayuda mutua; no distingue lo verdadero de lo falso. [definido en capítulo 16, §10.5](16-charla-por-el-cubo.md#105-el-juez-de-lo-aprendido-g9_judge)
+
+**jugada (automejora)** — Uno de los cinco cambios que la automejora prueba sobre sí misma (`PW_P` 0 a 4). Entra de una; mientras se mira (`PJ_B ≠ 0`) no se elige otra; queda si alguna señal cruza la vara por encima y ninguna por debajo; si cruza por debajo se deshace (en las jugadas 0 a 2, `pj_back`: la palabra queda marcada como anticuerpo y no se vuelve a sortear). La jugada 4 cruza el puente de código. [definido en capítulo 13, §2.3](13-automejora.md#23-ciclo-de-una-jugada) y [§8](13-automejora.md#8-cada-jugada-entrada-permanencia-y-reversión)
 
 ## L
 
@@ -307,6 +331,8 @@ Cada término enlaza a la sección que lo define; el orden es alfabético (sin t
 **libro de identidad (libro-identidad)** — Libro que nace con la regla del autor sobre los nombres y al que ella le anexa un renglón cada vez que la nombran, acepta otro nombre o prefiere el suyo. No va en la casa pública: cada Luma escribe el suyo. [definido en capítulo 08, §8.5.2](08-luma-cuerpo-procesos-y-casa.md#852-nombre)
 
 **libro del disco** — Archivo libro-disco-H (H de 16 dígitos hexadecimales): huella FNV-1a del contenido (8 bytes LE), tamaño (8 bytes LE) y ruta del anfitrión. El texto no se copia. [definido en capítulo 08, §8.8.17](08-luma-cuerpo-procesos-y-casa.md#8817-libro-disco-16-hex-elibro-disco-16-hex)
+
+**libro del tema (BKB)** — Desde la v8.63, el libro que la voz elige para contestar lo que la escuela no sabe: en una primera lectura (`BKC = 1`) cuenta en cada libro sus oraciones sobre la palabra y se queda con el de mayor proporción de esas oraciones sobre sus líneas, con dos como mínimo (regla del hueco; criterio, no medición); en la segunda (`BKO = 1`) lee sólo ese libro y guarda hasta seis oraciones, que se dicen tal cual. Sin libro del tema, o si no guardó ninguna, lee todos sus libros. [definido en capítulo 16, §11](16-charla-por-el-cubo.md#11-el-libro-del-tema-en-la-voz)
 
 **línea (de una cabina)** — La cabina y toda su descendencia; cuando la cabina termina, su línea termina con código 9, salvo en los hijos del núcleo. [definido en capítulo 03, §9.5](03-nucleo-arranque-memoria-procesos.md#95-fin-de-una-línea-line_end)
 
@@ -350,7 +376,7 @@ Cada término enlaza a la sección que lo define; el orden es alfabético (sin t
 
 **mirada / ojo** — Valor de la palabra que el ojo ve en la ventana (j10 posición, j11 nítido o borroso), pasado por las lentes. [definido en capítulo 06, §10.4](06-razar-lectura-y-organos.md#104-la-mirada-og_look)
 
-**la mitad** — Las palabras más dichas que juntas cubren la mitad de lo dicho; el umbral sale del libro, no hay cantidad fija. En Luma, HF_T es el mayor c con 2·masa(c) ≥ masa(1). [definido en capítulo 07, §1.5](07-razar-cardumen-canto-hilos.md#15-la-mitad)
+**la mitad** — Las palabras más dichas que juntas cubren la mitad de lo dicho; el umbral sale del libro, no hay cantidad fija. En Luma, HF_T es el mayor c con 2·masa(c) ≥ masa(1). [definido en capítulo 07, §1.5](07-razar-cardumen-canto-hilos.md#15-la-mitad) En la charla por el cubo, la mitad de su repertorio es el archivo `mitad` (piezas de 16 bits de las palabras más dichas de sus `elibro-*`, `charla-libros` y `dialogo` hasta cubrir la mitad del total), que `mitad_dialogos.py` escribe sólo si no existe; si falta, ninguna pieza cuenta como de la mitad en `g10_hf` y `parts_shared` compara todas ([capítulo 16, §5.8](16-charla-por-el-cubo.md#58-mitad), [§8.1](16-charla-por-el-cubo.md#81-partes-compartidas-y-la-mitad)).
 
 **modo fondo (JANAX_VENTANA_FONDO)** — La ventana nace visible al fondo del orden Z, sin tomar el foco. El lanzador lo activa después del primer nacimiento. [definido en capítulo 05, §5.4](05-nucleo-pantalla-teclado-vigia.md#54-mostrar-y-modo-fondo)
 
@@ -363,6 +389,8 @@ Cada término enlaza a la sección que lo define; el orden es alfabético (sin t
 **motor de ejecución** — Forma de ejecutar las palabras: 0 intérprete, 1 rutinas (tabla) o 2 traductor (código nativo), elegida con JANAX_MOTOR. [definido en capítulo 03, §5.3](03-nucleo-arranque-memoria-procesos.md#53-motores-de-ejecución)
 
 **motor de selección de líneas (r_dlg_answer)** — Recorre sus libros y elige la línea de mayor D_CNT × peso del libro respecto de D_WORDS. [definido en capítulo 09, §8](09-luma-conversacion-y-respuesta.md#8-el-motor-de-selección-de-líneas-r_dlg_answer)
+
+**muñecas rusas (LIM)** — La escuela nace del lado más grande y sólo está abierto un cubo interior (piezas con `x`, `y`, `z` < `LIM`); las muñecas comparten el piso y la esquina de origen, una pieza cerrada es como una fuera del borde, y la orden 8 abre más sin volver a nacer ni perder lo aprendido. No hay orden que la cierre. [definido en capítulo 14, §6.7](14-juego-escuela-y-notas.md#67-muñecas-rusas)
 
 ## N
 
@@ -379,6 +407,8 @@ Cada término enlaza a la sección que lo define; el orden es alfabético (sin t
 **nombre propuesto** — Tocando su nombre, se le propone otro; decide ella con la misma voluntad con la que contesta. Si acepta, conserva su sello y su suerte; si no, dice PREFIERO MI NOMBRE. A lo sumo 50 letras (NM_LETRAS). [definido en capítulo 10, §10.6.3](10-luma-pantalla-lluvia-y-organos-vivos.md#1063-nombre)
 
 **nombres prestados (r_names_out)** — Quita de la respuesta las palabras de su nombre y los nombres propios entre comas. [definido en capítulo 09, §16.3](09-luma-conversacion-y-respuesta.md#163-nombres-prestados-r_names_out)
+
+**notas con su largo (MU_FRAMES, r_mus_notes)** — El paso de la melodía dura un cuadro (`MU_FRAMES = 1`) y una nota suena hasta que empieza la siguiente: empieza cuando su pieza despierta y no lo estaba en el paso anterior, y la primera que empieza en un paso suelta las que sonaban. Los largos son el ritmo que la melodía ya traía. [definido en capítulo 14, §9](14-juego-escuela-y-notas.md#9-las-notas-con-su-largo)
 
 **nube** — Archivo o bloque de memoria en formato .nube versión 3; el núcleo dibuja sólo su primer nivel. [definido en capítulo 05, §4.1](05-nucleo-pantalla-teclado-vigia.md#41-formato-nube-versión-3-lo-que-lee-el-núcleo)
 
@@ -430,7 +460,7 @@ Cada término enlaza a la sección que lo define; el orden es alfabético (sin t
 
 **pasada** — Recorrido completo de una fuente por el ensamblador. PDP hace exactamente dos por fuente y no itera. [definido en capítulo 02, §13](02-ensamblador-pdp-y-construccion.md#13-pasadas-y-resolución-de-saltos)
 
-**paso / paréntesis (encadena)** — Paso: clase de preguntas en la que cambia exactamente un lugar además de la entidad. Paréntesis: cabeza y final que delimitan una pregunta compuesta. [definido en capítulo 07, §6](07-razar-cardumen-canto-hilos.md#6-encadenajsm)
+**paso / paréntesis (encadena)** — Paso: clase de preguntas en la que cambia exactamente un lugar además de la entidad. Paréntesis: cabeza y final que delimitan una pregunta compuesta. [definido en capítulo 07, §6](07-razar-cardumen-canto-hilos.md#6-encadenajsm) En la charla por el cubo, `pasos_dialogos.py` aplica esa regla al repertorio y escribe `pasos` ({palabra antes de la entidad, entidad, respuesta}); `g10_chain` reemplaza en la huella de la línea la entidad por la respuesta de un paso y busca la pregunta que comparte con ella dos partes o más ([capítulo 16, §5.7](16-charla-por-el-cubo.md#57-pasos), [§8.4](16-charla-por-el-cubo.md#84-encadenar-g10_chain)).
 
 **paso sigue** — Único paso de una conversación: busca lo que sigue en la charla, luego costumbres, el Libro, el corazón y los demás libros; si nada, devuelve la pregunta. [definido en capítulo 09, §10](09-luma-conversacion-y-respuesta.md#10-el-paso-sigue-y-el-orden-de-fuentes)
 
@@ -466,6 +496,8 @@ Cada término enlaza a la sección que lo define; el orden es alfabético (sin t
 
 **portero** — Nodo de 48 bytes del árbol global de permisos {padre, derechos, vivo, puerta, prefijo}; revocar inhabilita toda su rama. [definido en capítulo 03, §8.1](03-nucleo-arranque-memoria-procesos.md#81-nodo)
 
+**prefacio** — La cadena de palabras suyas que su lectora lee antes de cada oración (`ORGJA`, `ORGJB`), puesta por la jugada 0 de la automejora; no cambia un órgano sino cómo lee todo. Una lectura con prefacio va siempre enjaulada. [definido en capítulo 13, §9](13-automejora.md#9-el-prefacio-en-la-lectura)
+
 **prefijo de etiqueta** — Restricción de un portero de archivos: cada nodo con prefijo en el camino a la raíz debe ser prefijo, byte a byte, de la etiqueta normalizada. [definido en capítulo 04, §7.2](04-nucleo-abi-de-pedidos.md#72-prefijo-de-etiqueta)
 
 **pregunta (archivo)** — Bytes crudos de la línea que él escribió (se leen hasta 1000); la pensadora la lee para atender la tarea 1. [definido en capítulo 08, §8.6.3](08-luma-cuerpo-procesos-y-casa.md#863-pregunta-respuesta-lista)
@@ -473,6 +505,10 @@ Cada término enlaza a la sección que lo define; el orden es alfabético (sin t
 **presupuesto** — Servicio máximo absoluto de un hijo (P_LIMIT, pedido 34); al superarlo, el hijo termina con código 10. [definido en capítulo 03, §11](03-nucleo-arranque-memoria-procesos.md#11-presupuesto-y-servicio)
 
 **primera orden** — Mientras P_ROOM0 = 0, toda jsys construye la sala 0 de tamaño ra (redondeado a 8, como máximo 2^32), copia los .datos y deja j15 = tamaño y rd = 0. [definido en capítulo 04, §3.2](04-nucleo-abi-de-pedidos.md#32-primera-orden-construcción-de-la-sala-0)
+
+**primera pasada / racha sin cortes (GJ_PASS, GJ_STREAK)** — Primero recorre todas las cosas una vez cada una, en un orden de su suerte (un paso coprimo con la cantidad); una vuelta sin errores termina la pasada. Después, la racha: llega con `4·K` aciertos seguidos (en el juego de preguntas, `K`; ahí la vuelta perfecta de la pasada ya es la llegada). Lo que rompe la racha se resuelve primero (`GJ_FIX`). [definido en capítulo 15, §9](15-examen-de-las-seis-escuelas.md#9-primera-pasada-y-racha-sin-cortes); en la prueba 5, [capítulo 16, §6.4](16-charla-por-el-cubo.md#64-primera-pasada-y-racha-en-la-prueba-5)
+
+**puente de código** — Camino de la jugada 4 de la automejora: `pw_code` escribe un registro de 160 bytes y la señal de dormir; antes de nacer, `codigo.sh` escribe el engranaje sobre su binario (`codigo_sigue.py` mueve los cambios si su fuente creció); al nacer, `pw_birth` lo juzga; si cae al nacer, `luma_vive.sh` la levanta sin el cambio. [definido en capítulo 13, §10](13-automejora.md#10-el-puente-de-código-dormir-y-renacer)
 
 **puente de idioma (r_bridge)** — Si la línea vino de un libro de otro idioma, se añade ' (en tu idioma: ...)' con una línea de un libro de su idioma. [definido en capítulo 09, §16.2](09-luma-conversacion-y-respuesta.md#162-puente-de-idioma-r_bridge)
 
@@ -524,6 +560,8 @@ Cada término enlaza a la sección que lo define; el orden es alfabético (sin t
 
 **respuesta (archivo)** — Bytes crudos de la respuesta única que la pensadora deja al contestar (el cuerpo lee hasta 1000). [definido en capítulo 08, §8.6.3](08-luma-cuerpo-procesos-y-casa.md#863-pregunta-respuesta-lista)
 
+**respuesta tardía (G7_QN, G7_QS)** — `G7_QN` cuenta las líneas que van a la escuela y `G7_QS` guarda su valor cuando se le da una a la voz; si la voz contesta cuando ya hay una línea más nueva (`G7_QN ≠ G7_QS`), lo que trae no se muestra ni se aprende. [definido en capítulo 16, §10.3](16-charla-por-el-cubo.md#103-la-respuesta-tardía)
+
 **respuesta única** — Concatenación de lo que ella dijo (quien = 1) desde que él habló; es lo que se escribe en respuesta. [definido en capítulo 09, §19.7](09-luma-conversacion-y-respuesta.md#197-respuesta-única-y-flujo)
 
 **retrato de órganos** — Instrumento externo en Python que lee formas y engranajes de una casa y escribe un informe Markdown. [definido en capítulo 10, §10.14](10-luma-pantalla-lluvia-y-organos-vivos.md#1014-retrato-de-órganos-retrato_organospy)
@@ -561,6 +599,8 @@ Cada término enlaza a la sección que lo define; el orden es alfabético (sin t
 **símbolos del canto (silencio, turno, fin, lugar)** — Alfabeto de un byte: piezas 0..BASE−1, silencio BASE, turno BASE+1, fin BASE+2 y lugar BASE+3+k (la palabra a k palabras del final de la pregunta). [definido en capítulo 07, §2.7.1](07-razar-cardumen-canto-hilos.md#271-símbolos-canciones)
 
 **sombra** — Estado de una cabina terminada que todavía tiene descendientes vivos: decide las firmas de su línea con sus propios porteros. [definido en capítulo 03, §10.5](03-nucleo-arranque-memoria-procesos.md#105-sombra)
+
+**sorpresa en bits (pj_count)** — Señal de la automejora: la sorpresa de una lectura en desvíos (`JZ_D`) se cuenta por la cantidad de bits de su valor absoluto, con su signo, más 64; así cada duplicación cuenta uno más y un pico no ahoga al resto. Se acumula menos la media de su vida. [definido en capítulo 13, §6.1](13-automejora.md#61-sorpresa-en-bits-pj_count)
 
 **su_ventana** — Rutina que enumera las ventanas de nivel superior y devuelve la primera visible del proceso del núcleo lanzado, sin mirar su clase. [definido en capítulo 11, §11.3.4](11-instalador-lanzador-y-publicacion.md#1134-ventana-del-proceso-su_ventana)
 
@@ -603,6 +643,8 @@ Cada término enlaza a la sección que lo define; el orden es alfabético (sin t
 **unidad** — Elemento de la fila de Razar: una palabra, una marca o un fin de renglón. [definido en capítulo 06, §1](06-razar-lectura-y-organos.md#1-definiciones-y-notación)
 
 ## V
+
+**vara (pw_v)** — Regla de decisión de la automejora: para cada señal acumulada `(S, Q)` (suma de desvíos y suma de sus cuadrados contra la media de su vida), `S² > 4Q` dice que la suma supera dos desvíos; con `S < 0` la jugada se deshace, con `S > 0` (y ninguna por debajo) queda. [definido en capítulo 13, §7.1](13-automejora.md#71-la-vara)
 
 **Venn** — Motor genérico de selección sobre dos conjuntos accesibles por adaptadores, guiado por una palabra Venn; hoy sólo lo usa la asociación del pedido 27. [definido en capítulo 05, §11.1](05-nucleo-pantalla-teclado-vigia.md#111-definición)
 

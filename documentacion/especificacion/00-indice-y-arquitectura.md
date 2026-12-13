@@ -11,7 +11,10 @@ secciones dan el contexto y cuáles son detalle atómico) y al final la tabla de
 
 ## Alcance y convenciones
 
-- Describe la versión 6.17 (DOI [10.5281/zenodo.24594304](https://doi.org/10.5281/zenodo.24594304)).
+- Los capítulos 01 a 12 describen la versión 6.17 (DOI [10.5281/zenodo.24594304](https://doi.org/10.5281/zenodo.24594304)).
+  Los capítulos 13 a 16 describen el laboratorio, Luma Avanzada (repositorio `nicoconvoz/Luma-Avanzada`), con el código
+  al 2026-12-13 (versión 8.77); el capítulo 09 lleva además notas «Desde la v8.63» y «Desde la v8.77» donde su
+  comportamiento cambió.
 - Cada afirmación lleva su referencia `ruta:línea`, relativa a la raíz del repositorio. Lo que no se pudo comprobar en el
   código está marcado **(no verificado)**.
 - Cada capítulo fue escrito a partir del código y revisado después por un auditor independiente, que contrastó sus
@@ -29,6 +32,8 @@ secciones dan el contexto y cuáles son detalle atómico) y al final la tabla de
 +-----------------------------------------------------------------+
 | Luma: cuerpo, conversación, pantalla        caps. 08, 09, 10    |
 |   generadores Python -> luma.jsm (programa Janax)               |
+|   Avanzada: automejora, juego y escuela,                        |
+|   examen, charla por el cubo                caps. 13-16         |
 +-----------------------------------------------------------------+
 | Razar: lectura, órganos, cardumen, canto        caps. 06, 07    |
 +-----------------------------------------------------------------+
@@ -53,6 +58,7 @@ pedidos ([cap. 04](04-nucleo-abi-de-pedidos.md#04-núcleo-janaxos-abi-de-pedidos
 | Instalador | Ensamblador PDP | Ensambla Luma en la máquina de destino | [11 §11.5.7](11-instalador-lanzador-y-publicacion.md#1157-ensamblado-de-luma-en-la-máquina-destino) |
 | Luma | Idioma Janax | Generadores Python que escriben `luma.jsm` | [08 §2.1](08-luma-cuerpo-procesos-y-casa.md#21-generadores-y-salidas), [08 §2.2](08-luma-cuerpo-procesos-y-casa.md#22-orden-de-ejecución-mecanismo-de-ganchos) |
 | Luma | Razar | Incluye la lectora; lanza el canto y el cardumen como cabinas hijas | [08 §2.7](08-luma-cuerpo-procesos-y-casa.md#27-inclusión-de-la-lectora-y-alcance-de-saltos), [08 §4.1](08-luma-cuerpo-procesos-y-casa.md#41-un-binario-varios-papeles), [08 §6.2](08-luma-cuerpo-procesos-y-casa.md#62-secuencia) |
+| Luma (Avanzada) | Razar: su escuela (`cardumen_cubo.jsm`) | La lanza como hija en cada vida y le habla por órdenes (palabras, pedidos 30/31); el juego de Lewis y la charla le dicen cada cosa o cada línea como una melodía y leen su respuesta | [14 §5](14-juego-escuela-y-notas.md#5-el-protocolo-con-la-escuela), [14 §6](14-juego-escuela-y-notas.md#6-la-escuela-por-dentro-cardumen_cubojsm), [16 §7.4](16-charla-por-el-cubo.md#74-la-ronda) |
 | Luma y Razar | Núcleo | Pedidos por `jsys` (cola de pedidos, toque) | [01 §5.8](01-idioma-janax.md#58-jsys-janax-os), [04 §3](04-nucleo-abi-de-pedidos.md#3-convención-de-llamada-de-jsys), [04 §8](04-nucleo-abi-de-pedidos.md#8-tabla-resumen-de-pedidos) |
 | Núcleo | Idioma Janax | Ejecuta cada cabina con un motor (interpretado o traducido) | [03 §5.3](03-nucleo-arranque-memoria-procesos.md#53-motores-de-ejecución), [01 §13](01-idioma-janax.md#13-otros-ejecutores-janax-os) |
 | Núcleo | Anfitrión | Archivos, ventana, teclado, vigía de carpetas, hilos | [03 §3.3](03-nucleo-arranque-memoria-procesos.md#33-secuencia-de-arranque-en-simbiosis), [04 §10.5](04-nucleo-abi-de-pedidos.md#105-qué-puede-tocar-un-programa-en-el-anfitrión), [05 §5](05-nucleo-pantalla-teclado-vigia.md#5-ventana-del-anfitrión), [03 §13.1](03-nucleo-arranque-memoria-procesos.md#131-hilos-y-clases-de-remero) |
@@ -89,6 +95,8 @@ especificación no muestra un paso, se dice así en vez de suponerlo.
 9. `r_pens_ask`: sin pensadora lista responde el cuerpo; con la pensadora ocupada, la línea se encola en `PQBUF`:
    [09 §3.2](09-luma-conversacion-y-respuesta.md#32-cuerpo--pensador-r_pens_ask),
    [08 §5.2](08-luma-cuerpo-procesos-y-casa.md#52-estado-del-cuerpo).
+   En Luma Avanzada, con el juego de preguntas cargado (`G7_ANS ≠ 0`), la línea no sigue a la pensadora sino al cubo:
+   ver la variante [2.1.1](#211-variante-desde-la-v863-la-pregunta-pasa-por-el-cubo).
 10. Si no, `pna_send` reescribe el archivo `pregunta`: [08 §5.3](08-luma-cuerpo-procesos-y-casa.md#53-secuencias),
     [08 §8.6.3](08-luma-cuerpo-procesos-y-casa.md#863-pregunta-respuesta-lista),
     [04 §9.3](04-nucleo-abi-de-pedidos.md#93-archivos-del-sistema).
@@ -147,6 +155,43 @@ especificación no muestra un paso, se dice así en vez de suponerlo.
 31. El núcleo valida la nube, la pasa al búfer de píxeles y la pinta:
     [05 §4.2](05-nucleo-pantalla-teclado-vigia.md#42-validación), [05 §4.5](05-nucleo-pantalla-teclado-vigia.md#45-secuencia-de-screen_show),
     [05 §5.6](05-nucleo-pantalla-teclado-vigia.md#56-pintado).
+
+#### 2.1.1 Variante desde la v8.63: la pregunta pasa por el cubo
+
+En Luma Avanzada (código al 2026-12-13), cuando el juego de preguntas (la prueba 5 del juego) está cargado en esta
+vida, los pasos 9 a 28 cambian así; los pasos 1 a 8 y 29 a 31 son los mismos.
+
+1. Al nacer, `luma.sh` reescribe el repertorio (`dialogos`, `dialogos-r`, `dialogos-c`) desde los lotes y
+   `dialogos-vivos` si alguno es más nuevo; el cuerpo carga la prueba 5, retoma la partida desde `juego-memoria` y,
+   ya llegada, su escuela de esta vida se pregunta las nunca vistas sin aprender; al terminar, `G7_RDY ← 1`: [16 §6](16-charla-por-el-cubo.md#6-al-nacer-el-repertorio-y-la-escuela-lista),
+   [16 §6.5](16-charla-por-el-cubo.md#65-la-escuela-de-esta-vida-queda-lista).
+2. `r_pens_ask` escribe la línea en `dialogo`, la muestra y, si la escuela está lista, llama a `g7_ask`; si no, la
+   deja en `G7_PBUF`: [16 §3.1](16-charla-por-el-cubo.md#31-precondiciones),
+   [16 §7.1](16-charla-por-el-cubo.md#71-la-línea-llega-r_pens_ask).
+3. `g7_ask` resuelve primero lo que no necesita a la escuela (respuesta a un pedido de enseñanza, lo enseñado en esta
+   vida, una pregunta idéntica del repertorio); si no, la línea se reduce a una huella de tres palabras
+   (`g7_print`) y se oye en una ronda de la prueba 5, fase 4, sin aprender:
+   [16 §7.2](16-charla-por-el-cubo.md#72-la-huella-de-la-línea-g7_print), [16 §7.3](16-charla-por-el-cubo.md#73-g7_ask),
+   [16 §7.4](16-charla-por-el-cubo.md#74-la-ronda); la ronda es la del juego:
+   [14 §7](14-juego-escuela-y-notas.md#7-el-juego-gj).
+4. `g7_done` acepta la conjetura, la toma por su clase, la parte en dos preguntas, la encadena, o pide que le
+   enseñen o la corrijan; fija `G7_HINT`: [16 §7.5](16-charla-por-el-cubo.md#75-g7_done),
+   [16 §8](16-charla-por-el-cubo.md#8-clase-encadenar-y-preguntas-dobles),
+   [16 §9](16-charla-por-el-cubo.md#9-lo-que-él-enseña-y-corrige), [16 §4.2](16-charla-por-el-cubo.md#42-valores-de-g7_hint).
+5. `r_g7_show` muestra la respuesta de la escuela (o, si no sabía y la voz está libre, todavía nada) y le da a la
+   voz la línea, sola o con esa respuesta, por `pna_send`: [16 §10.1](16-charla-por-el-cubo.md#101-r_g7_show).
+6. La pensadora procesa la línea como en los pasos 13 a 27; en los libros busca primero el libro del tema y dice
+   sus oraciones tal cual: [16 §11](16-charla-por-el-cubo.md#11-el-libro-del-tema-en-la-voz),
+   [09 §10.1](09-luma-conversacion-y-respuesta.md#101-algoritmo).
+7. `r_pens_done` → `pnd_him`: lo que trae la voz se descarta si es tardío; con la escuela que contestó se dice
+   sólo si comparte una palabra (`g7_share`); con la escuela que no sabía, pasa por el juez de lo aprendido
+   (`g9_judge`): si pasa, se dice y se aprende; si no, se pregunta `¿me enseñás a contestar a eso?`:
+   [16 §10.2](16-charla-por-el-cubo.md#102-la-voz-después-de-la-escuela-pnd_him),
+   [16 §10.5](16-charla-por-el-cubo.md#105-el-juez-de-lo-aprendido-g9_judge),
+   [09 §3.4](09-luma-conversacion-y-respuesta.md#34-pensador--cuerpo).
+8. Lo enseñado se estudia en el mismo instante (`g9_live`, `g9_grow`) y queda en `dialogos-vivos` para la vida
+   siguiente: [16 §9.3](16-charla-por-el-cubo.md#93-g9_live), [16 §9.4](16-charla-por-el-cubo.md#94-estudiar-en-el-instante-g9_grow),
+   [16 §9.5](16-charla-por-el-cubo.md#95-lo-que-queda-para-la-vida-siguiente).
 
 ### 2.2 Un libro: del disco al canto
 
@@ -371,6 +416,26 @@ atómico (formatos, campos, constantes, tablas), que conviene consultar cuando u
 - **Contexto, primero:** [introducción](11-instalador-lanzador-y-publicacion.md#11-instalador-lanzador-y-publicación), [§11.1.1](11-instalador-lanzador-y-publicacion.md#1111-fuentes), [§11.1.2](11-instalador-lanzador-y-publicacion.md#1112-convenciones-de-este-capítulo), [§11.1.3](11-instalador-lanzador-y-publicacion.md#1113-disposición-de-una-instalación), [§11.3.8](11-instalador-lanzador-y-publicacion.md#1138-máquina-de-estados), [§11.5.1](11-instalador-lanzador-y-publicacion.md#1151-modos-de-invocación), [§11.5.8](11-instalador-lanzador-y-publicacion.md#1158-conocimiento-y-archivos-de-la-casa), [§11.7.2](11-instalador-lanzador-y-publicacion.md#1172-pasos), [§11.8.1](11-instalador-lanzador-y-publicacion.md#1181-numeración-de-versiones), [§11.8.2](11-instalador-lanzador-y-publicacion.md#1182-artefactos-de-una-versión), [§11.8.3](11-instalador-lanzador-y-publicacion.md#1183-secuencia), [§11.9](11-instalador-lanzador-y-publicacion.md#119-límites-y-propiedades-resumidas).
 - **Detalle atómico:** [§11.2.1](11-instalador-lanzador-y-publicacion.md#1121-constantes), [§11.2.2](11-instalador-lanzador-y-publicacion.md#1122-cadenas-y-búferes), [§11.2.3](11-instalador-lanzador-y-publicacion.md#1123-derivación-de-rutas), [§11.2.4](11-instalador-lanzador-y-publicacion.md#1124-variables-de-entorno-que-fija), [§11.2.5](11-instalador-lanzador-y-publicacion.md#1125-línea-de-comando-del-núcleo-y-carpeta-de-trabajo), [§11.3.1](11-instalador-lanzador-y-publicacion.md#1131-instancia-única), [§11.3.2](11-instalador-lanzador-y-publicacion.md#1132-nacimiento), [§11.3.3](11-instalador-lanzador-y-publicacion.md#1133-primer-nacimiento-espera-de-la-ventana-y-paso-al-frente), [§11.3.4](11-instalador-lanzador-y-publicacion.md#1134-ventana-del-proceso-su_ventana), [§11.3.5](11-instalador-lanzador-y-publicacion.md#1135-vigilancia-de-la-señal-de-dormir), [§11.3.6](11-instalador-lanzador-y-publicacion.md#1136-dormir-y-renacer), [§11.3.7](11-instalador-lanzador-y-publicacion.md#1137-fin), [§11.4.1](11-instalador-lanzador-y-publicacion.md#1141-ventana-del-logotipo), [§11.4.2](11-instalador-lanzador-y-publicacion.md#1142-recursos-del-ejecutable), [§11.4.3](11-instalador-lanzador-y-publicacion.md#1143-importaciones), [§11.4.4](11-instalador-lanzador-y-publicacion.md#1144-generación-de-íconos-y-mapa-de-bits-armar_iconopy), [§11.5.2](11-instalador-lanzador-y-publicacion.md#1152-constantes-cadenas-y-estructuras), [§11.5.3](11-instalador-lanzador-y-publicacion.md#1153-ubicación-propia-y-carpeta-de-destino), [§11.5.4](11-instalador-lanzador-y-publicacion.md#1154-comprobaciones-previas), [§11.5.5](11-instalador-lanzador-y-publicacion.md#1155-carpetas), [§11.5.6](11-instalador-lanzador-y-publicacion.md#1156-copia-de-los-ejecutables-y-la-semilla), [§11.5.7](11-instalador-lanzador-y-publicacion.md#1157-ensamblado-de-luma-en-la-máquina-destino), [§11.5.9](11-instalador-lanzador-y-publicacion.md#1159-accesos-directos), [§11.5.10](11-instalador-lanzador-y-publicacion.md#11510-cierre), [§11.5.11](11-instalador-lanzador-y-publicacion.md#11511-errores), [§11.5.12](11-instalador-lanzador-y-publicacion.md#11512-importaciones), [§11.6.1](11-instalador-lanzador-y-publicacion.md#1161-estructura), [§11.6.2](11-instalador-lanzador-y-publicacion.md#1162-compresión), [§11.6.3](11-instalador-lanzador-y-publicacion.md#1163-descompresión-desempaca), [§11.6.4](11-instalador-lanzador-y-publicacion.md#1164-contenido-de-los-paquetes-publicados-medido), [§11.7.1](11-instalador-lanzador-y-publicacion.md#1171-invocación-y-parámetros), [§11.7.3](11-instalador-lanzador-y-publicacion.md#1173-paquete-de-fuentes), [§11.7.4](11-instalador-lanzador-y-publicacion.md#1174-paquete-de-la-casa), [§11.7.5](11-instalador-lanzador-y-publicacion.md#1175-contenido-de-instalador-medido), [§11.8.4](11-instalador-lanzador-y-publicacion.md#1184-generación-de-páginas-armar_paginaspy), [§11.8.5](11-instalador-lanzador-y-publicacion.md#1185-metadatos-de-cita-citationcff), [§11.8.6](11-instalador-lanzador-y-publicacion.md#1186-metadatos-de-zenodo-zenodojson), [§11.8.7](11-instalador-lanzador-y-publicacion.md#1187-atributos-de-git-para-binarios).
 
+### 13 · Automejora: Luma cambia su lectora, su memoria, su pensadora y su propio código máquina
+
+- **Contexto, primero:** [introducción](13-automejora.md#13-automejora-luma-cambia-su-lectora-su-memoria-su-pensadora-y-su-propio-código-máquina), [§2.1](13-automejora.md#21-qué-es), [§2.2](13-automejora.md#22-dónde-corre-cada-parte), [§2.3](13-automejora.md#23-ciclo-de-una-jugada), [§4.1](13-automejora.md#41-punto-de-entrada-pb_pre), [§5.1](13-automejora.md#51-ganas-y-sorteo), [§6](13-automejora.md#6-las-dos-señales), [§7.1](13-automejora.md#71-la-vara), [§8.8](13-automejora.md#88-resumen), [§10.1](13-automejora.md#101-por-qué-un-puente), [§15](13-automejora.md#15-medido-y-no-medido).
+- **Detalle atómico:** [§1.2](13-automejora.md#12-la-habitación-del-juez-y-sus-accesos), [§3.1](13-automejora.md#31-mapa-de-la-habitación-del-juez), [§3.2](13-automejora.md#32-bloque-pj-prefacio), [§3.3](13-automejora.md#33-bloque-pb-cuerpo), [§3.4](13-automejora.md#34-bloque-pw-jugadas), [§4.2](13-automejora.md#42-pj_draw-la-palabra-de-esta-vez), [§4.3](13-automejora.md#43-pj_look-una-sola-mirada-a-todas), [§5.2](13-automejora.md#52-qué-palabra-usa-cada-jugada-y-cuándo-cae-a-la-0), [§6.1](13-automejora.md#61-sorpresa-en-bits-pj_count), [§6.2](13-automejora.md#62-armonía-pj_harm), [§7.2](13-automejora.md#72-cuántas-lecturas), [§8.1](13-automejora.md#81-marcas-en-prefacio-cuenta)-[§8.7](13-automejora.md#87-pj_back-se-resfrió), [§9](13-automejora.md#9-el-prefacio-en-la-lectura), [§10.2](13-automejora.md#102-sus-engranajes)-[§10.11](13-automejora.md#1011-el-diff-es-el-backup), [§11](13-automejora.md#11-al-nacer-orden-de-carga), [§12](13-automejora.md#12-su-juez-dos-cambios-de-esta-parte), [§13](13-automejora.md#13-archivos-de-su-casa), [§14](13-automejora.md#14-sin-cajas-negras-instrumentos), [§16](13-automejora.md#16-constantes-y-criterios).
+
+### 14 · El juego de Lewis, la escuela de muñecas rusas y las notas con su largo
+
+- **Contexto, primero:** [introducción](14-juego-escuela-y-notas.md#14-el-juego-de-lewis-la-escuela-de-muñecas-rusas-y-las-notas-con-su-largo), [§2](14-juego-escuela-y-notas.md#2-qué-es), [§5.1](14-juego-escuela-y-notas.md#51-canal-y-estados-mu_st), [§5.6](14-juego-escuela-y-notas.md#56-quién-manda-cada-orden), [§6.4](14-juego-escuela-y-notas.md#64-un-paso-sólo-por-donde-pasa-la-melodía), [§6.7](14-juego-escuela-y-notas.md#67-muñecas-rusas), [§7.2](14-juego-escuela-y-notas.md#72-el-cuadro-gj_frame), [§7.7](14-juego-escuela-y-notas.md#77-adivinar-y-aprender-gj_round), [§8](14-juego-escuela-y-notas.md#8-la-escuela-de-todos-los-días), [§9](14-juego-escuela-y-notas.md#9-las-notas-con-su-largo), [§10](14-juego-escuela-y-notas.md#10-lo-medido), [§14](14-juego-escuela-y-notas.md#14-lo-que-no-está-probado).
+- **Detalle atómico:** [§1.2](14-juego-escuela-y-notas.md#12-registros-salas-y-accesos), [§3.1](14-juego-escuela-y-notas.md#31-el-bloque-gj-en-la-sala-del-juez)-[§3.7](14-juego-escuela-y-notas.md#37-la-sala-mu_tsv), [§4.1](14-juego-escuela-y-notas.md#41-juego)-[§4.5](14-juego-escuela-y-notas.md#45-otros-archivos-que-lee-el-juego), [§5.2](14-juego-escuela-y-notas.md#52-orden-5-nacer)-[§5.5](14-juego-escuela-y-notas.md#55-órdenes-7-9-11-y-fin), [§6.1](14-juego-escuela-y-notas.md#61-al-nacer)-[§6.6](14-juego-escuela-y-notas.md#66-la-respuesta-un-bit-por-nota), [§7.1](14-juego-escuela-y-notas.md#71-inicio-gj_init-gj_rooms), [§7.3](14-juego-escuela-y-notas.md#73-qué-cosa-toca)-[§7.6](14-juego-escuela-y-notas.md#76-leer-la-melodía-gj_notes), [§7.8](14-juego-escuela-y-notas.md#78-la-tabla-de-lo-oído-gj_find-gj_inc-gj_grow)-[§7.13](14-juego-escuela-y-notas.md#713-lo-que-espera-mientras-juega), [§12](14-juego-escuela-y-notas.md#12-constantes-y-límites).
+
+### 15 · El examen de las seis escuelas
+
+- **Contexto, primero:** [introducción](15-examen-de-las-seis-escuelas.md#15-el-examen-de-las-seis-escuelas-memoria-primera-pasada-racha-sin-cortes-formas-aplicadas-a-su-cubo-y-señas-propias), [§2](15-examen-de-las-seis-escuelas.md#2-qué-es-el-examen), [§8](15-examen-de-las-seis-escuelas.md#8-la-ronda), [§9](15-examen-de-las-seis-escuelas.md#9-primera-pasada-y-racha-sin-cortes), [§10](15-examen-de-las-seis-escuelas.md#10-lo-que-rompe-la-racha-se-resuelve-primero), [§11](15-examen-de-las-seis-escuelas.md#11-una-partida-cortada-sigue-desde-donde-quedó), [§12](15-examen-de-las-seis-escuelas.md#12-las-escuelas-fases-2-3-y-4), [§13](15-examen-de-las-seis-escuelas.md#13-las-formas-aplicadas-a-su-cubo-orden-11), [§16](15-examen-de-las-seis-escuelas.md#16-lo-medido-2026-12-11), [§20](15-examen-de-las-seis-escuelas.md#20-lo-que-no-está-probado).
+- **Detalle atómico:** [§1.2](15-examen-de-las-seis-escuelas.md#12-la-sala-del-juez-y-sus-accesos), [§1.3](15-examen-de-las-seis-escuelas.md#13-archivos-de-la-casa), [§3](15-examen-de-las-seis-escuelas.md#3-el-archivo-juego-24-palabras), [§4](15-examen-de-las-seis-escuelas.md#4-el-estado-de-la-partida-en-la-sala-del-juez), [§5](15-examen-de-las-seis-escuelas.md#5-las-filas-y-la-tabla-de-lo-oído), [§6](15-examen-de-las-seis-escuelas.md#6-prueba-4-señas-que-se-ven), [§7](15-examen-de-las-seis-escuelas.md#7-prueba-3-lo-nunca-visto), [§11.1](15-examen-de-las-seis-escuelas.md#111-formato-de-juego-memoria), [§13.4](15-examen-de-las-seis-escuelas.md#134-el-archivo-estructuras), [§14](15-examen-de-las-seis-escuelas.md#14-un-cubo-de-lado-100-que-entra-en-memoria), [§15](15-examen-de-las-seis-escuelas.md#15-la-página-del-juego-en-el-vigía), [§17](15-examen-de-las-seis-escuelas.md#17-diferencias-entre-la-v861-y-el-código-actual).
+
+### 16 · Luma: la charla por el cubo, el libro del tema y el juez de lo aprendido
+
+- **Contexto, primero:** [introducción](16-charla-por-el-cubo.md#16-luma-la-charla-por-el-cubo-el-libro-del-tema-y-el-juez-de-lo-aprendido), [§2](16-charla-por-el-cubo.md#2-qué-es), [§2.1](16-charla-por-el-cubo.md#21-decisiones-de-diseño-que-el-código-implementa), [§3](16-charla-por-el-cubo.md#3-el-turno-completo), [§6.5](16-charla-por-el-cubo.md#65-la-escuela-de-esta-vida-queda-lista), [§7.3](16-charla-por-el-cubo.md#73-g7_ask), [§7.5](16-charla-por-el-cubo.md#75-g7_done), [§10.2](16-charla-por-el-cubo.md#102-la-voz-después-de-la-escuela-pnd_him), [§10.5](16-charla-por-el-cubo.md#105-el-juez-de-lo-aprendido-g9_judge), [§11](16-charla-por-el-cubo.md#11-el-libro-del-tema-en-la-voz), [§16](16-charla-por-el-cubo.md#16-lo-medido), [§17](16-charla-por-el-cubo.md#17-lo-que-no-está-probado).
+- **Detalle atómico:** [§1.3](16-charla-por-el-cubo.md#13-tres-huellas-de-palabra), [§2.2](16-charla-por-el-cubo.md#22-lo-construido-por-commit), [§4.1](16-charla-por-el-cubo.md#41-los-bloques-g6-a-g12-en-la-sala-del-juez), [§4.2](16-charla-por-el-cubo.md#42-valores-de-g7_hint), [§4.3](16-charla-por-el-cubo.md#43-salas-pedidas), [§5](16-charla-por-el-cubo.md#5-archivos-de-la-casa), [§6.1](16-charla-por-el-cubo.md#61-dialogos_juegopy-la-huella-de-cada-pregunta)-[§6.4](16-charla-por-el-cubo.md#64-primera-pasada-y-racha-en-la-prueba-5), [§7.2](16-charla-por-el-cubo.md#72-la-huella-de-la-línea-g7_print), [§8](16-charla-por-el-cubo.md#8-clase-encadenar-y-preguntas-dobles), [§9](16-charla-por-el-cubo.md#9-lo-que-él-enseña-y-corrige), [§10.4](16-charla-por-el-cubo.md#104-la-brújula-g7_share), [§12](16-charla-por-el-cubo.md#12-el-índice-de-sus-libros-construido-no-conectado), [§13](16-charla-por-el-cubo.md#13-el-vigía-cómo-aprende), [§14](16-charla-por-el-cubo.md#14-constantes-y-límites).
+
 ## 4. Capítulos
 
 | # | Capítulo | Contenido |
@@ -387,8 +452,10 @@ atómico (formatos, campos, constantes, tablas), que conviene consultar cuando u
 | 10 | [Luma: pantalla y órganos vivos](10-luma-pantalla-lluvia-y-organos-vivos.md) | Pantalla, lluvia hexadecimal, panel, criaturas y órganos vivos. |
 | 11 | [Instalador, lanzador y publicación](11-instalador-lanzador-y-publicacion.md) | Instalador, lanzador y proceso de publicación. |
 | 12 | [Glosario](12-glosario.md) | Los nombres propios del proyecto, con el capítulo donde se definen. |
-| 13 | [Automejora](13-automejora.md) | Luma se cambia a sí misma: cinco jugadas, la regla de decisión, el puente de código por dormir y renacer, formatos y lo medido. Sólo en el laboratorio, Luma-Avanzada. |
-| 14 | [Juego, escuela y notas](14-juego-escuela-y-notas.md) | Luma juega el juego de Lewis con su escuela; la escuela alimenta sólo el frente de la melodía y es muñecas rusas que se abren hasta donde hace falta; las notas duran hasta la siguiente. Sólo en Luma-Avanzada. |
+| 13 | [Automejora](13-automejora.md) | Luma se cambia a sí misma mientras vive, sin examen externo: sortea una palabra suya y una de cinco jugadas (a su lectora con el prefacio, a su cuerpo, a su pensadora, sacar una, a su propio código máquina), mide cada lectura con dos señales (armonía y sorpresa en bits, menos la media de su vida) y decide con la vara `S² > 4Q`; la jugada sobre su código cruza un puente de dormir y renacer (`pw_code`, `codigo.sh`, `codigo_sigue.py`, `pw_birth`, `luma_vive.sh`). Formatos, archivos de su casa, instrumentos y lo medido. Sólo en el laboratorio, Luma-Avanzada. |
+| 14 | [Juego, escuela y notas](14-juego-escuela-y-notas.md) | Luma juega el juego de señales de Lewis con su propia escuela (bloque `GJ`): nombra una cosa, la canta, lee la melodía, adivina y aprende. La escuela (`cardumen_cubo.jsm`) alimenta sólo por donde pasa la melodía, contesta un bit por nota y es muñecas rusas: nace grande y abre hasta donde hace falta (orden 8, `gj_open1`, `mu_pay`). Las notas duran hasta que llega la siguiente (`MU_FRAMES`, `r_mus_notes`). Protocolo de órdenes, archivos `juego`, `juego-rondas`, `escuela` y `juego-memoria`. Sólo en Luma-Avanzada. |
+| 15 | [El examen de las seis escuelas](15-examen-de-las-seis-escuelas.md) | El examen del 2026-12-11 (v8.61): 54 señas de 8 × 8 aprendidas con su escuela de lado 100 y 216 aciertos seguidos en seis formas de su cubo. El archivo `juego` en sus 24 palabras, el estado de la partida, las pruebas 3 y 4, la ronda, la primera pasada y la racha sin cortes, reparar primero lo que rompió la racha, la memoria de una partida cortada, las escuelas sucesivas, las formas aplicadas a su cubo (orden 11, `estructuras`), el cubo de lado 100, la página del vigía y lo medido. Sólo en Luma-Avanzada. |
+| 16 | [La charla por el cubo](16-charla-por-el-cubo.md) | Desde la v8.63, con el juego de preguntas (prueba 5) cargado, la línea del usuario se reduce a una huella de tres palabras y la contesta su escuela; la conjetura se acepta, se toma por su clase, se parte en dos preguntas o se encadena, y si nadie sabe Luma pide que le enseñen y lo estudia en el instante. La voz (pensadora) recibe la línea como brújula y, para lo que la escuela no sabe, busca el libro del tema y dice sus oraciones tal cual; desde la v8.77 lo que trae sólo se aprende si pasa el juez de lo aprendido (`g9_judge`). Bloques `G6` a `G12`, archivos `dialogos*`, `pasos`, `mitad`, guiones de nacimiento y el índice de sus libros (construido, no conectado). Sólo en Luma-Avanzada. |
 
 ## Pendiente
 
@@ -397,6 +464,10 @@ atómico (formatos, campos, constantes, tablas), que conviene consultar cuando u
 - La revisión cruzada entre capítulos (que dos capítulos no describan lo mismo de formas distintas) se hizo.
 - Quedan **85** marcas «(no verificado)» en los capítulos 01 a 11 (conteo con `rg -ic "no verificad"` sobre
   `documentacion/especificacion/`, sin contar este índice; cuenta también «No verificado» y «no verificada»): 01: 5,
-  02: 6, 03: 9, 04: 6, 05: 11, 06: 13, 07: 10, 08: 6, 09: 2, 10: 5, 11: 12.
+  02: 6, 03: 9, 04: 6, 05: 11, 06: 13, 07: 10, 08: 6, 09: 2, 10: 5, 11: 12. Con el mismo conteo, en los capítulos
+  13 a 16 (2026-12-13): 13: 2, 14: 1, 15: 0, 16: 0; estos capítulos dicen lo no comprobado en sus secciones de
+  observaciones de verificación y de lo que no está probado.
+- El capítulo 09 no se reescribió para la v8.63 ni la v8.77: sus números de línea son anteriores y no coinciden con
+  el `gen_leer.py` actual; lleva notas «Desde la v8.63/v8.77» con el código actual en las secciones que cambiaron.
 - Dos recorridos tienen un tramo que la especificación no cubre: el paso que lleva el texto de un libro del disco a
   `pares` para el canto, y el que lo convierte en líneas `Q:`/`O:`/`R:` para `hilos` ([§2.2](#22-un-libro-del-disco-al-canto)).

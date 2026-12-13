@@ -14,6 +14,18 @@ idioma y su codificación ([capítulo 01](01-idioma-janax.md#01-el-idioma-janax-
 ([capítulo 10](10-luma-pantalla-lluvia-y-organos-vivos.md#10-luma-pantalla-lluvia-hexadecimal-panel-criaturas-y-órganos-vivos)) ni el instalador y la publicación ([capítulo 11](11-instalador-lanzador-y-publicacion.md#11-instalador-lanzador-y-publicación)). Donde este capítulo nombra un pedido al núcleo por
 su número, su semántica es la del [capítulo 04](04-nucleo-abi-de-pedidos.md#8-tabla-resumen-de-pedidos).
 
+> **Desde la v8.63 (2026-12-12), el turno empieza en el cubo.** Cuando la prueba 5 del juego (el juego de preguntas)
+> está cargada en esta vida (`G7_ANS ≠ 0`), `r_pens_ask` ya no manda la línea al pensador: la escribe en `dialogo`, la
+> muestra y la lleva a la escuela (`g7_ask`, `gen_leer.py:10349`); salvo cuando ella pidió que le enseñen o la
+> corrijan (`G7_HINT = 3`), la voz (el pensador) recibe después la línea, sola o con la respuesta de la escuela, y lo que trae se dice, se descarta o se aprende según `G7_HINT`, `g7_share` y, desde
+> la v8.77 (2026-12-13), `g9_judge`. Ese camino entero está en el
+> [capítulo 16](16-charla-por-el-cubo.md#3-el-turno-completo). Este capítulo sigue especificando lo que hace el
+> pensador cuando recibe la línea (§4 a §20) y el camino completo cuando no hay juego de preguntas (`G7_ANS = 0`).
+> Las secciones cuyo comportamiento cambió llevan una nota «Desde la v8.63» o «Desde la v8.77» con el cambio y el
+> enlace a la sección exacta del capítulo 16. Los números de línea del resto de este capítulo no se actualizaron y
+> no coinciden con el `gen_leer.py` actual (13.590 líneas al 2026-12-13; por ejemplo, `r_pens_ask` está hoy en
+> `gen_leer.py:6146`); las notas citan el código actual.
+
 ---
 
 ## 1. Convenciones
@@ -349,6 +361,12 @@ En el bloque propio: `WFT` (`B+0x1EF8`) apunta a la tabla, `WFM` (`B+0x1FE8`) es
 Las pruebas `CNB & 2` (verdaderas para 2, 3, 6, 14 y 30) habilitan el área `PL_*`, saltan la charla y anulan la
 restricción del árbol (`gen_leer.py:3094`, `gen_leer.py:3100`, `gen_leer.py:3149`, `gen_leer.py:3163`).
 
+**Desde la v8.63.** En el código actual el valor 5 lo fijan `gen_leer.py:6918` (el Libro, que ya no se alcanza:
+[§12.1](#121-el-libro-wysg_pa)) y `gen_leer.py:6993` (`wysg_pd`, para las oraciones de cualquier libro); ningún
+sitio fija 3, así que la fila 3 sólo describe un camino de `r_canto` sin llamador
+([§11.3](#113-bifurcación-por-cnb)). Los valores 6, 14 y 30 se fijan en código que no se alcanza
+([§12.4](#124-la-regla-de-los-lugares-r_describe)). Ver [capítulo 16, §11](16-charla-por-el-cubo.md#11-el-libro-del-tema-en-la-voz).
+
 `CNB` no se reinicia al empezar un turno. Las únicas escrituras son las de la tabla (`gen_leer.py:4719-4795`,
 `gen_leer.py:4906`, `gen_leer.py:4924`, `gen_leer.py:7246-7270`, `gen_leer.py:7360`); tras `wy_choose` queda con el
 índice del candidato elegido (1..12). Ese valor residual es el que ven, en el turno siguiente, la primera búsqueda
@@ -397,6 +415,16 @@ UTF-8 a `D_IN` mediante `ch_put`, que sólo escribe si `D_INL + 4 < 1000` (`gen_
 al hijo `PKID − 1` con `b = 0` si `t = 1` y `b = 1` en otro caso (semántica de `b` en el [capítulo 04](04-nucleo-abi-de-pedidos.md#96-familia)); [pedido 30](04-nucleo-abi-de-pedidos.md#97-comunicación-entre-cabinas) al
 hijo `PKID − 1` con la palabra `t`. Tareas: 1 pregunta de él, 2 estudio propio, 3 hablar primero.
 
+**Desde la v8.63.** `r_pens_ask` (`gen_leer.py:6146-6163`) mira primero el juego de preguntas. Con `G7_RDY ≠ 0` va a
+`pna_cr` (`:6154`): si hay bytes, escribe la línea en `dialogo` (`r_dlg_write` con `j1 = 0`), la copia a `D_OUT`,
+`LG_RB ← 0`, y en `pna_cs` (`:6159`) suma 1 a `G7_QN` y la entrega a la escuela (`g7_ask`); el pensador no recibe
+la línea por este camino. Con `G7_RDY = 0` y `G7_ANS ≠ 0` (la escuela de esta vida todavía se está preguntando las
+nunca vistas, o estudia algo enseñado), la línea se escribe en `dialogo`, se muestra y queda esperando en `G7_PBUF`
+(un solo lugar). Con `G7_ANS = 0` sigue en `pna_th` (`:6189`), que es el camino descrito arriba. El pensador recibe
+la línea más tarde, por `pna_send`, desde `r_g7_show` cuando la escuela no la contestó por completo o como brújula:
+[capítulo 16, §3.1](16-charla-por-el-cubo.md#31-precondiciones), [§7.1](16-charla-por-el-cubo.md#71-la-línea-llega-r_pens_ask)
+y [§10.1](16-charla-por-el-cubo.md#101-r_g7_show).
+
 ### 3.3 Pensador
 
 Al nacer (`pz_go`, `gen_leer.py:4205-4206`) el pensador envía a su madre ([pedido 30](04-nucleo-abi-de-pedidos.md#97-comunicación-entre-cabinas), `j11 = 0`) la palabra 5.
@@ -422,6 +450,21 @@ otro valor invoca `r_pens_done`.
 2 (estudio), el texto va sólo al flujo de pensamientos, salvo que sea igual al anterior (primer qword `PL8` y
 longitud `PLL`). Si no, y si difiere de `D_OUT`, `D_OUT ← D_C`, `LG_RB ← 0`, `CHANGED ← 1`. Por último, si
 `PQLEN > 0`, `PQLEN ← 0` y `pna_send(PQBUF)`.
+
+**Desde la v8.63 y la v8.77.** `r_pens_done` está hoy en `gen_leer.py:6229-6239`. Si no leyó nada de `respuesta`, va
+a `pnd_nada` (`:6287`): con `G7_HINT = 4` (la escuela no sabía) muestra `¿me enseñás a contestar a eso?`. Si la tarea
+no era 2, va a `pnd_him` (`:6240`) en vez de mostrar directamente: (1) si `G7_QN ≠ G7_QS` la respuesta es tardía
+(llegó después de otra línea de él) y no se muestra; (2) con `G7_HINT = 1` sólo se dice si `g7_share` encuentra en
+lo traído una palabra de lo que se le dio a la voz, y entonces se dice la respuesta de la escuela, un espacio y lo
+traído; (3) con un pedido de enseñanza pendiente (`G9_TEACH ≠ 0`, `pnd_h0`, `:6256`), desde la v8.77 lo traído pasa
+por `g9_judge`: si comparte con la línea de él una palabra de 4 letras o más que no es de la mitad, se dice y la
+escuela lo aprende (`pnd_hj`, `:6267`, la **ayuda mutua**); si no, se muestra `¿me enseñás...?`; (4) en los demás
+casos, `pnd_h1` (`:6273`) hace lo de siempre: si difiere de `D_OUT`, lo reemplaza. Sin juego de preguntas
+(`G7_HINT = 0`, `G9_TEACH = 0`, `G7_QN = G7_QS`) el resultado es el de arriba. Lo encolado en `PQBUF` se sigue
+mandando al final (`pnd_r`, `:6291-6293`). Especificación completa:
+[capítulo 16, §10.2](16-charla-por-el-cubo.md#102-la-voz-después-de-la-escuela-pnd_him),
+[§10.3](16-charla-por-el-cubo.md#103-la-respuesta-tardía), [§10.4](16-charla-por-el-cubo.md#104-la-brújula-g7_share)
+y [§10.5](16-charla-por-el-cubo.md#105-el-juez-de-lo-aprendido-g9_judge).
 
 ---
 
@@ -606,6 +649,20 @@ Para cada entrada de la lista (`gen_leer.py:3074-3147`), en este orden:
 10. `lj_wbook`: `[D_GBLK]+0 ← lj_weight(libro, [D_GBLK]+0)` ([§19.4](#194-uso-de-la-firma)).
 11. Lee el archivo entero en la sala única de lectura (`r_bookroom`, reutilizada; se reemplaza sólo si hace falta más;
     sus últimos 64 bytes en cero, `gen_leer.py:4267-4280`). `BP`, `BE` lo delimitan. `ar_begin`.
+
+**Desde la v8.63: el libro del tema.** Dos variables nuevas del bloque `G12` (`gen_leer.py:1287`) cambian este
+recorrido cuando el paso `sigue` busca en los libros:
+
+- **`BKO = 1`** (segunda lectura, sólo el libro del tema): en `dan_ohx` (`gen_leer.py:4872-4874`), después de marcar
+  si el libro es del corazón y antes del filtro del Libro, todo libro cuya entrada (`D_LI`) no sea `BKB` se salta
+  (`dan_n`), y el libro `BKB` va directo a `dan_obz`, sin el filtro del Libro (`PL_TMP+80`).
+- **`BKC = 1`** (primera lectura, contar): al abrir cada libro, `BKK ← 0` y `BKI ← D_ID` (`gen_leer.py:4919`); cada
+  oración sobre la palabra ([§12.3](#123-oración-sobre-la-palabra)) se cuenta en `BKK` y no se guarda
+  (`gen_leer.py:5058-5059`); al cerrar el libro (`dan_free`, `gen_leer.py:5190-5199`), si `BKK ≥ 2` y el libro tuvo
+  líneas, queda como `BKB` el de mayor proporción `BKK / líneas` (`dbk_set`; en empate, el leído primero).
+
+Especificación completa: [capítulo 16, §11.2](16-charla-por-el-cubo.md#112-primera-lectura-contar-bkc--1) y
+[§11.3](16-charla-por-el-cubo.md#113-segunda-lectura-sólo-el-libro-del-tema-bko--1).
 
 ### 8.3 Peso del libro
 
@@ -805,6 +862,25 @@ Orden efectivo de fuentes cuando él pregunta (`PENS = 1`, `ANSW = 1`):
 Sin `ANSW` (el cuerpo sin pensador, o el estudio propio), sólo se usan "lo que sigue" en la charla y luego en los
 libros, y después la pregunta.
 
+**Desde la v8.63 (y cambios anteriores que esta tabla no recogía).** El tramo `LIBROS` es hoy, en `wysg_pt`
+(`gen_leer.py:6887-6996`):
+
+1. El Libro y el corazón **no se llaman**: `wysg_pa` (`:6895`) salta a `wysg_ph0` (`:6899`, `:6928`); su código
+   sigue emitido (`:6900-6927`). Según el comentario de `:6896-6898`, desde el 2026-12-07: orientan, no contestan.
+2. **Contar** (`wysg_pzd`, `:6932-6939`): `BKB = BKBK = BKBL ← 0`, `BKC ← 1`, `EXN ← 0`, `r_dlg_answer`, `BKC ← 0`.
+3. Si hubo libro del tema (`BKB ≠ 0`): **sólo ese libro** (`BKO ← 1`, `r_dlg_answer`, `BKO ← 0`, `:6940-6945`); si
+   guardó oraciones (`EXN ≠ 0`), `wysg_pd`.
+4. Si no hubo libro del tema, o no guardó ninguna: **todos los libros** (`wysg_pz1`, `:6946-6956`), y `wysg_pd`
+   incondicionalmente (`:6956`). Las lecturas de lugares, regla y pistas que seguían
+   ([§12.4](#124-la-regla-de-los-lugares-r_describe), [§12.5](#125-pistas-y-selección-de-oraciones-cnb--30)) siguen
+   emitidas (`:6957-6983`) y no se alcanzan; según el comentario de `:6952-6955`, desde el 2026-12-02.
+5. `wysg_pd` (`:6984-6996`) dice las oraciones tal cual (`CNB ← 5`), no tejidas
+   ([§12.6](#126-respuesta-desde-las-oraciones-wysg_pd)).
+
+Así, las filas 3, 4 y 5 de la tabla quedan reemplazadas por: el libro del tema, sus oraciones tal cual; si no hay,
+las oraciones de todos sus libros, tal cual. Especificación completa:
+[capítulo 16, §11](16-charla-por-el-cubo.md#11-el-libro-del-tema-en-la-voz).
+
 ### 10.2 Lo que sigue (`wysg_one`)
 
 `gen_leer.py:4797-4858`. Requiere `D_OUTL ≠ 0` y `LG_FL ≠ 0`; la etiqueta no puede contener `-disco`. Abre el libro
@@ -870,6 +946,16 @@ resultado (`j0 = 1`). Con varias respuestas para la misma línea, elige la prime
 | 3 (oraciones por pistas) | `CNB ← 1`; canto ([§11.6](#116-canto-y-regla-de-dos)). |
 | otro | Regla de cobertura ([§11.4](#114-regla-de-cobertura-de-una-costumbre-por-clase-del-hueco)). |
 
+**Desde la v8.63: CNB 5 para todos los libros, CNB 3 sin llamador.** La bifurcación está hoy en
+`gen_leer.py:11408-11410` y es la misma (5 → `CNB ← 1`, `rc_no`, memoria cercana; 3 → `CNB ← 1`, `rc_song`, canto).
+Lo que cambió es quién entra con cada valor: `wysg_pd` (`gen_leer.py:6993`) entra ahora con `CNB = 5` para las
+oraciones de cualquier libro (el libro del tema o todos), de modo que se **dicen tal cual**: como las oraciones se guardan con línea vacía, todas
+empatan en la memoria cercana y sale la primera no dicha en orden de lectura; cuando ya dijo todas, una al azar entre
+ellas. El camino `CNB = 3` (tejer las oraciones con el
+canto) sigue emitido y ya no se llama desde `wysg_pd`. Historia según los comentarios de `gen_leer.py:6985-6992`:
+2026-12-02, todos los libros a `CNB 5`; 2026-12-07, de nuevo `CNB 3`; 2026-12-12, de nuevo `CNB 5` («sí, tal cual»).
+Ver [capítulo 16, §11.5](16-charla-por-el-cubo.md#115-dichas-tal-cual-wysg_pd).
+
 ### 11.4 Regla de cobertura de una costumbre por clase del hueco
 
 `gen_leer.py:7250-7270`. Para cada ficha de `D_RP` cuya palabra tenga 4 bytes de texto o más (`LN_WRD+24 ≥ 4`), con
@@ -934,6 +1020,10 @@ Se entra con `CNB = 2` y `D_WORDS` = las palabras que él pregunta (todas, o las
    `RD2 ← 0x7711`, `WY_ST ← 9`, `LG_FL ← 0`, `wyg_ok`.
 4. Si no, `CNB ← 2` y se pasa al corazón ([§13](#13-el-corazón-responde-r_dlg_heart)). Si el corazón responde: igual que en el paso 3.
 
+**Ya no se alcanza (antes de la v8.63, 2026-12-07).** `wysg_pa` (`gen_leer.py:6895`) salta a `wysg_ph0`
+(`gen_leer.py:6899`); los pasos 1 a 4 siguen emitidos (`gen_leer.py:6900-6927`) y no se llaman. Lo que los reemplaza
+desde la v8.63 es el libro del tema: [capítulo 16, §11.1](16-charla-por-el-cubo.md#111-dónde-entra).
+
 ### 12.2 Primera lectura: lugares y centro del corazón (`CNB = 2`)
 
 Tras limpiar de nuevo el área `PL_*`, `EXN ← 0`, `r_dlg_answer` sobre todos los libros salvo la charla
@@ -971,7 +1061,17 @@ Tras limpiar de nuevo el área `PL_*`, `EXN ← 0`, `r_dlg_answer` sobre todos l
 Con `CNB = 2` se guarda en la ranura `EXN` (bytes en +0, línea en +8 = 0, texto en +16) y `EXN += 1`, mientras
 `EXN < 6`. Con `CNB = 30` se procesa como en [§12.5](#125-pistas-y-selección-de-oraciones-cnb--30).
 
+**Desde la v8.63.** Las condiciones de la oración no cambiaron (hoy en `dan_he`, `gen_leer.py:5056-5057`). Cambia qué
+se hace con ella: con `BKC = 1` (primera lectura del libro del tema) se cuenta en `BKK` y no se guarda
+(`gen_leer.py:5058-5059`); con `BKO = 1` sólo se leen las del libro del tema y se guardan hasta seis (`dd_hq`,
+`gen_leer.py:5023`). Ver [capítulo 16, §11.2](16-charla-por-el-cubo.md#112-primera-lectura-contar-bkc--1).
+
 ### 12.4 La regla de los lugares (`r_describe`)
+
+> **No se alcanza en el código actual.** Desde el 2026-12-02 (comentario de `gen_leer.py:6952-6955`), después de la
+> lectura de todos los libros se salta incondicionalmente a `wysg_pd` (`gen_leer.py:6956`); esta sección y la §12.5
+> describen código que sigue emitido (`gen_leer.py:6957-6983`) y no se ejecuta. Ver
+> [capítulo 16, §11.4](16-charla-por-el-cubo.md#114-sin-libro-del-tema).
 
 Si `PL_NT = 0` se salta a [§12.6](#126-respuesta-desde-las-oraciones-wysg_pd). Si no (`gen_leer.py:4762-4764`):
 
@@ -1016,6 +1116,12 @@ Si hubo regla (`gen_leer.py:4765-4788`):
 `gen_leer.py:4789-4793`: si `EXN > 0`, `CNB ← 3` y `r_canto` ([§11.3](#113-bifurcación-por-cnb): canto primero; si no hay regla de dos,
 memoria cercana, que con líneas vacías elige la primera no dicha, es decir la ranura 0; luego azar). Si responde:
 `CNB ← 0`, `RD2 ← 0x7711`, `WY_ST ← 9`, `LG_FL ← 0`, `wyg_ok`. Si no, [§10](#10-el-paso-sigue-y-el-orden-de-fuentes) `REPONER`.
+
+**Desde la v8.63: dichas tal cual.** `wysg_pd` está hoy en `gen_leer.py:6984-6996` y entra en `r_canto` con
+`CNB ← 5`, no 3 (`gen_leer.py:6993`): las oraciones del libro del tema, o de todos los libros si no hubo libro del
+tema, se dicen tal como están escritas (memoria cercana, que con líneas vacías elige la primera no dicha; luego
+azar), sin pasar por el canto. Si `EXN = 0` o `r_canto` no responde, `wysg_pw`. Ver
+[§11.3](#113-bifurcación-por-cnb) y [capítulo 16, §11.5](16-charla-por-el-cubo.md#115-dichas-tal-cual-wysg_pd).
 
 ---
 
