@@ -1,6 +1,6 @@
 # Luma Avanzada · v8.63: habla con su cubo ★ versión estable
 
-DOI de esta versión: (se completa cuando Zenodo lo asigne). DOI de todas las versiones: [10.5281/zenodo.25053719](https://doi.org/10.5281/zenodo.25053719).
+DOI de esta versión: [10.5281/zenodo.25140421](https://doi.org/10.5281/zenodo.25140421). DOI de todas las versiones: [10.5281/zenodo.25053719](https://doi.org/10.5281/zenodo.25053719).
 
 **La charla con Luma pasa ahora por la misma escuela con la que aprendió las señas.** Lo que ya sabe lo contesta su
 cubo en un milisegundo. Lo que no sabe lo busca en sus libros, y contesta el libro que trata del tema, con la oración
