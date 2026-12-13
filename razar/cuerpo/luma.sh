@@ -69,7 +69,8 @@ armar() {
   jg="$carpeta/casa/$(etiqueta juego)"; jm="$carpeta/casa/$(etiqueta juego-memoria)"
   if [ -f "$jg" ] && [ -f "$jm" ] && [ "$(od -An -tu8 -j 0 -N 8 "$jg" | tr -d ' ')" = 5 ]; then
     for w in 10 18 19; do printf '\0\0\0\0\0\0\0\0' | dd of="$jg" bs=1 seek=$((8 * w)) conv=notrunc 2>/dev/null; done
-    if [ "$(od -An -tu8 -j 8 -N 8 "$jg" | tr -d ' ')" = "$(od -An -tu8 -j 0 -N 8 "$jm" | tr -d ' ')" ] \
+    # (her memory covers every question of the game: nothing new to learn, straight to her check)
+    if [ "$(od -An -tu8 -j 8 -N 8 "$jg" | tr -d ' ')" -le "$(od -An -tu8 -j 0 -N 8 "$jm" | tr -d ' ')" ] \
        && [ "$(od -An -tu8 -j 56 -N 8 "$jg" | tr -d ' ')" != 0 ]; then
       printf '\4\0\0\0\0\0\0\0' | dd of="$jg" bs=1 seek=$((8 * 17)) conv=notrunc 2>/dev/null
     else
