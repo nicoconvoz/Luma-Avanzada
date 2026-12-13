@@ -1754,7 +1754,7 @@ if HAB:
     ld("j1", "NMODE0"); ld("j2", "NMODE1"); J("jadd j1, j1, j2"); ld("j2", "NMODE2"); J("jadd j1, j1, j2", "jjz j1, hb_done"); st("j1", "Q2")
     li("j3", UNIV * 65536); st("j3", "BY1"); li("j4", (H - UNIV) * 65536)
     for k, (nm, nxt) in enumerate((("NMODE0", "BY2"), ("NMODE1", "BY3"))):
-        ld("j5", nm); J("jmul j5, j5, j4"); ld("j6", "Q2"); J("jdiv j5, j5, j6"); ld("j6", "B"); J("jldi j10, %d" % (2 * 65536), "jmul j6, j6, j10", "jsub j10, j5, j6", "jjnn j10, hb_min%d" % k, "jadd j5, j6, j14")
+        ld("j5", nm); J("jmul j5, j5, j4"); ld("j6", "Q2"); J("jdiv j5, j5, j6"); ld("j6", "B"); li("j10", 2 * 65536); J("jmul j6, j6, j10", "jsub j10, j5, j6", "jjnn j10, hb_min%d" % k, "jadd j5, j6, j14")
         o("hb_min%d:" % k)
         ld("j3", "BY%d" % (k + 1)); J("jadd j3, j3, j5"); st("j3", nxt)
     li("j3", H * 65536); st("j3", "BY0"); setg("HABOK", 1)

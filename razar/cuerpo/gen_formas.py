@@ -1343,5 +1343,17 @@ if LUMA:
     LUMA.routines(globals())
 if RD:
     RD.finish(L)
+# jldi carries 16 bits: a wider number is cut without a word (100000 became -31072 and a copy moved nothing). Any
+# immediate whose bits do not fit stops the build; li() is the way to load it.
+_wide = []
+for _n, _x in enumerate(L):
+    _m = re.match(r"\s*jldi\s+j\d+\s*,\s*(-?)(0?[0-9A-Fa-f]+h|\d+)\s*(;|$)", _x)
+    if _m:
+        _t = _m.group(2)
+        _v = int(_t[:-1], 16) if _t.endswith(("h", "H")) else int(_t)
+        if not -0x8000 <= (-_v if _m.group(1) else _v) <= 0xFFFF:
+            _wide.append("%d: %s   <- %s" % (_n + 1, _x.strip(), " | ".join(y.strip() for y in L[max(0, _n - 4):_n])))
+if _wide:
+    raise SystemExit("jldi wider than 16 bits (use li):\n" + "\n".join(_wide))
 open(os.path.join(AQUI, COMER.out if COMER else "formas.jsm"), "w", encoding="utf-8", newline="\n").write("\n".join(L) + "\n")
 print("ok", len(L), "lines; seeds", " ".join(SEEDS), "; towers", towers, "; room 0 %Xh" % ROOM)

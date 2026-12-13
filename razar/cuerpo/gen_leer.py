@@ -10428,7 +10428,7 @@ def make(g, ST, free):
         q1, q2 = "¿qué tendría que contestar a «".encode(), "»?".encode()
         jl("j1", G9_QLEN); J("jldi j10, %d" % (len(q1) + len(q2) + 64), "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G9_CB); J("jadd j7, j0, j14", "jldi j4, 0")
         for ch in q1: J("jldi j10, %d" % ch, "jadd j11, j7, j4", "jstb j10, j11, 0", "jldi j10, 1", "jadd j4, j4, j10")
-        jl("j2", G9_QBUF); jl("j3", G9_QLEN); J("jldi j8, 100000", "jcall brg_cp")
+        jl("j2", G9_QBUF); jl("j3", G9_QLEN); J("jadd j8, j4, j3", "jcall brg_cp")
         for ch in q2: J("jldi j10, %d" % ch, "jadd j11, j7, j4", "jstb j10, j11, 0", "jldi j10, 1", "jadd j4, j4, j10")
         jl("j1", G9_CB); js("j1", G7_AP); js("j4", G7_AL); J("jldi j1, 3"); js("j1", G7_HINT); J("jjmp g7d_s")
         o("g9_ask0:")
@@ -10724,7 +10724,7 @@ def make(g, ST, free):
         jl("j9", G7_ANS); jl("j1", G11_TL); J("jldi j10, 4", "jshl j1, j1, j10", "jadd j1, j9, j1", "jld j3, j1, 8"); jl("j1", G11_TR); J("jldi j10, 4", "jshl j1, j1, j10", "jadd j1, j9, j1", "jld j4, j1, 8", "jadd j1, j3, j4", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G11_AB)
         J("jadd j7, j0, j14", "jldi j4, 0")
         for side in ("G11_TL", "G11_TR"):
-            jl("j9", G7_ANS); jl("j1", eval(side)); J("jldi j10, 4", "jshl j1, j1, j10", "jadd j1, j9, j1", "jld j3, j1, 8", "jld j2, j1, 0"); jl("j1", G9_AT); J("jadd j2, j2, j1"); jl("j7", G11_AB); J("jldi j8, 1000000", "jcall brg_cp")
+            jl("j9", G7_ANS); jl("j1", eval(side)); J("jldi j10, 4", "jshl j1, j1, j10", "jadd j1, j9, j1", "jld j3, j1, 8", "jld j2, j1, 0"); jl("j1", G9_AT); J("jadd j2, j2, j1"); jl("j7", G11_AB); J("jadd j8, j4, j3", "jcall brg_cp")
             if side == "G11_TL":
                 J("jadd j10, j7, j4", "jldi j11, 32", "jstb j11, j10, 0", "jldi j10, 1", "jadd j4, j4, j10")
         jl("j1", G11_AB); js("j1", G7_AP); js("j4", G7_AL); J("jldi j0, 1", "jret")
@@ -11165,7 +11165,7 @@ def make(g, ST, free):
         o("r_panel:                        ; HER PANEL (see gen_luma.py): drawn again only when what it shows changed (its print:")
         o("                                ; how many thoughts came, how long her words, what is typed and her thoughts are, the")
         o("                                ; first and last letter of each, where her words are scrolled). Nothing new: nothing done")
-        gl("j1", DLR); J("jjz j1, pn_r"); gl("j1", NMROOM); J("jjz j1, pn_r", "jldi j1, 0", "jldi j3, 1000003")
+        gl("j1", DLR); J("jjz j1, pn_r"); gl("j1", NMROOM); J("jjz j1, pn_r", "jldi j1, 0"); li("j3", 1000003)
         def mix(): J("jmul j1, j1, j3", "jadd j1, j1, j2")
         for off in (D_FLC, D_FL, D_OUTL, D_INL, D_SCR0):
             dl("j2", off); mix()
