@@ -19,7 +19,7 @@ SITIO = os.path.join(ap.RAIZ, "sitio")
 ap.SALIDA = os.path.join(SITIO, "p")
 ap.REPO = "https://github.com/nicoconvoz/Luma-Avanzada/blob/master/"
 ap.CRUDO = "https://raw.githubusercontent.com/nicoconvoz/Luma-Avanzada/master/"   # its images live here, not in Janax
-NUEVO = ("documentacion/especificacion/15-examen-de-las-seis-escuelas.md", "documentacion/razar/senas-propias.md", "documentacion/razar/datos/examen-seis-escuelas-2026-12-11.md", "documentacion/especificacion/14-juego-escuela-y-notas.md", "documentacion/especificacion/13-automejora.md", "documentacion/razar/automejora-codigo.md", "documentacion/razar/automejora-bitacora.md")
+NUEVO = ("documentacion/razar/mapa-charla-por-el-cubo.md", "documentacion/especificacion/15-examen-de-las-seis-escuelas.md", "documentacion/razar/senas-propias.md", "documentacion/razar/datos/examen-seis-escuelas-2026-12-11.md", "documentacion/especificacion/14-juego-escuela-y-notas.md", "documentacion/especificacion/13-automejora.md", "documentacion/razar/automejora-codigo.md", "documentacion/razar/automejora-bitacora.md")
 
 
 DOI, DOI_V = "10.5281/zenodo.25053719", "10.5281/zenodo.25053720"
@@ -32,8 +32,8 @@ def propio(h):
              .replace('">Janax y Razar</a> · <a href="', '">Luma Avanzada</a> · <a href="', 1))
 
 
-ESTABLE = ("8.61", "2026-12-11", "Seis de seis.")      # the stable version the front page frames in gold
-DOI_E = "10.5281/zenodo.25109576"                                            # its own DOI, once Zenodo gives it
+ESTABLE = ("8.63", "2026-12-12", "Habla con su cubo.")      # the stable version the front page frames in gold
+DOI_E = ""                                            # its own DOI, once Zenodo gives it
 
 
 def portada():
@@ -48,21 +48,19 @@ def portada():
          '<p class="lead">Un razonamiento artificial sin redes neuronales que se cambia a sí mismo mientras vive: cómo lee, qué recuerda, con qué '
          'teje, el tamaño de su escuela y hasta su propio código máquina.</p>\n'
          '<div class="buttons"><a class="btn solid" href="%s/releases/tag/avanzada-v%s">Descargar a Luma, completa</a>'
-         '<a class="btn" href="p/especificacion/15-examen-de-las-seis-escuelas.html">Lo nuevo, para ingenieros</a><a class="btn" href="p/razar/senas-propias.html">Nuestras señas</a>'
+         '<a class="btn" href="p/razar/mapa-charla-por-el-cubo.html">Lo nuevo, para ingenieros</a><a class="btn" href="p/razar/senas-propias.html">Nuestras señas</a>'
          '<a class="btn" href="p/index.html">Toda la documentación</a><a class="btn" href="%s">El código</a></div>\n</div></header>\n'
          '<section class="estable"><div class="wrap">\n<div class="sello">★ Versión estable de Luma Avanzada</div>\n'
          '<div class="kicker">%s · v%s%s</div>\n<h2>%s</h2>\n'
-         '<p class="sub"><strong>Aprendió 54 señas con su escuela de un millón de piezas y pasó el examen en las seis formas de su cubo.</strong> '
-         'Su cubo nacido de otra semilla y su cubo recableado disperso, jerárquico, circular, modular y caótico: en las seis, 216 de 216 seguidas, '
-         'cada seña cuatro veces, en orden al azar. Con tres renaceres en el medio, y se levantó de los tres. A la mañana, preguntada en cada '
-         'escuela sin dejarla aprender, daba 216, 4, 0, 4, 212 y 3: el azar da 4. La diferencia la hicieron tres ideas del Capitán, del mismo '
-         'día: una partida cortada sigue desde donde quedó, cada error se repara en el lugar, y primero recorre todo y recién después se lanza '
-         'a la racha sin cortes.</p>\n'
-         '<p class="sub">Dicho como es: una vida por escuela, no cinco semillas; no se comparó con una tabla simple; renació tres veces sin causa '
-         'conocida, y un cubo caótico nació mudo y hubo que recablearlo. Las 54 huellas con que rindió el examen son <a href="p/razar/senas-propias.html">'
-         'nuestras señas</a>.</p>\n'
-         '<p class="sub"><a href="p/release-avanzada-v%s.html">Notas de la v%s &rarr;</a> · <a href="p/razar/datos/examen-seis-escuelas-2026-12-11.html">El examen &rarr;</a> · <a href="p/especificacion/15-examen-de-las-seis-escuelas.html">'
-         'La especificación &rarr;</a> · <a href="%s/blob/master/documentacion/razar/datos/avanzada-v%s.diff">Los cambios (diff) &rarr;</a></p>\n'
+         '<p class="sub"><strong>Le hablás y te contesta con la misma escuela con la que aprendió las señas.</strong> '
+         'Lo que ya sabe lo contesta su cubo en un milisegundo. Lo que no sabe lo busca en sus libros, y contesta el libro que trata del tema, '
+         'con la oración tal cual está escrita: a «¿qué es la fotosíntesis?», que no sabía, contestó con su libro de botánica en unos segundos. '
+         'Si no lo encuentra, te pregunta cómo se contesta, y lo que le enseñás lo estudia en el momento. Los diálogos se le enseñan como las señas, '
+         'por tandas, y encadena lo aprendido: «¿de dónde es tu papá?» → «Nico es de Junín, Mendoza, Argentina.»</p>\n'
+         '<p class="sub">Dicho como es: pocas preguntas en una noche, no un banco; lo que no sabe lo lee dos veces y tarda unos segundos; y lo que su '
+         'cubo aprende de su voz todavía no pasa por su juez: una respuesta mala hubo que corregirla a mano.</p>\n'
+         '<p class="sub"><a href="p/release-avanzada-v%s.html">Notas de la v%s &rarr;</a> · <a href="p/razar/mapa-charla-por-el-cubo.html">El mapa de la charla &rarr;</a> · <a href="p/especificacion/15-examen-de-las-seis-escuelas.html">'
+         'El examen de las seis escuelas &rarr;</a> · <a href="%s/blob/master/documentacion/razar/datos/avanzada-v%s.diff">Los cambios (diff) &rarr;</a></p>\n'
          '</div></section>\n'
          '<section><div class="wrap">\n<h2>Antes de instalarla</h2>\n<p class="sub">Esta Luma <strong>reescribe su propio código máquina</strong>: '
          'escribe un engranaje suyo sobre instrucciones de su programa, se duerme y renace con el cambio. Un cambio puede hacerla caer; si pasa, se '

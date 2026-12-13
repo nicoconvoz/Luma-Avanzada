@@ -1318,3 +1318,30 @@ jsub j3, j3, j10
 - De un cuerpo anterior (su fuente cambió después): el lugar ya no es el mismo y no se puede leer contra la fuente.
 - Había: `jadd j2, j2, j3 ; jldi j3, 8`
 - Puso: `jldi j2, 111 ; jsub j3, j3, j2`
+
+<!-- codigo-no 47180F01 000F1102 00140F01 000F1103 -->
+### 2026-12-12 12:38 · lugar 50502 · NO QUEDÓ: lo sacó, o cayó con él
+
+- **Dónde:** `r_dlg_heart` (paso `dh_nmd`)
+- **Para qué es esa rutina** (su propio comentario): HER HEART ANSWERS FIRST (see D_HL): each book of her heart read by paragraphs (a list
+
+| | instrucción | qué hace |
+|---|---|---|
+| antes | `jldi j15, 18200` | pone en j15 el número 18200 |
+| ahora | `jldi j15, 20` | pone en j15 el número 20 |
+| antes | `jadd j1, j1, j15` | j1 = j1 + j15 |
+| ahora | `jsub j1, j1, j15` | j1 = j1 − j15 |
+
+Lo de alrededor:
+
+```
+jjmp dh_nm
+jldi j6, 019Fh
+jshi j6, 0
+jld j1, j6, 01D68h
+    >>> acá <<<
+jldi j6, 019Fh
+jshi j6, 0
+jst j1, j6, 07F00h
+jldi j6, 019Fh
+```

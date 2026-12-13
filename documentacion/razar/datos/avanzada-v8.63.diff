@@ -1,0 +1,2155 @@
+diff --git a/razar/cardumen/cardumen_cubo.jsm b/razar/cardumen/cardumen_cubo.jsm
+index 5420c90..3c1be76 100644
+--- a/razar/cardumen/cardumen_cubo.jsm
++++ b/razar/cardumen/cardumen_cubo.jsm
+@@ -52,7 +52,7 @@ ACTN  = 2B8h                    ; how many in each
+ TOUCHN = 2C0h
+ WOKN  = 2C8h
+ PSLEN = 2D0h                    ; the greetings of the song before (the waves to clean)
+-FRESH = 2D8h                    ; 1 once every table was filled whole (the first song)
++FRESH = 2D8h                    ; 0: its tables are to be filled whole at the first song; 2: its room is new; 1: done
+ LCNT  = 2E0h                    ; learning: which of AWOKL
+ ; RUSSIAN DOLLS (the Capitan, 2026-12-10: "dale un tamano maximo y mete un cubo mas pequeno dentro y otro mas pequeno
+ ; dentro, como las munecas rusas: si con una capacidad no alcanza se abre una frontera mas, hasta que alcance"). It is
+@@ -471,6 +471,8 @@ b_say:
+   jst j13, j1, ROOMB
+   jld j2, j1, NEED
+   jst j2, j1, HAVE
++  jldi j2, 2                    ; (a new room: see A NEW ROOM IS CLEAN)
++  jst j2, j1, FRESH
+ b_kept:
+   jldi j1, 0
+   jld j13, j1, ROOMB
+@@ -906,14 +908,24 @@ p_done:
+ 
+ ; One song: its SLEN greetings (SONG) go in, one per step, each a wave; their pushes add up; the top face of each step
+ ; is kept (ATOP) and the shape learns from it. Uses j1-j14.
++; A NEW ROOM IS CLEAN (the Capitan, 2026-12-11: her school of every day of side 100, "se usa lo que se necesita").
++; Every room the engine builds is new memory, all zeros, and the host gives it a page only when it is written
++; (ambientes.inc, box_new). So in a new room only what is not zero is written: the step each piece first woke, -1.
++; Filling the rest with zeros wrote it all, and a cube of side 100 with its 256 waves and its longest song wrote some
++; 2 GB that no song touches while its doll is small. A room it keeps (born again, as big) is filled whole, as before.
+ sing:
+   jldi j13, 0
+   jld j1, j13, FRESH
+-  jjnz j1, sg_part
+-  jld j1, j13, AFT              ; the first song: every table whole, once
++  jldi j2, 1
++  jsub j2, j1, j2
++  jjz j2, sg_part
++  jld j1, j13, AFT              ; the first song: what is not zero, and every table whole if its room is not new
+   jld j2, j13, PP
+   jldi j3, 0FFFFh
+   jcall0 j13, fillq
++  jldi j13, 0
++  jld j1, j13, FRESH
++  jjnz j1, sg_new
+   jld j1, j13, ANOW
+   jld j2, j13, PP
+   jld j3, j13, WCAP
+@@ -958,6 +970,8 @@ sing:
+   jshr j2, j2, j3
+   jldi j3, 0
+   jcall0 j13, fillq
++sg_new:
++  jldi j13, 0
+   jst j13, j13, PTOPW
+   jldi j1, 1
+   jst j1, j13, FRESH
+diff --git a/razar/cuerpo/codigo_sigue.py b/razar/cuerpo/codigo_sigue.py
+new file mode 100644
+index 0000000..9cc4662
+--- /dev/null
++++ b/razar/cuerpo/codigo_sigue.py
+@@ -0,0 +1,88 @@
++"""codigo_sigue.py <new limpio> <record file>... --antes <old limpio>...: HER CHANGES FOLLOW HER CODE (the Capitan,
++2026-12-11, after her answers lost the warmth they had on the night of the 10th: the changes she had made to her own code
++were still kept, but her source had grown before them and they no longer found their instructions: of 22, 8 were
++written). A change is kept as the place it was written at and the instructions that were there (codigo.sh). When her
++body is built again from a source that changed, code added before a change moves it; the place is then wrong and the
++change waits for ever. Here each change looks for its neighborhood: in the body it was written on, its own
++instructions and the CONTEXT ones on each side; in the new body, the place where that whole stretch is, exactly and
++only once. There it moves: its place becomes where its instructions are now. If the stretch is not there, or is there
++more than once, it is left as it was and it waits, as before. (A diff of the two whole bodies, tried first, took more
++than ten minutes on a body that changed much: too long for every birth.) Nothing is forced and nothing is lost; the record keeps what was
++there and what she puts, so the change can always be taken back.
++
++The old bodies are tried in order; the first on which the change fits at its place is the one it was written on.
++A record is 160 bytes: state, place (an instruction is four bytes), how many, the eight that were there, the eight
++she puts. Writes each record file again only if some place changed, and says what it did."""
++import struct, sys
++
++CONTEXT = 8                     # instructions on each side: criterion, not measured; two alone repeat by thousands
++
++
++def words(path):
++    b = open(path, "rb").read()
++    return list(struct.unpack("<%dI" % (len(b) // 4), b[:len(b) // 4 * 4]))
++
++
++def fits(body, place, era):
++    return place + len(era) <= len(body) and body[place:place + len(era)] == era
++
++
++def once(hay, needle):
++    """the instruction where needle is in hay, if it is there exactly once; else None"""
++    at, found = 0, None
++    while True:
++        i = hay.find(needle, at)
++        if i < 0:
++            return found
++        if i % 4 == 0:
++            if found is not None:
++                return None
++            found = i // 4
++        at = i + 1
++
++
++def main(argv):
++    if "--antes" not in argv:
++        print(__doc__); return 2
++    k = argv.index("--antes")
++    new_path, files, olds = argv[0], argv[1:k], argv[k + 1:]
++    new = words(new_path)
++    newb = struct.pack("<%dI" % len(new), *new)
++    olds = [(p, words(p)) for p in olds]
++    moved = stayed = waits = 0
++    for f in files:
++        try:
++            data = bytearray(open(f, "rb").read())
++        except OSError:
++            continue
++        changed = False
++        for o in range(0, len(data) - 159, 160):
++            state, place, n = struct.unpack_from("<3Q", data, o)
++            if not 1 <= n <= 8:
++                continue
++            era = [w & 0xFFFFFFFF for w in struct.unpack_from("<%dQ" % n, data, o + 24)]
++            if fits(new, place, era):
++                stayed += 1; continue
++            to = None
++            for p, old in olds:
++                if not fits(old, place, era):
++                    continue
++                a = max(0, place - CONTEXT); b = min(len(old), place + n + CONTEXT)
++                at = once(newb, struct.pack("<%dI" % (b - a), *old[a:b]))
++                if at is not None:
++                    to = at + place - a
++                break
++            if to is not None and fits(new, to, era):
++                struct.pack_into("<Q", data, o + 8, to)
++                changed = True; moved += 1
++                print("lugar %d -> %d" % (place, to))
++            else:
++                waits += 1
++        if changed:
++            open(f, "wb").write(data)
++    print("en su lugar %d, movidos %d, esperan %d" % (stayed, moved, waits))
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main(sys.argv[1:]))
+diff --git a/razar/cuerpo/dialogos_juego.py b/razar/cuerpo/dialogos_juego.py
+new file mode 100644
+index 0000000..8836599
+--- /dev/null
++++ b/razar/cuerpo/dialogos_juego.py
+@@ -0,0 +1,73 @@
++"""dialogos_juego.py <preguntas.txt> <nunca_vistas.txt> [her house]: her game's test 5, QUESTIONS (gen_leer.py: G6).
++Written outside her, as the sheet of signs is cut outside her (senas.py).
++
++  preguntas.txt     one a line: question|the answer that orients it. The things of the game, in their order. A line
++                    that begins with ">" goes on the little talk of the line before: its CONTEXT is that line's answer
++                    ("dialogos-c"; the Capitan, 2026-12-12: "la solucion fue contexto").
++  nunca_vistas.txt  one a line: a question she never practised|the practised question it means (its text, as above).
++
++A question is said BY ITS OWN WORDS: lower case, without accents or signs, its three longest words (the ones that
++say most of it; with fewer words they repeat), each sixteen bits (FNV-1a of its letters), one piece of her floor
++each (gj_piezas). Two questions that share a word share a piece; that is all the game is given to understand a
++question it never heard. Writes "dialogos" in her house: K prints of 8 bytes, then {print, thing} for each one never
++practised; "dialogos-r", the answer of each, a line as long as it is; and says what to put in "juego" (mode 5, K, and P as its twenty-third word)."""
++import os, re, struct, sys, unicodedata
++
++
++def palabras(t):
++    t = "".join(c for c in unicodedata.normalize("NFD", t.lower()) if unicodedata.category(c) != "Mn")
++    return re.findall(r"[a-z0-9]+", t)
++
++
++def fnv16(w):
++    h = 0x811C9DC5
++    for b in w.encode():
++        h = ((h ^ b) * 0x01000193) & 0xFFFFFFFF
++    return (h ^ (h >> 16)) & 0xFFFF
++
++
++def huella(t):
++    ws = palabras(t)
++    if not ws: raise SystemExit("una pregunta sin palabras: %r" % t)
++    tres = sorted(range(len(ws)), key=lambda i: (-len(ws[i]), i))[:3]
++    tres = [ws[i] for i in sorted(tres)]
++    while len(tres) < 3: tres.append(tres[len(tres) % len(ws)])
++    return fnv16(tres[0]) | fnv16(tres[1]) << 16 | fnv16(tres[2]) << 32, tres
++
++
++def main(a):
++    casa = a[2] if len(a) > 2 else "E:/Luma/casa"
++    crudo = [l for l in open(a[0], encoding="utf-8").read().splitlines() if "|" in l]
++    pares, ctx = [], []
++    for l in crudo:
++        sigue = l.startswith(">"); q, r_ = l.lstrip(">").strip().split("|", 1)
++        ctx.append(pares[-1][1] if sigue and pares else ""); pares.append([q, r_])
++    nuevas = [l.split("|", 1) for l in open(a[1], encoding="utf-8").read().splitlines() if "|" in l]
++    idx = {}
++    for k, (p, _) in enumerate(pares): idx.setdefault(palabras(p).__str__(), k)
++    out = b""
++    # THE SENTENCE IS AN ATOM (gen_leer.py, G9_T): two questions with the same answer share a place, the answer; the later
++    # one is said with the first part of the first that has it (its third part), as she does when she learns it at once.
++    primera, hs = {}, []
++    for k, (p, r) in enumerate(pares):
++        h, t = huella(p); clave = r.replace("\n", " ").strip().encode("utf-8")
++        if clave in primera: h = (h & 0xFFFFFFFF) | (hs[primera[clave]] & 0xFFFF) << 32
++        else: primera[clave] = k
++        hs.append(h); out += struct.pack("<Q", h); print("%2d %-38s %s" % (k, p, " ".join(t)))
++    for n, p in nuevas:
++        k = idx.get(palabras(p).__str__())
++        if k is None: raise SystemExit("no es una de las preguntas: %r" % p)
++        h, t = huella(n); out += struct.pack("<2Q", h, k); print("   %-38s -> %2d  %s" % (n, k, " ".join(t)))
++    open(os.path.join(casa, "dialogos".encode().hex()), "wb").write(out)
++    # the answers, one a line, each as long as it is (gen_leer.py, G7 and G9_AT: "si es corta, corta; si es larga, larga")
++    ans = b"".join(r.replace("\n", " ").strip().encode("utf-8") + b"\n" for _, r in pares)
++    open(os.path.join(casa, "dialogos-r".encode().hex()), "wb").write(ans)
++    # the context of each (0: none), then of each never practised (none yet): gen_leer.py, G8
++    cx = b"".join(struct.pack("<Q", huella(c)[0] if palabras(c) else 0) for c in ctx) + bytes(8 * len(nuevas))
++    open(os.path.join(casa, "dialogos-c".encode().hex()), "wb").write(cx)
++    print("con contexto: %d de %d" % (sum(1 for c in ctx if c), len(pares)))
++    print("K = %d preguntas, P = %d nunca vistas: juego modo 5, K en su segunda palabra, P en la vigesimotercera" % (len(pares), len(nuevas)))
++
++
++if __name__ == "__main__":
++    main(sys.argv[1:])
+diff --git a/razar/cuerpo/estudio_dialogos.py b/razar/cuerpo/estudio_dialogos.py
+new file mode 100644
+index 0000000..7d15d63
+--- /dev/null
++++ b/razar/cuerpo/estudio_dialogos.py
+@@ -0,0 +1,42 @@
++"""estudio_dialogos.py <lotes folder> <up to lot N> [her house]: HER REPERTOIRE, A PORTION AT A TIME (the Capitan,
++2026-12-12: "dejala estudiando de todo sobre todo, dialogos con el cubo, respuestas nuevas, hasta que aprenda a contestar;
++anda de a porciones que pueda digerir, nada con 1000, con 30 o 16 como ahora, y que vaya de a poco sumando al
++repertorio"). Her questions are lote-00.txt, lote-01.txt, ... (question|answer, one a line, written in good Spanish);
++the ones she never practised, nunca-vistas.txt (they mean questions of lot 00). What she learned talking with him
++("dialogos-vivos" of her house) comes after the lots, each question once. This writes her game of questions with
++every lot up to N ("dialogos", "dialogos-r": dialogos_juego.py) and puts its K in "juego", keeping all else: at her next
++birth she learns the new ones with what she knows in its place (gen_leer.py, gro_ok; luma.sh)."""
++import glob, os, struct, sys, tempfile
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import dialogos_juego
++
++
++def main(a):
++    carpeta, n = a[0], int(a[1]); casa = a[2] if len(a) > 2 else "E:/Luma/casa"
++    lines = []
++    for k in range(n + 1):
++        f = os.path.join(carpeta, "lote-%02d.txt" % k)
++        lines += [l for l in open(f, encoding="utf-8").read().splitlines() if "|" in l]
++    # what she learned talking with him (gen_leer.py, G9: "dialogos-vivos", his line|its answer), each question once
++    vv = os.path.join(casa, "dialogos-vivos".encode().hex())
++    if os.path.exists(vv):
++        # (each question once, where it first was; its newest answer wins: she was corrected, gen_leer.py G9_QBUF)
++        donde = {dialogos_juego.huella(l.lstrip(">").split("|", 1)[0])[0]: i for i, l in enumerate(lines)}
++        for l in open(vv, encoding="utf-8", errors="replace").read().splitlines():
++            corr = l.startswith("="); l = l.lstrip("=")      # (a correction of his: only it replaces an answer)
++            if "|" not in l or not dialogos_juego.palabras(l.split("|", 1)[0]): continue
++            h = dialogos_juego.huella(l.split("|", 1)[0])[0]
++            if h in donde and not corr: continue
++            if h in donde:
++                i = donde[h]; pre = ">" if lines[i].startswith(">") else ""
++                lines[i] = pre + lines[i].lstrip(">").split("|", 1)[0] + "|" + l.split("|", 1)[1]
++            else: donde[h] = len(lines); lines.append(l.replace(">", ""))
++    t = os.path.join(tempfile.gettempdir(), "luma-preguntas.txt"); open(t, "w", encoding="utf-8").write("\n".join(lines) + "\n")
++    dialogos_juego.main([t, os.path.join(carpeta, "nunca-vistas.txt"), casa])
++    p = os.path.join(casa, "juego".encode().hex()); b = bytearray(open(p, "rb").read())
++    g = list(struct.unpack("<24q", b[:192])); g[0] = 5; g[1] = len(lines); b[:192] = struct.pack("<24q", *g)
++    open(p, "wb").write(b); print("juego: %d preguntas (lotes 00 a %02d)" % (len(lines), n))
++
++
++if __name__ == "__main__":
++    main(sys.argv[1:])
+diff --git a/razar/cuerpo/gen_leer.py b/razar/cuerpo/gen_leer.py
+index 2fce43b..3e3f5c1 100644
+--- a/razar/cuerpo/gen_leer.py
++++ b/razar/cuerpo/gen_leer.py
+@@ -536,7 +536,9 @@ MU_FRAMES = 1                 # frames per step: her pulse is one frame, 33 ms,
+ # steps at most (criterion: with side 48 they lasted about a hundred; a longer one is cut, and said). Her school of
+ # every day keeps its 256 waves: what she says to him can be 255 words long.
+ MU_GWAVES, MU_GSTEPS = 4, 4096
+-MU_MAX = 48                   # the largest side: the Capitan's ("dale un tamano maximo de 48")
++MU_MAX = 100                  # the largest side: the Capitan's ("dale un tamano maximo de 48"; 2026-12-11, after the six
++                              # schools: "el cubo de 100 permanente, que se automodifique"). She opens it herself, doll
++                              # by doll; its room is paid only where it is written (cardumen_cubo.jsm: A NEW ROOM IS CLEAN)
+ (ME_GAME, ME_OPEN, ME_S, ME_Q, ME_LS, ME_LN, ME_NP, ME_SP, ME_LBL, ME_C1, ME_C2, ME_CN, ME_CS, ME_CLB) = (120, 128, 136, 144, 152, 160, 168, 176, 192, 200, 208, 216, 224, 232)
+ MU_HELD = D_MU + 120          # 1 once a note began at the step being sounded (the ones before it were let go)
+ MU_TXT = MU_LBL + 32          # the line of her living kernel, over her music (128 bytes)
+@@ -876,7 +878,7 @@ JZP, JZOK, JZMEAN, JZDEV = 0x1720, 0x1728, 0x1730, 0x1738
+ JZ_LB3 = 304                 # the label of "armonia"
+ JZ_NW, JZ_WB, JZ_AS = 296, 328, 344   # how many words she ascended, a word being written (sixteen bytes), 1 = this reading ascends
+ JZ_G, JZ_GH, JZ_SVM = 272, 280, 288   # the genome being asked, its synapse, what the mutant saved in this reading
+-JZ_LB, JZ_LB2, JZ_HD, JZ_LN, JZ_SV, JZ_ROOM = 384, 392, 408, 504, 536, 704 + 384 + 4752 + 464 + 768   # (the last ones: her preface, PJ, and its way into her body, PB)
++JZ_LB, JZ_LB2, JZ_HD, JZ_LN, JZ_SV, JZ_ROOM = 384, 392, 408, 504, 536, 704 + 384 + 4752 + 464 + 1792 + 128  # (the last ones: her preface, PJ, and its way into her body, PB)
+ # HER PREFACE: SHE MENDS HOW SHE READS, ALONE (the Capitan, 2026-12-09: "quiero que el taller sea ella misma
+ # regenerandose y mejorando siempre, con un backup del diff a cuestas"; "se autoregenera y mejora guardando el diff
+ # solo de la mejora; si pasa la prueba se vuelve a mejorar y queda guardado en la carpeta de diff de cambios";
+@@ -1168,6 +1170,122 @@ GJ_FIX = G5 + 112
+ # step and a beginning of her luck (GJ_PST, prime with K; GJ_POF). Then her run, as it was: K things by her luck,
+ # 4 K right in a row; a miss there is mended first and the run begins again. Kept at the end of "juego-memoria".
+ GJ_PASS, GJ_PST, GJ_POF = G5 + 120, G5 + 128, G5 + 136
++# TEST 5, QUESTIONS (the Capitan, 2026-12-12: "entrenala con dialogos... usa el otro camino, el de las senas, que se
++# ponia a cantar el cubo"). The things are questions, each with the answer that orients it, written outside her
++# (razar/cuerpo/dialogos_juego.py). A question is said BY ITS OWN WORDS: its print is three of its words, sixteen bits
++# each, so that two questions that share a word share a piece of her floor (gj_piezas); the rest is test 4's round.
++# "dialogos" of her house: K prints (8 bytes each), then P questions she never practised (P = the twenty-third word
++# of "juego"), each {its print, the thing it means}. When she arrives, what she learned is kept (gj_mem) and, IN HER
++# SAME SCHOOL, each of those is sung by its own words and she is asked which thing it is, without learning (phase 4;
++# asked and right: G3_TR, G3_TH). That is the test that says whether she understands a question or only its label:
++# the game alone would learn K labels, whatever they were (said to the Capitan before building it).
++G6_ROW, G6_PZ, G6_LB = G5 + 144, G5 + 152, G5 + 160
++# HER SCHOOL ANSWERS HIM (the Capitan, 2026-12-12: "chau pensadora, es muy lenta y de poco fiar, aguante el cubo";
++# "el cubo ya funciona con las escuelas, solo que ahora se debe expresar en tiempo real"; "que recuerde Luma, que el
++# cubo funcione tal como funciono en las escuelas"). When test 5 has arrived in this life's school (she practised the
++# questions in it, as in every school of the exam: her names and all she heard are hers, the school is new), each line
++# he types is not sent to her thinker: it is said BY ITS OWN WORDS, as a question never practised (its print, the
++# same rule as dialogos_juego.py: lower case, no accents, its three longest words, sixteen bits each), and her school
++# is asked which thing it is, in one round of test 5's phase 4: her same school, without learning. She answers the
++# answer of that thing ("dialogos-r" of her house: 256 bytes a thing); with no note heard, "no se". What he types
++# while her school sings waits its turn. Her thinker is not woken for him: it goes on with her study and her rain.
++# (Her answer is not sung to her school afterwards, as it was with her thinker's: in the schools a round sang only what
++# it played. Said: in her room, the soft song of each answer does not sound now.)
++G7 = G5 + 176
++(G7_RDY, G7_ON, G7_BUF, G7_LEN, G7_PEND, G7_PBUF, G7_PLEN, G7_ANS, G7_KT0, G7_R0A, G7_R0B, G7_PR, G7_ORD, G7_AP, G7_AL,
++ G7_NOSE, G7_LB, _g7a, G7_HLB, _g7b) = (G7 + 8 * i for i in range(20))
++G7_S = G7 + 160                   # her three longest words so far: length, order, sixteen bits, each (9 qwords)
++# HER SCHOOL IS THE COMPASS, HER THINKER THE VOICE (the Capitan, 2026-12-12: "fusiona pensadora con el cubo"; his own
++# rule: "Luma improvisa, la brujula orienta"; and "palabras indice, oraciones sustancia"). Her school answers at once,
++# and that stays. Then her thinker is given his line WITH her school's answer: its words are what she looks for in her
++# books, her song deduces by the rule of the hole, she improvises. What it brings is said only if it holds a word of
++# four letters or more of what her school said (it went where the compass points); else her school's answer stays.
++# When her school did not know ("no se"), her thinker is given his line alone, and what it brings is said.
++G7_CB, G7_HINT = G7 + 232, G7 + 240     # the line her thinker is given; 1 her school answered, 2 it did not know
++# A WHOLE LAP WITHOUT A MISS ENDS HER FIRST PASS (the Capitan, 2026-12-12: "si llega al 100%... no es necesario que termine
++# la primera vuelta, seria desperdiciar tiempo; podriamos correr la definitiva"). Each lap of her first pass goes through
++# every thing exactly once (GJ_PST, a step coprime with K): a lap with no miss has shown every one of them. Her first pass
++# ends there and her run, the proof, begins; what she did not know breaks it and is mended, as ever. (Not "130 %": a
++# share of hits in a row does not say every thing was there; a lap does.)
++GJ_LMISS = G7 + 248                     # misses in this lap of her first pass
++# HER RUN, STUDYING, IS ONE LAP IN AN ORDER OF HER LUCK (the Capitan, 2026-12-12: "porque es necesario llegar a los 248 si
++# claramente ya entendio todo"; "que este estudio valga"). Four times K in a row is the bench's criterion (Razar against
++# EGG, Yui's exam: "cada sena cuatro veces"), kept for examinations. Studying her questions (test 5) she arrives when
++# she said every one of them once, shuffled, without a miss: each lap of her run is her first pass's rule, a beginning
++# and a step of her luck coprime with K (GJ_RST, GJ_ROF), so the K rounds of a lap are the K things. A run she already
++# had when this came (longer than a lap) counts: it ends at her next hit.
++GJ_RST, GJ_ROF = G7 + 256, G7 + 264
++# HER LAPS GO THROUGH WHAT IS NEW (the Capitan, 2026-12-12: "lo aprendido tambien ayuda a lo que aprende nuevo"; measured
++# that day, lot 2: the questions she knew, 261 rounds and no miss; the new ones, all 20 misses, and 16 of 34 right at
++# first sight). When her repertoire grew, the things she already knew are proven (and the questions never practised
++# still look at them); her first pass goes only through the new ones: G3_TA is where they begin (the K of her memory,
++# kept in "juego"), GJ_KN how many they are (gj_setkn). In every other game it is K and nothing changes.
++GJ_KN = G7 + 272
++# A QUESTION WITH WHAT CAME BEFORE (the Capitan, 2026-12-12: "la solucion fue contexto"; documentacion/razar/cardumen.md,
++# "El contexto", 2026-11-07: a question kept by its words AND those of its context, heard together; the short ones went
++# from 37 % to 91 %; and "no quiero reglas, quiero ayudar al contexto para que el deduzca las reglas"). A question of her
++# repertoire may come with its context, the answer before it in a little talk ("dialogos-c": K prints, then one for each
++# question never practised; 0: none). Then her school is sung two greetings: the context, then the question; what she
++# hears of it is the thing in that context. Talking with him, the context of his line is what she said to him last.
++# A question with no context is sung as it always was.
++G8 = G7 + 280
++(G8_CTX, G8_PC, G8_PCTX, G8_CZ, G8_LB, _g8a, G8_SB, G8_SL) = (G8 + 8 * i for i in range(8))
++# THE SENTENCE IS AN ATOM TOO (the Capitan, 2026-12-12: "el atomo como letra, como terminacion, como puntuacion, como
++# oracion o frase o incluso como parrafo"; "si algo no entendemos lo asociamos a lo mas proximo y construimos a partir de
++# ahi"; documentacion/razar/mapa-charla-por-el-cubo.md). His rule of the places: two atoms that share two places are of
++# one kind. His line is said by its parts (three of its words, gj_piezas); the question she knows that is nearest to it
++# is her school's guess. If his line shares two of its parts or more with it, it is of its kind: she answers with that
++# answer, and his line joins that kind in her repertoire ("dialogos-vivos": his line|the answer). If not, she asks as
++# she was taught to (r_ensenado, the Capitan, 2026-12-02: "me ensenas a contestar a eso?"), and what he says next is the
++# answer of his line: it joins her repertoire, and she says it back. Her next lot of study learns them all.
++(G9_TEACH, G9_TBUF, G9_TLEN, G9_LB, _g9a, G9_CH) = (G8 + 96 + 8 * i for i in range(6))
++G9_ASK = G8 + 144                 # her question, as she was taught to ask it (40 bytes: it is 33)
++G9_TR, G9_TH = G8 + 184, G8 + 192 # her check's counts, kept while a line of his is answered (they stay what her check said)
++# WHAT HE TAUGHT HER, AT ONCE (the Capitan, 2026-12-12: "ya le ensene pero me vuelve a preguntar"): her school learns it at
++# her next study; in this life she keeps it too, {his line's print, its answer (256 bytes)}, and his same line is
++# answered with it before her school is asked. Her room for it grows as she is taught (doubled when full).
++G9_MEM, G9_MN, G9_MC = G8 + 200, G8 + 208, G8 + 216
++# STUDIED AT ONCE (the Capitan, 2026-12-12: "quiero que lo estudie en el mismo instante, no tareas separadas, todo al mismo
++# tiempo"). What he teaches her, or a new way of asking she took into a kind, becomes at once one more thing of her game
++# (her rows grow by one; a print she already has is not added twice), and her school studies it there and then: her
++# first pass goes through it alone, and a lap without a miss is her arrival (no check after it: G9_LV).
++# AND THE SENTENCE IS AN ATOM (his rule of the places): two questions with the same answer share a place, the answer;
++# they are of one kind, and the new one is said with the first part of the first that has that answer (dialogos_juego.py
++# says the same of her repertoire). G9_K0: the thing being grown; G9_T: the one of its kind.
++G9_LV, G9_T = G8 + 224, G8 + 232
++# EACH ANSWER AS LONG AS IT IS (the Capitan, 2026-12-12: "no pongas limites, autoajustable siempre, regla de la casa";
++# "si es corta, corta; si es larga, larga"). Her answers are one text ("dialogos-r": each a line), kept whole in a room
++# that grows as she is taught (doubled when it is full: G9_AT, G9_AN used, G9_AC its size); G7_ANS says, for each thing,
++# where its answer begins and how long it is (16 bytes a thing). What she keeps for this life (G9_MEM) is {print, its
++# length, where it is}: each answer in a room of its own size.
++G9_AT, G9_AN, G9_AC = G8 + 240, G8 + 248, G8 + 256
++# SHE IS CORRECTED (the Capitan, 2026-12-12, after "eso esta mal" was learned as a question: "armalo asi"). His last
++# question is kept (G9_QBUF, its bytes, its print). A line of his that is not a question and that her school does not
++# know speaks of her last answer: she asks "que tendria que contestar a <his last question>?", and what he says replaces
++# what she had learned of it: at once (its answer in her text, and first in what she keeps for this life), and for her
++# next lives (the newest answer of a question wins in "dialogos-vivos", estudio_dialogos.py).
++G9_QBUF, G9_QLEN, G9_QPR, G9_REPL, G9_CB = G8 + 264, G8 + 272, G8 + 280, G8 + 288, G8 + 296
++# SHE CHAINS (the Capitan, 2026-12-12: "si sabe que su papa soy yo y que Nico vive en Junin, si le pregunto donde vive su
++# papa deberia saberlo"; "no reinventes la rueda": razar/cardumen/encadena.jsm). The steps of her repertoire are found by
++# encadena's rule (pasos_dialogos.py: two cases, one place that changes) and kept in "pasos": {the word before the
++# entity, the entity, the answer}. When her school does not know his line and it holds a step's word and entity (his
++# words: G10_WB), the entity is put in place of its answer, the answers of one step being the entities of the next; the
++# nearest question she knows to what is left, sharing two parts or more, answers him, and his line is learned with it.
++G10 = G8 + 304
++(G10_PB, G10_PN, G10_WB, G10_WN, G10_I, G10_SP, G10_BS, G10_BT, G10_LB, _g10a) = (G10 + 8 * i for i in range(10))
++G9_XA, G9_XL, G9_XC = G10 + 80, G10 + 88, G10 + 96    # an answer being learned: where, how long, its own copy
++# THE HALF SAYS NOTHING (Razar's nitidez: "lo que se dice en todos lados no dice nada de nadie"): the words that make half
++# of her books ("mitad", sixteen bits each, mitad_dialogos.py) are not a word in common (g7_share): "donde" is in her
++# question and in a line about Nazareth, and says nothing of either.
++G10_MB, G10_MN, G10_ML = G10 + 104, G10 + 112, G10 + 120
++# TWO QUESTIONS IN ONE (the Capitan, 2026-12-12: "no supo contestar una pregunta doble"). No word is said to join them:
++# his line is cut at each of its spaces, and when both pieces are questions she knows (the same print as one of hers),
++# she answers both, one after the other. What she knows says where a line is two.
++G11 = G10 + 128
++(G11_B, G11_L, G11_P, G11_I, G11_TL, G11_TR, G11_AB, G11_CL) = (G11 + 8 * i for i in range(8))   # G11_CL: what her voice was given
++G12 = G11 + 64                     # WHICH BOOK IS ABOUT IT (2026-12-12, see wysg_pzd): counting, the count in this book, where
++(BKC, BKK, BKI, BKB, BKBK, BKBL, BKO) = (G12 + 8 * i for i in range(7))   # it began, the best book, its count and lines, only it
++G7_QN, G7_QS = G12 + 56, G12 + 64  # his lines to her school, counted; the count when her voice was given one (see pnd_him)
+ GJ_SIZE, GJ_SAVE = 576, 112                                   # (the Capitan, 2026-12-10: "ahora 32 cosas". It was made for 16,
+                                                               #  the bench's largest: now her rows and her table are made
+                                                               #  as she is born, the size K asks. A round's line keeps the
+@@ -4752,6 +4870,9 @@ def make(g, ST, free):
+         o("dan_ohd:")
+         ld("j11", "EXR"); J("jjz j11, dan_ohx"); li("j15", PL_BASE + PL_TMP); J("jadd j11, j11, j15", "jst j2, j11, 48")
+         o("dan_ohx:")
++        o("  ; (the second reading, BKO: only the book that is about it, as the Book alone once was)")
++        jl("j1", BKO); J("jjz j1, dan_bk0"); dl("j9", D_LI); jl("j2", BKB); J("jsub j10, j9, j2", "jjnz j10, dan_n", "jjmp dan_obz")
++        o("dan_bk0:")
+         o("  ; (THE BOOK, see wysg_pt: her first book, the one whose label is \"libro\" and nothing else. While only it is")
+         o("  ; read, every other book is passed over)")
+         ld("j11", "EXR"); J("jjz j11, dan_obz"); li("j15", PL_BASE + PL_TMP); J("jadd j11, j11, j15", "jld j1, j11, 80", "jjz j1, dan_obz"); dl("j9", D_LI); J("jld j3, j9, 0")
+@@ -4795,6 +4916,7 @@ def make(g, ST, free):
+         J("jldi j10, 5"); dl("j11", D_FB); dl("j12", D_FE); J("jcall r_file", "jldi j10, 7", "jcall r_file")
+         dl("j1", D_FB); gs("j1", BP); dl("j2", D_FE); J("jadd j1, j1, j2"); gs("j1", BE)
+         J("jcall ar_begin                 ; (a book new to her, or changed: its words leave their print as she reads it)")
++        js("j14", BKK); dl("j1", D_ID); js("j1", BKI)
+         o("dan_line:")
+         ld("j1", "CNB"); J("jldi j10, 2", "jand j10, j1, j10", "jjz j10, dd_nl"); ld("j9", "EXR"); J("jjz j9, dd_nl"); plr("j9")
+         J("jst j14, j9, %d" % PL_PVP, "jst j14, j9, %d" % PL_PVX, "jst j14, j9, %d" % PL_PVS, "jst j14, j9, %d" % PL_PVE, "jst j14, j9, %d" % PL_PPS, "jst j14, j9, %d" % PL_PPP)
+@@ -4932,7 +5054,11 @@ def make(g, ST, free):
+             J("jldi j10, %d" % ch, "jsub j10, j5, j10", "jjz j10, dan_he")
+         J("jjmp dan_hq")
+         o("dan_he:")
+-        J("jldi j10, 2", "jsub j10, j12, j10", "jjn j10, dan_hx", "jsub j4, j9, j3", "jldi j10, 480", "jsub j10, j4, j10", "jjnn j10, dan_hx"); ld("j1", "CNB"); J("jldi j10, 30", "jsub j10, j1, j10", "jjz j10, dan_hC"); ld("j7", "EXR"); ld("j5", "EXN"); J("jldi j10, 10", "jshl j5, j5, j10", "jadd j7, j7, j5", "jst j4, j7, 0", "jst j14, j7, 8", "jldi j5, 0")
++        J("jldi j10, 2", "jsub j10, j12, j10", "jjn j10, dan_hx", "jsub j4, j9, j3", "jldi j10, 480", "jsub j10, j4, j10", "jjnn j10, dan_hx")
++        o("  ; (WHICH BOOK IS ABOUT IT, the first reading, BKC: a sentence about his word is counted in its book, not kept)")
++        jl("j1", BKC); J("jjz j1, dan_hst"); jl("j1", BKK); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", BKK); J("jjmp dan_hx")
++        o("dan_hst:")
++        ld("j1", "CNB"); J("jldi j10, 30", "jsub j10, j1, j10", "jjz j10, dan_hC"); ld("j7", "EXR"); ld("j5", "EXN"); J("jldi j10, 10", "jshl j5, j5, j10", "jadd j7, j7, j5", "jst j4, j7, 0", "jst j14, j7, 8", "jldi j5, 0")
+         o("dan_hc:")
+         J("jsub j10, j5, j4", "jjnn j10, dan_hd", "jadd j10, j3, j5", "jldb j10, j10, 0", "jadd j11, j7, j5", "jstb j10, j11, 16", "jldi j10, 1", "jadd j5, j5, j10", "jjmp dan_hc")
+         o("dan_hd:")
+@@ -5064,6 +5190,14 @@ def make(g, ST, free):
+         o("dan_free:")
+         J("jcall ar_end                   ; (read: its print, and its place in her tree)")
+         J("jldi j10, 0                   ; (her reading room is kept: r_bookroom)")
++        o("  ; (THE BOOK THAT IS ABOUT IT (the Capitan, 2026-12-12: \"que conteste el libro que trata del tema\"): a book is about")
++        o("  ;  his word as much as its sentences about it weigh among all its lines; two at least, her rule of the hole (one")
++        o("  ;  is luck, two say it). The one where it weighs most is kept, BKB; equal, the first read stays)")
++        jl("j1", BKC); J("jjz j1, dbk_z"); jl("j1", BKK); J("jldi j10, 2", "jsub j10, j1, j10", "jjn j10, dbk_z"); dl("j2", D_ID); jl("j3", BKI); J("jsub j2, j2, j3", "jjz j2, dbk_z")
++        jl("j4", BKB); J("jjz j4, dbk_set"); jl("j5", BKBL); J("jmul j6, j1, j5"); jl("j7", BKBK); J("jmul j8, j7, j2", "jsub j10, j6, j8", "jjn j10, dbk_z", "jjz j10, dbk_z")
++        o("dbk_set:")
++        js("j1", BKBK); js("j2", BKBL); dl("j9", D_LI); js("j9", BKB)
++        o("dbk_z:")
+         o("dan_n:")
+         dl("j9", D_LI); J("jld j3, j9, 0", "jldi j10, 7", "jadd j3, j3, j10", "jldi j10, -8", "jand j3, j3, j10", "jldi j10, 8", "jadd j3, j3, j10", "jadd j9, j9, j3"); ds("j9", D_LI); dinc(D_LC); J("jjmp dan_f")
+         o("dan_end:")
+@@ -6010,6 +6144,49 @@ def make(g, ST, free):
+         o("                                ; begins in the gaps again (pns_g): free when there is room, a turn when there is not")
+         ld("j11", "PKID"); J("jldi j10, 1", "jsub j11, j11, j10", "jldi j12, 0", "jldi j10, 42", "jcall r_tocar", "jret")
+         o("r_pens_ask:                     ; Enter: what he typed, to her thinker (as a file, \"pregunta\"); none: she thinks here")
++        o("  ; (HER SCHOOL ANSWERS HIM, see G7: once test 5 arrived in this life's school, his line goes to it, not to her thinker)")
++        jl("j1", G7_RDY); J("jjnz j1, pna_cr"); jl("j1", G7_ANS); J("jjz j1, pna_th")
++        o("  ; (HER THINKER DOES NOT ANSWER BEFORE HER SCHOOL (the Capitan, 2026-12-12: \"que la pensadora no responda antes de que")
++        o("  ;  el cubo le de letra\"): her school is still doing its check; his line waits, shown, and goes to it when it is ready)")
++        dl("j3", D_INL); J("jjz j3, pna_cz", "jldi j1, 0"); da("j2", D_IN); J("jcall r_dlg_write")
++        dl("j3", D_INL); ds("j3", D_OUTL); da("j2", D_IN); da("j7", D_OUT); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp")
++        jl("j7", G7_PBUF); J("jjz j7, pna_cz"); da("j2", D_IN); dl("j3", D_INL); js("j3", G7_PLEN); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp", "jldi j1, 1"); js("j1", G7_PEND); J("jjmp pna_cz")
++        o("pna_cr:")
++        dl("j3", D_INL); J("jjz j3, pna_cz")
++        J("jldi j1, 0"); da("j2", D_IN); dl("j3", D_INL); J("jcall r_dlg_write")
++        dl("j3", D_INL); ds("j3", D_OUTL); da("j2", D_IN); da("j7", D_OUT); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp")
++        dl("j6", D_GBLK); J("jjz j6, pna_cs", "jst j14, j6, %d" % LG_RB)
++        o("pna_cs:")
++        jl("j1", G7_QN); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", G7_QN)
++        jl("j7", G7_BUF); da("j2", D_IN); dl("j3", D_INL); js("j3", G7_LEN); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp", "jcall g7_ask")
++        o("pna_cz:")
++        J("jldi j10, 0"); ds("j10", D_INL); g["setg"]("CHANGED", 1); J("jret")
++        o("r_g7_show:                      ; her school's answer (G7_AP, G7_AL bytes): her last word, shown, and in \"respuesta\"")
++        o("  ; (HER BOOKS BEFORE HIM (the Capitan, 2026-12-12: \"primero me pregunta, pero si espero un poco mas responde\"): her")
++        o("  ;  school did not know it (G7_HINT 4); while her voice can look in her books, her question to him waits. It is")
++        o("  ;  shown only if her voice brings nothing, see pnd_nada)")
++        jl("j1", G7_HINT); J("jldi j10, 4", "jsub j10, j1, j10", "jjnz j10, g7s_sh"); ld("j1", "PKID"); J("jjz j1, g7s_sh"); ld("j1", "PREADY"); J("jjz j1, g7s_sh")
++        ld("j1", "PBUSY"); J("jjnz j1, g7s_sh"); jl("j7", G7_CB); J("jjz j7, g7s_sh", "jjmp g7s_r")
++        o("g7s_sh:")
++        jl("j2", G7_AP); jl("j3", G7_AL); ds("j3", D_OUTL); da("j7", D_OUT); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp")
++        dl("j6", D_GBLK); J("jjz j6, g7s_c", "jst j14, j6, %d" % LG_RB)
++        o("g7s_c:")
++        g["setg"]("CHANGED", 1)
++        J("jldi j10, 12"); li("j11", GA["PR1"]); J("jldi j12, 9", "jcall r_tocar")
++        li("j11", GA["PR1"]); J("jldi j12, 9", "jcall r_open"); ld("j9", "FH"); J("jjn j9, g7s_r")
++        J("jldi j10, 6"); jl("j11", G7_AP); jl("j12", G7_AL); J("jcall r_file", "jldi j10, 7", "jcall r_file")
++        o("g7s_r:")
++        o("  ; (the compass given to her voice, see G7_HINT: his line and, if her school knew, its answer; her thinker free)")
++        jl("j1", G7_HINT); J("jldi j10, 3", "jsub j10, j1, j10", "jjz j10, g7s_x                ; (she asked him to teach her: her voice waits)")
++        ld("j1", "PKID"); J("jjz j1, g7s_x"); ld("j1", "PREADY"); J("jjz j1, g7s_x"); ld("j1", "PBUSY"); J("jjnz j1, g7s_x"); jl("j7", G7_CB); J("jjz j7, g7s_x")
++        jl("j2", G7_BUF); jl("j3", G7_LEN); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp"); jl("j1", G7_HINT); J("jldi j10, 1", "jsub j10, j1, j10", "jjnz j10, g7s_go")
++        J("jadd j10, j7, j4", "jldi j11, 32", "jstb j11, j10, 0", "jldi j10, 1", "jadd j4, j4, j10"); jl("j2", G7_AP); jl("j3", G7_AL); J("jldi j8, 2000", "jcall brg_cp")
++        o("g7s_go:")
++        jl("j1", G7_QN); js("j1", G7_QS)
++        js("j4", G11_CL); jl("j2", G7_CB); J("jadd j3, j4, j14", "jjmp pna_send")
++        o("g7s_x:")
++        js("j14", G7_HINT); J("jret")
++        o("pna_th:")
+         o("  ; (UNTIL HER THINKER IS READY, ONE OAR DOES BOTH (the Capitan: \"si solo hay un remero, turnarse\"): its birth")
+         o("  ; takes a minute or more, and while it was born he was not heard. Her body thinks, as always, until it says 5)")
+         ld("j1", "PKID"); J("jjz j1, r_dlg_sent"); ld("j1", "PREADY"); J("jjz j1, r_dlg_sent")
+@@ -6056,21 +6233,54 @@ def make(g, ST, free):
+         o("  ; into her mind's flow; what she said to him is her last word, shown on the left. Her study used to cover their")
+         o("  ; talk within seconds. The same thing again (her thinker had no new line) is nothing new)")
+         J("jldi j10, 5"); da("j11", D_C); J("jldi j12, 1000", "jcall r_file"); gs("j13", T0); J("jldi j10, 7", "jcall r_file")
+-        gl("j2", T0); J("jjn j2, pnd_r", "jjz j2, pnd_r"); ld("j9", "PTASK"); J("jldi j10, 2", "jsub j10, j9, j10", "jjnz j10, pnd_him")
++        gl("j2", T0); J("jjn j2, pnd_nada", "jjz j2, pnd_nada"); ld("j9", "PTASK"); J("jldi j10, 2", "jsub j10, j9, j10", "jjnz j10, pnd_him")
+         da("j1", D_C); J("jld j3, j1, 0"); ld("j4", "PL8"); ld("j5", "PLL"); J("jsub j10, j3, j4", "jjnz j10, pnd_sn", "jsub j10, j2, j5", "jjz j10, pnd_r")
+         o("pnd_sn:")
+         st("j3", "PL8"); st("j2", "PLL"); da("j2", D_C); gl("j3", T0); J("jldi j4, 1", "jcall r_flujo_put"); g["setg"]("CHANGED", 1); J("jjmp pnd_r")
+         o("pnd_him:")
++        o("  ; (AN ANSWER LATE IS NOT SAID (the Capitan, 2026-12-12: her voice's answer to the fishes came after he had asked of")
++        o("  ;  the mammals, and was shown as its answer): what her voice says to a line of his that is no longer his last")
++        o("  ;  is not shown)")
++        jl("j1", G7_QN); jl("j11", G7_QS); J("jsub j10, j1, j11", "jjnz j10, pnd_r")
++        o("  ; (her voice after her school's compass, see G7_HINT: said only if it went where the compass points)")
++        jl("j1", G7_HINT); J("jjz j1, pnd_h0"); js("j14", G7_HINT); J("jldi j10, 4", "jsub j10, j1, j10", "jjz j10, pnd_h0"); jl("j10", G9_TEACH); J("jldi j11, 0"); js("j11", G9_TEACH)
++        J("jldi j10, 1", "jsub j10, j1, j10", "jjnz j10, pnd_h0")
++        o("  ; (THE COMPASS, SAID WHOLE: her voice speaks if it goes where he asked or where her school pointed: what she was")
++        o("  ;  given, his line and her school's answer (G7_CB). What her books know of what he asked is hers to say)")
++        jl("j1", G7_AP); js("j1", G8_SB); jl("j1", G7_AL); js("j1", G8_SL); jl("j1", G7_CB); js("j1", G7_AP); jl("j1", G11_CL); js("j1", G7_AL)
++        da("j2", D_C); gl("j3", T0); J("jcall g7_share"); jl("j1", G8_SB); js("j1", G7_AP); jl("j1", G8_SL); js("j1", G7_AL); J("jjz j0, pnd_r")
++        o("  ; (HER VOICE CHEWS WHAT HER SCHOOL SAID (the Capitan, 2026-12-12: \"que mastique lo del cubo y le de vida\"): her")
++        o("  ;  school's answer first, then what she brings to it from her books; the two are said together)")
++        jl("j2", G7_AP); jl("j3", G7_AL); da("j7", D_OUT); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp", "jadd j10, j7, j4", "jldi j11, 32", "jstb j11, j10, 0", "jldi j10, 1", "jadd j4, j4, j10")
++        da("j2", D_C); gl("j3", T0); da("j7", D_OUT); J("jldi j8, 1000", "jcall brg_cp"); ds("j4", D_OUTL); J("jjmp pnd_hs")
++        o("pnd_h0:")
++        o("  ; (THEY HELP EACH OTHER (the Capitan, 2026-12-12: \"la pensadora sabia que su papa era yo, el que no sabe es el")
++        o("  ;  cubo: que se ayuden mutuamente\"): her school did not know his line, see G7_HINT 4; what her voice brings is")
++        o("  ;  said, and her school learns it at once, as if he had taught her. If her voice brings nothing, she still asks him)")
++        jl("j1", G9_TEACH); J("jjz j1, pnd_h1")
++        o("  ; (everything her voice brings is learned: what pays stays, by her judge, see G11)")
++        js("j14", G9_TEACH); jl("j2", G9_TBUF); jl("j3", G9_TLEN); da("j4", D_C); gl("j5", T0); J("jcall g9_live")
++        o("  ; (SHE ASKED HIM, SO HIS IS THE LAST WORD (the Capitan, 2026-12-12: \"me pregunto me ensenas y luego se autocontesto")
++        o("  ;  sin esperarme\"): her voice said what it knew, and his next line, if it is not a question, replaces it)")
++        J("jldi j1, 1"); js("j1", G9_TEACH); js("j1", G9_REPL)
++        o("pnd_h1:")
++        gl("j2", T0)
+         dl("j4", D_OUTL); J("jsub j10, j2, j4", "jjnz j10, pnd_n"); da("j1", D_C); da("j3", D_OUT); J("jcall din_in", "jjnz j0, pnd_r")
+         o("pnd_n:")
+         gl("j3", T0); ds("j3", D_OUTL); da("j2", D_C); da("j7", D_OUT); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp")
+         # (HER SONG, CURED, 2026-12-06: since her thinker answers him (2026-11-27) her body only shows the answer, and
+         # the one place that sang what she says to her school runs in her thinker, which has none: for nine days her
+         # school heard nothing and Tab showed only black. What she says to him is sung again, as it always was)
++        o("pnd_hs:")
+         J("jcall r_mus_sing               ; (what she said to him, sung to her school)")
+         dl("j6", D_GBLK); J("jjz j6, pnd_c", "jst j14, j6, %d" % LG_RB)
+         o("pnd_c:")
+         g["setg"]("CHANGED", 1)
++        J("jjmp pnd_r")
++        o("pnd_nada:                       ; (her voice brought nothing: if her school asked, her question to him is shown now)")
++        ld("j9", "PTASK"); J("jldi j10, 2", "jsub j10, j9, j10", "jjz j10, pnd_r"); jl("j1", G7_HINT); J("jldi j10, 4", "jsub j10, j1, j10", "jjnz j10, pnd_r")
++        gl("j1", JZP); li("j10", G9_ASK); J("jadd j1, j1, j10"); js("j1", G7_AP); J("jldi j1, %d" % len("¿me enseñás a contestar a eso?".encode())); js("j1", G7_AL)
++        J("jldi j1, 3"); js("j1", G7_HINT); J("jcall r_g7_show")
+         o("pnd_r:")
+         o("  ; (what he said while it thought goes now)")
+         ld("j3", "PQLEN"); J("jjz j3, pnd_e"); st("j14", "PQLEN"); ld("j2", "PQBUF"); J("jjmp pna_send")
+@@ -6696,7 +6906,9 @@ def make(g, ST, free):
+         st("j14", "EXN"); J("jldi j10, 0"); ds("j10", D_MODE); J("jcall r_dlg_answer"); st("j14", "BFOR")
+         o("  ; (WOVEN AGAIN (the Capitan, 2026-12-07: \"hay algo en el canto que falta: que teja sus respuestas, no que de una respuesta conocida\"):")
+         o("  ;  the sentences found are sung by her school (mode 3, rc_song), not said as they are (mode 5, kept in r_canto, not called))")
+-        ld("j1", "EXN"); J("jjz j1, wysg_pn", "jldi j10, 3"); st("j10", "CNB"); J("jcall r_canto", "jjz j0, wysg_pn"); st("j14", "CNB"); li("j10", 0x7711); st("j10", "RD2")
++        o("  ; (SAID AS THEY ARE AGAIN (the Capitan, 2026-12-12: \"si, tal cual\", as the Book did): the sentences found are said")
++        o("  ;  as they are (mode 5, rc_no); when she has said them all, her own version)")
++        ld("j1", "EXN"); J("jjz j1, wysg_pn", "jldi j10, 5"); st("j10", "CNB"); J("jcall r_canto", "jjz j0, wysg_pn"); st("j14", "CNB"); li("j10", 0x7711); st("j10", "RD2")
+         J("jldi j10, 9"); gbs("j10", WY_ST); dl("j6", D_GBLK); J("jst j14, j6, %d" % LG_FL, "jjmp wyg_ok")
+         o("wysg_pn:")
+         J("jldi j10, 2"); st("j10", "CNB")
+@@ -6711,6 +6923,24 @@ def make(g, ST, free):
+         o("wysg_pz:")
+         J("jjz j1, wysg_pzd", "jldi j10, 8", "jsub j1, j1, j10", "jadd j11, j7, j1", "jst j14, j11, 0", "jjmp wysg_pz")
+         o("wysg_pzd:")
++        o("  ; (THE BOOK THAT IS ABOUT IT ANSWERS (the Capitan, 2026-12-12). Her examples are seven, kept in the order of her")
++        o("  ;  reading: the books read first always answered, whatever they were about (\"que son los peces?\": the Nile of")
++        o("  ;  Exodus). First she reads to count which book is about it (BKC, see dbk_set); then that book alone, as the Book")
++        o("  ;  alone once was, and its sentences are said as they are. No book says it twice: as before, all her books)")
++        js("j14", BKB); js("j14", BKBK); js("j14", BKBL); J("jldi j10, 1"); js("j10", BKC)
++        st("j14", "EXN"); J("jldi j10, 0"); ds("j10", D_MODE); J("jcall r_dlg_answer"); js("j14", BKC); st("j14", "BFOR")
++        jl("j1", BKB); J("jjz j1, wysg_pz1")
++        plr("j7"); li("j1", PL_SIZE)
++        o("wysg_pq:")
++        J("jjz j1, wysg_pqd", "jldi j10, 8", "jsub j1, j1, j10", "jadd j11, j7, j1", "jst j14, j11, 0", "jjmp wysg_pq")
++        o("wysg_pqd:")
++        st("j14", "EXN"); J("jldi j10, 1"); js("j10", BKO); J("jldi j10, 0"); ds("j10", D_MODE); J("jcall r_dlg_answer"); js("j14", BKO); st("j14", "BFOR")
++        ld("j1", "EXN"); J("jjnz j1, wysg_pd")
++        o("wysg_pz1:")
++        plr("j7"); li("j1", PL_SIZE)
++        o("wysg_pr:")
++        J("jjz j1, wysg_prd", "jldi j10, 8", "jsub j1, j1, j10", "jadd j11, j7, j1", "jst j14, j11, 0", "jjmp wysg_pr")
++        o("wysg_prd:")
+         st("j14", "EXN"); J("jldi j10, 0"); ds("j10", D_MODE); J("jcall r_dlg_answer"); st("j14", "BFOR")
+         o("  ; (SHE LOOKS IN ALL HER BOOKS AS SHE LOOKS IN THE BOOK (the Capitan, 2026-12-02: 'como busca los pasajes del NT,")
+         o("  ;  que busque igual en todos los libros'). In the Book this one search is all: the sentences about what he asks,")
+@@ -6751,7 +6981,9 @@ def make(g, ST, free):
+         o("  ;  book of hers answers as the Book: its sentences as they are; when she has said them all, her own version)")
+         o("  ; (WOVEN AGAIN (the Capitan, 2026-12-07: \"hay algo en el canto que falta: que teja sus respuestas, no que de una respuesta conocida\"):")
+         o("  ;  the sentences found are sung by her school (mode 3, rc_song), not said as they are (mode 5, kept in r_canto, not called))")
+-        ld("j1", "EXN"); J("jjz j1, wysg_pw", "jldi j10, 3"); st("j10", "CNB"); J("jcall r_canto", "jjz j0, wysg_pw"); st("j14", "CNB")
++        o("  ; (SAID AS THEY ARE AGAIN (the Capitan, 2026-12-12: \"si, tal cual\", as the Book did): the sentences found are said")
++        o("  ;  as they are (mode 5, rc_no); when she has said them all, her own version)")
++        ld("j1", "EXN"); J("jjz j1, wysg_pw", "jldi j10, 5"); st("j10", "CNB"); J("jcall r_canto", "jjz j0, wysg_pw"); st("j14", "CNB")
+         o("  ; (what her books say of what he asks is not imagined over, see wych_fin: her wit had put another name where his was)")
+         li("j10", 0x7711); st("j10", "RD2")
+         J("jldi j10, 9"); gbs("j10", WY_ST); dl("j6", D_GBLK); J("jst j14, j6, %d" % LG_FL, "jjmp wyg_ok")
+@@ -9376,6 +9608,13 @@ def make(g, ST, free):
+         J("jldi j1, 2", "jldi j2, 82", "jldi j5, 152", "jldi j7, 1", "jcall r_txt")
+         o("ddr_th:")
+         g["setg"]("PR", 236); g["setg"]("PG", 236); g["setg"]("PB", 228); J("jldi j10, 0"); ds("j10", D_T1); ds("j10", D_T2)
++        o("  ; (WHAT HE ASKED, ABOVE HER ANSWER (the Capitan, 2026-12-12: \"que aparezca en la parte superior la pregunta que le")
++        o("  ;  hice y debajo lo que ella contesta, asi no me olvido de que le pregunte\"): while her school answers him, see G7,")
++        o("  ;  his last line on the first row, in gold; her answer from the row below)")
++        jl("j1", G7_RDY); J("jjz j1, ddr_l"); jl("j3", G7_BUF); J("jjz j3, ddr_l"); jl("j4", G7_LEN); J("jjz j4, ddr_l")
++        g["setg"]("PR", 240); g["setg"]("PG", 196); g["setg"]("PB", 96)
++        J("jldi j1, 2", "jldi j2, 12", "jldi j5, 152", "jldi j7, 1", "jcall r_txt")
++        g["setg"]("PR", 236); g["setg"]("PG", 236); g["setg"]("PB", 228); J("jldi j10, 1"); ds("j10", D_T1)
+         o("ddr_l:")
+         dl("j2", D_T2); J("jcall lj_rlen", "jsub j4, j0, j2", "jjn j4, ddr_n", "jjz j4, ddr_n", "jcall lj_rptr", "jadd j3, j0, j2")
+         dl("j1", D_T1); dl("j10", D_SCR0); J("jsub j1, j1, j10", "jldi j7, 0", "jjn j1, ddr_m", "jldi j10, 8", "jsub j10, j1, j10", "jjnn j10, ddr_m", "jldi j7, 1")
+@@ -9546,6 +9785,8 @@ def make(g, ST, free):
+         o("r_mus_sing:                     ; what she says (D_OUT), sung to her school if it is born and quiet: order 6, how many")
+         o("                                ; words (up to 255), then each word as its three bottom pieces, from its print")
+         dl("j1", MU_KID); J("jjz j1, ms_r"); gl("j1", JZP); J("jjz j1, ms_g"); jl("j1", GJ_ON); J("jjnz j1, ms_r               ; (she is playing with her school: see GJ)")
++        o("  ; (her school answers him, see G7: nothing else is sung to it, so it sounds all her life as she remembers it)")
++        jl("j1", G7_RDY); J("jjnz j1, ms_r")
+         o("ms_g:")
+         J("jcall mu_pay                   ; (how her answers were paid: her school may open one doll more, see MU_MAX)")
+         dl("j1", MU_ST); J("jjz j1, ms_q", "jldi j10, 4", "jsub j10, j1, j10", "jjnz j10, ms_r")
+@@ -9668,6 +9909,15 @@ def make(g, ST, free):
+         # ---- SHE PLAYS LEWIS'S GAME WITH HER SCHOOL (see GJ) ----
+         def gj_at(reg, base, idx):          # reg = the address of the word (idx) of one of her rows (uses j10)
+             jl(reg, base); J("jldi j10, 3", "jshl %s, %s, j10" % (idx, idx), "jadd %s, %s, %s" % (reg, reg, idx))
++        def parts_shared(pre, ra, rb):     # j5 += the words two prints share (j8 = 0xFFFF); a word repeated counts once,
++            for x in range(3):               # and a word of the half is no word in common (Razar's nitidez, see G10_MB)
++                J("jldi j10, %d" % (16 * x), "jshr j3, %s, j10" % ra, "jand j3, j3, j8", "jcall g10_hf", "jjnz j13, %s_n%d" % (pre, x))
++                for y in range(x):           # (a part of the first already seen: not again)
++                    J("jldi j10, %d" % (16 * x), "jshr j3, %s, j10" % ra, "jand j3, j3, j8", "jldi j10, %d" % (16 * y), "jshr j4, %s, j10" % ra, "jand j4, j4, j8", "jsub j10, j3, j4", "jjz j10, %s_n%d" % (pre, x))
++                for y in range(3):
++                    J("jldi j10, %d" % (16 * x), "jshr j3, %s, j10" % ra, "jand j3, j3, j8", "jldi j10, %d" % (16 * y), "jshr j4, %s, j10" % rb, "jand j4, j4, j8", "jsub j10, j3, j4", "jjnz j10, %s_%d%d" % (pre, x, y), "jldi j10, 1", "jadd j5, j5, j10", "jjmp %s_n%d" % (pre, x))
++                    o("%s_%d%d:" % (pre, x, y))
++                o("%s_n%d:" % (pre, x))
+         o("gj_init:                        ; once in her life: is a game asked for? (\"juego\"; her body only: it has her school)")
+         ld("j1", "PENS"); J("jjnz j1, gji_r", "jcall jz_room"); jl("j1", GJ_INIT); J("jjnz j1, gji_r", "jldi j1, 1"); js("j1", GJ_INIT)
+         gl("j11", JZP); li("j10", GJ_LB); J("jadd j11, j11, j10", "jldi j12, 5", "jcall r_open"); ld("j9", "FH"); J("jjn j9, gji_off")
+@@ -9678,9 +9928,11 @@ def make(g, ST, free):
+         J("jldi j1, 1"); js("j1", G5_RES)
+         for f in (GJ_ST, GJ_M, GJ_BEST, G3_TR, G5_NI, G5_BUF):
+             js("j14", f)
+-        jl("j1", G3_PH); J("jjz j1, gji_z2", "jldi j1, 2"); js("j1", G3_PH); J("jjmp gji_z2")
++        jl("j1", G3_PH); J("jjz j1, gji_z2", "jldi j1, 2"); jl("j2", GJ_ON); J("jldi j10, 5", "jsub j2, j2, j10", "jjnz j2, gji_p5", "jldi j1, 4")
++        o("gji_p5:                         ; (test 5 asks again in her same school, from the first)")
++        js("j1", G3_PH); js("j14", G3_TH); js("j14", G6_PZ); J("jjmp gji_z2")
+         o("gji_new:")
+-        for f in (GJ_R, GJ_ST, GJ_M, GJ_HITS, GJ_STREAK, GJ_ARR, GJ_MSG, GJ_BEST, G3_PH, G3_TR, G3_TH, G5_SI, G5_NI, G5_OFF, G5_BUF, GJ_PASS, GJ_PST, GJ_POF):
++        for f in (GJ_R, GJ_ST, GJ_M, GJ_HITS, GJ_STREAK, GJ_ARR, GJ_MSG, GJ_BEST, G3_PH, G3_TR, G3_TH, G5_SI, G5_NI, G5_OFF, G5_BUF, GJ_PASS, GJ_PST, GJ_POF, G6_PZ):
+             js("j14", f)
+         o("gji_z2:")
+         jl("j1", GJ_ON); J("jldi j10, 3", "jsub j1, j1, j10", "jjnz j1, gji_m")
+@@ -9709,6 +9961,56 @@ def make(g, ST, free):
+             jl("j1", GJ_K); J("jldi j10, 3", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", row); J("jadd j7, j0, j14"); jl("j2", GJ_K)
+             o("gji_z%d:" % row)
+             J("jst j14, j7, 0", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjnz j2, gji_z%d" % row)
++        jl("j1", GJ_ON); J("jldi j10, 5", "jsub j1, j1, j10", "jjnz j1, g6_no")
++        o("  ; (test 5: each question's print, and the ones she never practised, from \"dialogos\"; see G6)")
++        jl("j1", GJ_K); J("jldi j10, 3", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G4_ROW)
++        jl("j1", G3_KT); J("jldi j10, 4", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G6_ROW)
++        li("j1", int.from_bytes(b"dialogos", "little")); js("j1", G6_LB)
++        gl("j11", JZP); li("j10", G6_LB); J("jadd j11, j11, j10", "jldi j12, 8", "jcall r_open"); ld("j9", "FH"); J("jjn j9, g4_no")
++        jl("j11", G4_ROW); jl("j12", GJ_K); J("jldi j10, 3", "jshl j12, j12, j10", "jldi j10, 5", "jcall r_file")
++        jl("j11", G6_ROW); jl("j12", G3_KT); J("jldi j10, 4", "jshl j12, j12, j10", "jldi j10, 5", "jcall r_file")
++        J("jldi j10, 7", "jcall r_file")
++        o("  ; (and the answers, one each 256 bytes, and her rooms to hear him in: see G7)")
++        J("jldi j1, 1024", "jcall r_alloc"); js("j0", G7_BUF); J("jldi j1, 1024", "jcall r_alloc"); js("j0", G7_PBUF)
++        J("jldi j1, 2048", "jcall r_alloc"); js("j0", G7_CB); J("jldi j1, 1024", "jcall r_alloc"); js("j0", G9_TBUF)
++        q = "¿me enseñás a contestar a eso?".encode()
++        for i in range(0, len(q), 8):
++            li("j1", int.from_bytes(q[i:i + 8], "little")); js("j1", G9_ASK + i)
++        jl("j1", GJ_K); J("jldi j10, 4", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G7_ANS)
++        li("j1", int.from_bytes(b"dialogos", "little")); js("j1", G7_LB); li("j1", int.from_bytes(b"-r", "little")); js("j1", G7_LB + 8)
++        gl("j11", JZP); li("j10", G7_LB); J("jadd j11, j11, j10", "jldi j12, 10", "jcall r_open"); ld("j9", "FH"); J("jjn j9, g4_no")
++        J("jldi j10, 38", "jldi j11, -1", "jldi j12, 0", "jcall r_file"); js("j13", G9_AN); js("j13", G9_AC); J("jldi j10, 38", "jldi j11, 0", "jldi j12, 0", "jcall r_file")
++        jl("j1", G9_AC); J("jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G9_AT)
++        jl("j11", G9_AT); jl("j12", G9_AN); J("jldi j10, 5", "jcall r_file", "jldi j10, 7", "jcall r_file")
++        o("  ; (each answer, a line of that text: where it begins and how long it is)")
++        jl("j7", G9_AT); jl("j9", G7_ANS); jl("j2", G9_AN); J("jldi j1, 0", "jldi j3, 0"); jl("j4", GJ_K)
++        o("g9a_l:")
++        J("jsub j10, j1, j2", "jjnn j10, g9a_e", "jjz j4, g9a_e", "jadd j10, j7, j1", "jldb j10, j10, 0", "jldi j11, 10", "jsub j10, j10, j11", "jjnz j10, g9a_n")
++        J("jst j3, j9, 0", "jsub j10, j1, j3", "jst j10, j9, 8", "jldi j10, 16", "jadd j9, j9, j10", "jldi j10, 1", "jsub j4, j4, j10", "jadd j3, j1, j10")
++        o("g9a_n:")
++        J("jldi j10, 1", "jadd j1, j1, j10", "jjmp g9a_l")
++        o("g9a_e:")
++        o("  ; (her steps, if she has any: see G10)")
++        li("j1", int.from_bytes(b"pasos", "little")); js("j1", G10_LB)
++        gl("j11", JZP); li("j10", G10_LB); J("jadd j11, j11, j10", "jldi j12, 5", "jcall r_open"); ld("j9", "FH"); J("jjn j9, g10i_x")
++        J("jldi j10, 38", "jldi j11, -1", "jldi j12, 0", "jcall r_file"); js("j13", G10_PN); J("jldi j10, 38", "jldi j11, 0", "jldi j12, 0", "jcall r_file")
++        jl("j1", G10_PN); J("jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G10_PB); jl("j11", G10_PB); jl("j12", G10_PN); J("jldi j10, 5", "jcall r_file", "jldi j10, 7", "jcall r_file")
++        jl("j1", G10_PN); J("jldi j10, 24", "jdiv j1, j1, j10"); js("j1", G10_PN)
++        o("g10i_x:")
++        li("j1", int.from_bytes(b"mitad", "little")); js("j1", G10_ML)
++        gl("j11", JZP); li("j10", G10_ML); J("jadd j11, j11, j10", "jldi j12, 5", "jcall r_open"); ld("j9", "FH"); J("jjn j9, g10m_x")
++        J("jldi j10, 38", "jldi j11, -1", "jldi j12, 0", "jcall r_file"); js("j13", G10_MN); J("jldi j10, 38", "jldi j11, 0", "jldi j12, 0", "jcall r_file")
++        jl("j1", G10_MN); J("jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G10_MB); jl("j11", G10_MB); jl("j12", G10_MN); J("jldi j10, 5", "jcall r_file", "jldi j10, 7", "jcall r_file")
++        jl("j1", G10_MN); J("jldi j10, 3", "jshr j1, j1, j10"); js("j1", G10_MN)
++        o("g10m_x:")
++        o("  ; (and the context of each, if her repertoire has it: see G8)")
++        jl("j1", GJ_K); J("jldi j10, 3", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G8_CTX)
++        jl("j1", G3_KT); J("jldi j10, 3", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G8_PC)
++        li("j1", int.from_bytes(b"dialogos", "little")); js("j1", G8_LB); li("j1", int.from_bytes(b"-c", "little")); js("j1", G8_LB + 8)
++        gl("j11", JZP); li("j10", G8_LB); J("jadd j11, j11, j10", "jldi j12, 10", "jcall r_open"); ld("j9", "FH"); J("jjn j9, g4_no")
++        jl("j11", G8_CTX); jl("j12", GJ_K); J("jldi j10, 3", "jshl j12, j12, j10", "jldi j10, 5", "jcall r_file")
++        jl("j11", G8_PC); jl("j12", G3_KT); J("jldi j10, 3", "jshl j12, j12, j10", "jldi j10, 5", "jcall r_file", "jldi j10, 7", "jcall r_file", "jjmp g4_no")
++        o("g6_no:")
+         jl("j1", GJ_ON); J("jldi j10, 4", "jsub j1, j1, j10", "jjnz j1, g4_no")
+         o("  ; (test 4: the print of each sign, from what is seen of it)")
+         jl("j1", GJ_K); J("jldi j10, 3", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G4_ROW); J("jldi j1, 128", "jcall r_alloc"); js("j0", G4_BUF)
+@@ -9737,24 +10039,52 @@ def make(g, ST, free):
+         o("  ; (SHE GOES ON, see G5_RES: her rows and her table, from \"juego-memoria\")")
+         gl("j11", JZP); li("j10", G5_MLB); J("jadd j11, j11, j10", "jldi j12, 13", "jcall r_open"); ld("j9", "FH"); J("jjn j9, gro_bad")
+         js("j14", GJ_T1); J("jldi j10, 5"); gl("j11", JZP); li("j12", GJ_T1); J("jadd j11, j11, j12", "jldi j12, 8", "jcall r_file")
+-        jl("j1", GJ_T1); jl("j2", GJ_K); J("jsub j1, j1, j2", "jjz j1, gro_ok", "jldi j10, 7", "jcall r_file", "jjmp gro_bad")
++        o("  ; (HER REPERTOIRE GROWS (the Capitan, 2026-12-12: \"de a porciones que pueda digerir, que vaya de a poco sumando al")
++        o("  ;  repertorio\"): a memory of fewer things than this game is hers all the same; what she knows comes back to its")
++        o("  ;  place, the new things begin empty, and her first pass is walked again so that none of them escapes her)")
++        o("  ; (HER MEMORY ALWAYS COMES BACK: a memory of more things than this game, too; what fits comes back to its place)")
++        js("j14", GJ_T2); jl("j1", GJ_T1); J("jjz j1, gro_cb"); jl("j2", GJ_K); J("jsub j1, j1, j2", "jjz j1, gro_ok", "jjnn j1, gro_ok", "jldi j1, 1"); js("j1", GJ_T2); J("jjmp gro_ok")
++        o("gro_cb:")
++        J("jldi j10, 7", "jcall r_file", "jjmp gro_bad")
+         o("gro_ok:")
+         J("jldi j10, 3"); jl("j11", GJ_READ); J("jldi j12, 0", "jcall r_tocar")
+         J("jldi j10, 5"); gl("j11", JZP); li("j12", GJ_HCAP); J("jadd j11, j11, j12", "jldi j12, 24", "jcall r_file")
+         J("jldi j10, 5"); gl("j11", JZP); li("j12", G5_SI); J("jadd j11, j11, j12", "jldi j12, 8", "jcall r_file")
+         J("jldi j10, 5"); gl("j11", JZP); li("j12", G5_OFF0); J("jadd j11, j11, j12", "jldi j12, 8", "jcall r_file"); jl("j1", G5_OFF0); js("j1", G5_OFF)
++        o("  ; (each row read whole, as long as it was kept; the things of this game copied to their place)")
++        jl("j1", GJ_T1); J("jldi j10, 3", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", GJ_T5)
+         for row in (GJ_SAY, GJ_WORD, GJ_HEARD, GJ_MISS):
+-            jl("j11", row); jl("j12", GJ_K); J("jldi j10, 3", "jshl j12, j12, j10", "jldi j10, 5", "jcall r_file")
++            jl("j11", GJ_T5); jl("j12", GJ_T1); J("jldi j10, 3", "jshl j12, j12, j10", "jldi j10, 5", "jcall r_file")
++            jl("j1", GJ_T1); jl("j2", GJ_K); J("jsub j10, j1, j2", "jjn j10, gro_m%d" % row, "jadd j1, j2, j14")
++            o("gro_m%d:" % row)
++            J("jldi j10, 3", "jshl j1, j1, j10", "jldi j5, 0"); jl("j2", GJ_T5); jl("j7", row)
++            o("gro_c%d:" % row)
++            J("jsub j10, j5, j1", "jjnn j10, gro_d%d" % row, "jadd j10, j2, j5", "jld j11, j10, 0", "jadd j10, j7, j5", "jst j11, j10, 0", "jldi j10, 8", "jadd j5, j5, j10", "jjmp gro_c%d" % row)
++            o("gro_d%d:" % row)
+         jl("j1", GJ_HCAP); J("jldi j10, 4", "jshl j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", GJ_READ)
+         jl("j11", GJ_READ); jl("j12", GJ_HCAP); J("jldi j10, 4", "jshl j12, j12, j10", "jldi j10, 5", "jcall r_file")
+         for f in (GJ_PASS, GJ_PST, GJ_POF):
+             js("j14", f)
+-        J("jldi j10, 5"); gl("j11", JZP); li("j12", GJ_PASS); J("jadd j11, j11, j12", "jldi j12, 24", "jcall r_file", "jldi j10, 7", "jcall r_file", "jret")
++        J("jldi j10, 5"); gl("j11", JZP); li("j12", GJ_PASS); J("jadd j11, j11, j12", "jldi j12, 24", "jcall r_file", "jldi j10, 7", "jcall r_file")
++        jl("j1", GJ_T2); J("jjz j1, gro_x")
++        for f in (GJ_PASS, GJ_PST, GJ_POF, GJ_STREAK, GJ_ARR, G3_PH, G3_TR, G3_TH, GJ_FIX):
++            js("j14", f)
++        jl("j1", GJ_T1); js("j1", G3_TA)
++        o("gro_x:")
++        J("jcall gj_setkn", "jret")
+         o("gro_bad:                        ; (nothing kept of it, or of another game: it begins)")
+         for f in (GJ_R, GJ_HITS, GJ_STREAK, GJ_ARR, GJ_MSG, G3_PH, G3_TH, G5_SI, G5_OFF, G5_RES, GJ_PASS, GJ_PST, GJ_POF):
+             js("j14", f)
+         o("gro_r:")
+-        J("jret")
++        J("jcall gj_setkn", "jret")
++        o("gj_setkn:                       ; GJ_KN = how many things her first pass goes through (see G3_TA above GJ_RST)")
++        jl("j1", GJ_K); jl("j2", G3_TA); jl("j3", GJ_ON); J("jldi j10, 5", "jsub j10, j3, j10", "jjz j10, gsk_5", "jldi j2, 0")
++        o("gsk_5:")
++        J("jsub j3, j1, j2", "jjn j3, gsk_a", "jjnz j3, gsk_s")
++        o("gsk_a:                          ; (nothing new where the new would begin: her pass goes through them all, from the first)")
++        J("jadd j3, j1, j14"); jl("j4", GJ_ON); J("jldi j10, 5", "jsub j10, j4, j10", "jjnz j10, gsk_s"); js("j14", G3_TA)
++        o("gsk_s:")
++        js("j3", GJ_KN); J("jret")
+ 
+         o("gj_lrn:                         ; j0: 1 where she learns (her cube, or a school where she is let be: G3_H)")
+         J("jldi j0, 1"); jl("j1", G3_PH); J("jjz j1, gjl_r", "jldi j0, 0", "jldi j10, 4", "jsub j1, j1, j10", "jjnz j1, gjl_r"); jl("j1", G3_H); J("jjz j1, gjl_r", "jldi j0, 1")
+@@ -9762,7 +10092,7 @@ def make(g, ST, free):
+         J("jret")
+         o("gj_inpass:                      ; j0: 1 in her first pass of where she is (the Capitan, 2026-12-11: in every school")
+         o("                                ; she plays as she plays: \"con el cubo y con todo lo que dijimos de como funcionaba\")")
+-        J("jcall gj_lrn", "jjz j0, gjp_r", "jldi j0, 0"); jl("j1", GJ_PASS); jl("j2", GJ_K); J("jldi j10, 2", "jshl j2, j2, j10", "jsub j3, j1, j2", "jjnn j3, gjp_r", "jldi j0, 1")
++        J("jcall gj_lrn", "jjz j0, gjp_r", "jldi j0, 0"); jl("j1", GJ_PASS); jl("j2", GJ_KN); J("jldi j10, 2", "jshl j2, j2, j10", "jsub j3, j1, j2", "jjnn j3, gjp_r", "jldi j0, 1")
+         o("gjp_r:")
+         J("jret")
+ 
+@@ -9869,25 +10199,47 @@ def make(g, ST, free):
+         o("gjf_sx:")
+         js("j14", G5_BUF); J("jldi j1, 4"); js("j1", G3_PH)
+         o("gjf_p4:                         ; (the thing: asked of the new school, each in turn; else by her luck or in turn)")
+-        jl("j1", G3_PH); J("jldi j10, 4", "jsub j1, j1, j10", "jjnz j1, gjf_pk"); jl("j1", G3_H); J("jjnz j1, gjf_pk"); jl("j1", G3_TR); J("jldi j10, 37", "jmul j1, j1, j10"); jl("j2", G5_SH); J("jadd j1, j1, j2", "jjmp gjf_pm")
++        jl("j1", G3_PH); J("jldi j10, 4", "jsub j1, j1, j10", "jjnz j1, gjf_pk"); jl("j1", GJ_ON); J("jldi j10, 5", "jsub j1, j1, j10", "jjnz j1, gjf_p4o")
++        o("  ; (test 5: a question she never practised, sung by its own words; the thing is the one it means, see G6)")
++        jl("j7", G6_ROW); jl("j1", G3_TR); J("jldi j10, 4", "jshl j1, j1, j10", "jadd j7, j7, j1", "jld j2, j7, 8"); js("j2", GJ_M)
++        J("jld j1, j7, 0", "jcall gj_piezas"); js("j0", G6_PZ)
++        jl("j1", G7_ON); J("jjnz j1, gjf_s"); js("j14", G8_PCTX); jl("j7", G8_PC); J("jjz j7, gjf_s"); jl("j1", G3_TR); J("jldi j10, 3", "jshl j1, j1, j10", "jadd j7, j7, j1", "jld j1, j7, 0"); js("j1", G8_PCTX); J("jjmp gjf_s")
++        o("gjf_p4o:")
++        jl("j1", G3_H); J("jjnz j1, gjf_pk"); jl("j1", G3_TR); J("jldi j10, 37", "jmul j1, j1, j10"); jl("j2", G5_SH); J("jadd j1, j1, j2", "jjmp gjf_pm")
+         o("gjf_pk:")
+         jl("j1", GJ_FIX); J("jjz j1, gjf_pl", "jldi j10, 1", "jsub j1, j1, j10"); js("j1", GJ_M); J("jjmp gjf_nm                 ; (what broke her run, first: see GJ_FIX)")
+         o("gjf_pl:                         ; (her first pass, see GJ_PASS: none escapes her)")
+-        J("jcall gj_inpass", "jjz j0, gjf_po"); jl("j1", GJ_PASS); jl("j2", GJ_K)
++        J("jcall gj_inpass", "jjz j0, gjf_po"); jl("j1", GJ_PASS); jl("j2", GJ_KN)
+         jl("j4", GJ_PST); J("jjz j4, gjf_ps", "jdiv j3, j1, j2", "jmul j3, j3, j2", "jsub j3, j1, j3", "jjnz j3, gjf_pg")
+         o("gjf_ps:                         ; (a lap begins: a beginning and a step of her luck)")
+-        jl("j1", GJ_K); J("jcall r_randmod"); js("j0", GJ_POF); jl("j1", GJ_K); J("jcall r_randmod", "jldi j10, 1", "jadd j0, j0, j10"); js("j0", GJ_PST)
++        jl("j1", GJ_KN); J("jcall r_randmod"); js("j0", GJ_POF); jl("j1", GJ_KN); J("jcall r_randmod", "jldi j10, 1", "jadd j0, j0, j10"); js("j0", GJ_PST)
+         o("gjf_pc:                         ; (the step has nothing in common with K, or the next one that has not)")
+-        jl("j1", GJ_PST); jl("j2", GJ_K)
++        jl("j1", GJ_PST); jl("j2", GJ_KN)
+         o("gjf_pd:")
+         J("jjz j2, gjf_pe", "jdiv j3, j1, j2", "jmul j3, j3, j2", "jsub j3, j1, j3", "jadd j1, j2, j14", "jadd j2, j3, j14", "jjmp gjf_pd")
+         o("gjf_pe:")
+-        J("jldi j10, 1", "jsub j1, j1, j10", "jjz j1, gjf_pg"); jl("j1", GJ_PST); J("jldi j10, 1", "jadd j1, j1, j10"); jl("j2", GJ_K); J("jsub j3, j2, j1", "jjnn j3, gjf_pf", "jldi j1, 1")
++        J("jldi j10, 1", "jsub j1, j1, j10", "jjz j1, gjf_pg"); jl("j1", GJ_PST); J("jldi j10, 1", "jadd j1, j1, j10"); jl("j2", GJ_KN); J("jsub j3, j2, j1", "jjnn j3, gjf_pf", "jldi j1, 1")
+         o("gjf_pf:")
+         js("j1", GJ_PST); J("jjmp gjf_pc")
+         o("gjf_pg:")
+-        jl("j1", GJ_PASS); jl("j2", GJ_PST); J("jmul j1, j1, j2"); jl("j2", GJ_POF); J("jadd j1, j1, j2", "jjmp gjf_pm")
++        jl("j1", GJ_PASS); jl("j2", GJ_PST); J("jmul j1, j1, j2"); jl("j2", GJ_POF); J("jadd j1, j1, j2"); jl("j2", GJ_KN); J("jdiv j3, j1, j2", "jmul j3, j3, j2", "jsub j1, j1, j3"); jl("j2", G3_TA); J("jadd j1, j1, j2"); js("j1", GJ_M); J("jjmp gjf_nm")
+         o("gjf_po:")
++        jl("j1", GJ_ON); J("jldi j10, 5", "jsub j1, j1, j10", "jjnz j1, gjf_po0")
++        o("  ; (test 5: her run is laps in an order of her luck, see GJ_RST)")
++        jl("j1", GJ_STREAK); jl("j2", GJ_K); J("jdiv j3, j1, j2", "jmul j3, j3, j2", "jsub j3, j1, j3", "jjz j1, gjf_rs", "jjnz j3, gjf_rg")
++        o("gjf_rs:                         ; (a lap of her run begins: a beginning and a step of her luck, the step coprime with K)")
++        jl("j1", GJ_K); J("jcall r_randmod"); js("j0", GJ_ROF); jl("j1", GJ_K); J("jcall r_randmod", "jldi j10, 1", "jadd j0, j0, j10"); js("j0", GJ_RST)
++        o("gjf_rc:")
++        jl("j1", GJ_RST); jl("j2", GJ_K)
++        o("gjf_rd:")
++        J("jjz j2, gjf_re", "jdiv j3, j1, j2", "jmul j3, j3, j2", "jsub j3, j1, j3", "jadd j1, j2, j14", "jadd j2, j3, j14", "jjmp gjf_rd")
++        o("gjf_re:")
++        J("jldi j10, 1", "jsub j1, j1, j10", "jjz j1, gjf_rg"); jl("j1", GJ_RST); J("jldi j10, 1", "jadd j1, j1, j10"); jl("j2", GJ_K); J("jsub j3, j2, j1", "jjnn j3, gjf_rf", "jldi j1, 1")
++        o("gjf_rf:")
++        js("j1", GJ_RST); J("jjmp gjf_rc")
++        o("gjf_rg:")
++        jl("j1", GJ_STREAK); jl("j2", GJ_RST); J("jmul j1, j1, j2"); jl("j2", GJ_ROF); J("jadd j1, j1, j2", "jjmp gjf_pm")
++        o("gjf_po0:")
+         jl("j1", G3_A); J("jjz j1, gjf_pt"); jl("j1", GJ_K); J("jcall r_randmod"); js("j0", GJ_M); J("jjmp gjf_nm")
+         o("gjf_pt:")
+         jl("j1", GJ_R)
+@@ -9909,9 +10261,20 @@ def make(g, ST, free):
+         o("gj_sing:                        ; the thing GJ_M, sung to her school: one word, its three bottom pieces (order 6)")
+         dl("j1", MU_ST); J("jldi j10, 4", "jsub j10, j1, j10", "jjnz j10, gjs_q", "jldi j10, 44"); li("j11", 0x7BB0); J("jldi j12, 0", "jcall r_tocar")
+         o("gjs_q:")
+-        li("j1", (1 << 8) | 6); jl("j2", G3_PH); J("jldi j10, 4", "jsub j2, j2, j10", "jjnz j2, gjs_l"); jl("j2", G3_H); J("jjnz j2, gjs_l"); li("j10", 1 << 16); J("jor j1, j1, j10")
++        o("  ; (its context first, if it has one: see G8)")
++        js("j14", G8_CZ); jl("j1", G8_PCTX); J("jjnz j1, gjs_c1"); jl("j7", G8_CTX); J("jjz j7, gjs_c0"); jl("j1", GJ_M); J("jldi j10, 3", "jshl j1, j1, j10", "jadd j7, j7, j1", "jld j1, j7, 0")
++        o("gjs_c1:")
++        J("jjz j1, gjs_c0", "jcall gj_piezas"); js("j0", G8_CZ)
++        o("gjs_c0:")
++        li("j1", (1 << 8) | 6); jl("j2", G8_CZ); J("jjz j2, gjs_c2"); li("j1", (2 << 8) | 6)
++        o("gjs_c2:")
++        jl("j2", G3_PH); J("jldi j10, 4", "jsub j2, j2, j10", "jjnz j2, gjs_l"); jl("j2", G3_H); J("jjnz j2, gjs_l"); li("j10", 1 << 16); J("jor j1, j1, j10")
+         o("gjs_l:")
+-        J("jcall r_mus_say"); jl("j1", GJ_M); gj_at("j7", GJ_SAY, "j1"); J("jld j1, j7, 0"); jl("j3", G5_NI); J("jjz j3, gjs_say")
++        J("jcall r_mus_say"); jl("j1", G8_CZ); J("jjz j1, gjs_c3", "jcall r_mus_say")
++        o("gjs_c3:")
++        jl("j1", GJ_M); gj_at("j7", GJ_SAY, "j1"); J("jld j1, j7, 0"); jl("j3", G6_PZ); J("jjz j3, gjs_p6", "jadd j1, j3, j14")
++        o("gjs_p6:                         ; (a question never practised: its own pieces, see G6)")
++        jl("j3", G5_NI); J("jjz j3, gjs_say")
+         o("  ; (THE ADAPTER, see G5: each of its three places modulo the input organs of the shape)")
+         J("jldi j9, 0")
+         for k in range(3):
+@@ -9922,6 +10285,432 @@ def make(g, ST, free):
+         J("jldi j10, 2"); ds("j10", MU_ST); ds("j10", MU_DIRTY)
+         jl("j1", GJ_MSG); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_MSG); J("jret")
+ 
++        o("g7_print:                       ; G7_BUF (G7_LEN bytes) -> G7_PR and j0: his line said by its own words (see G7)")
++        o("  ; (and every word of it, sixteen bits each, see G10: its room as big as the line)")
++        jl("j1", G7_LEN); J("jldi j10, 8", "jadd j1, j1, j10", "jldi j10, 8", "jmul j1, j1, j10", "jcall r_alloc"); js("j0", G10_WB); js("j14", G10_WN)
++        for k in range(3):
++            js("j14", G7_S + 24 * k); li("j1", 1 << 40); js("j1", G7_S + 24 * k + 8); js("j14", G7_S + 24 * k + 16)
++        js("j14", G7_ORD); jl("j1", G7_BUF); jl("j2", G7_LEN); J("jadd j2, j1, j2"); li("j4", 2166136261); li("j9", 16777619); li("j11", 4294967295); J("jldi j5, 0")
++        o("g7p_l:")
++        J("jsub j10, j1, j2", "jjnn j10, g7p_end", "jldb j3, j1, 0", "jldi j10, 1", "jadd j1, j1, j10", "jldi j10, 195", "jsub j10, j3, j10", "jjnz j10, g7p_up")
++        J("jsub j10, j1, j2", "jjnn j10, g7p_sep", "jldb j3, j1, 0", "jldi j10, 1", "jadd j1, j1, j10")
++        for d, ch in [(161, 97), (129, 97), (160, 97), (164, 97), (169, 101), (137, 101), (168, 101), (173, 105), (141, 105), (179, 111), (147, 111), (178, 111), (186, 117), (154, 117), (188, 117), (156, 117), (177, 110), (145, 110)]:
++            J("jldi j10, %d" % d, "jsub j10, j3, j10", "jjnz j10, g7p_x%d" % d, "jldi j3, %d" % ch, "jjmp g7p_let")
++            o("g7p_x%d:" % d)
++        J("jjmp g7p_sep")
++        o("g7p_up:")
++        J("jldi j10, 65", "jsub j10, j3, j10", "jjn j10, g7p_dg", "jldi j10, 90", "jsub j10, j10, j3", "jjn j10, g7p_lo", "jldi j10, 32", "jadd j3, j3, j10", "jjmp g7p_let")
++        o("g7p_lo:")
++        J("jldi j10, 97", "jsub j10, j3, j10", "jjn j10, g7p_sep", "jldi j10, 122", "jsub j10, j10, j3", "jjn j10, g7p_sep", "jjmp g7p_let")
++        o("g7p_dg:")
++        J("jldi j10, 48", "jsub j10, j3, j10", "jjn j10, g7p_sep", "jldi j10, 57", "jsub j10, j10, j3", "jjn j10, g7p_sep")
++        o("g7p_let:")
++        J("jxor j4, j4, j3", "jmul j4, j4, j9", "jand j4, j4, j11", "jldi j10, 1", "jadd j5, j5, j10", "jjmp g7p_l")
++        o("g7p_sep:")
++        J("jcall g7p_word", "jjmp g7p_l")
++        o("g7p_end:")
++        J("jcall g7p_word")
++        o("  ; (the three, in the order he said them; fewer than three: the first again)")
++        for q, (a, b) in enumerate(((0, 1), (1, 2), (0, 1))):
++            jl("j12", G7_S + 24 * a + 8); jl("j13", G7_S + 24 * b + 8); J("jsub j10, j13, j12", "jjnn j10, g7p_n%d" % q)
++            for f in (0, 8, 16):
++                jl("j12", G7_S + 24 * a + f); jl("j13", G7_S + 24 * b + f); js("j13", G7_S + 24 * a + f); js("j12", G7_S + 24 * b + f)
++            o("g7p_n%d:" % q)
++        for k in (1, 2):
++            jl("j1", G7_S + 24 * k); J("jjnz j1, g7p_f%d" % k); jl("j1", G7_S + 16); js("j1", G7_S + 24 * k + 16)
++            o("g7p_f%d:" % k)
++        jl("j1", G7_S + 16); jl("j2", G7_S + 40); J("jldi j10, 16", "jshl j2, j2, j10", "jor j1, j1, j2"); jl("j2", G7_S + 64); J("jldi j10, 32", "jshl j2, j2, j10", "jor j1, j1, j2")
++        jl("j2", G7_S); J("jjnz j2, g7p_ok", "jldi j1, 0")
++        o("g7p_ok:")
++        js("j1", G7_PR); J("jadd j0, j1, j14", "jret")
++        o("g7p_word:                       ; a word ended: among her three longest, if it is (longer wins; the first, when as long)")
++        J("jjz j5, g7w_r", "jldi j10, 16", "jshr j8, j4, j10", "jxor j8, j8, j4"); li("j10", 0xFFFF); J("jand j8, j8, j10")
++        jl("j12", G10_WB); J("jjz j12, g7w_nb"); jl("j13", G10_WN); J("jldi j10, 3", "jshl j10, j13, j10", "jadd j12, j12, j10", "jst j8, j12, 0", "jldi j10, 1", "jadd j13, j13, j10"); js("j13", G10_WN)
++        o("g7w_nb:")
++        jl("j3", G7_ORD)
++        for k in range(3):
++            jl("j12", G7_S + 24 * k); J("jsub j10, j5, j12", "jjn j10, g7w_n%d" % k, "jjz j10, g7w_n%d" % k)
++            for m in range(2, k, -1):
++                for f in (0, 8, 16):
++                    jl("j12", G7_S + 24 * (m - 1) + f); js("j12", G7_S + 24 * m + f)
++            js("j5", G7_S + 24 * k); js("j3", G7_S + 24 * k + 8); js("j8", G7_S + 24 * k + 16); J("jjmp g7w_d")
++            o("g7w_n%d:" % k)
++        o("g7w_d:")
++        jl("j3", G7_ORD); J("jldi j10, 1", "jadd j3, j3, j10"); js("j3", G7_ORD)
++        o("g7w_r:")
++        li("j4", 2166136261); J("jldi j5, 0", "jret")
++        o("g7_ask:                         ; his line, in G7_BUF (G7_LEN bytes): one round of test 5 in her school (see G7)")
++        o("  ; (she asked him to teach her, see G9: his line is the answer of what he had said)")
++        jl("j1", G9_TEACH); J("jjz j1, g7a_t0"); jl("j1", G7_ON); J("jjnz j1, g7a_t0"); js("j14", G9_TEACH)
++        o("  ; (a line of his that ends in '?' asks something new: it is not the answer she asked for)")
++        jl("j1", G7_BUF); jl("j2", G7_LEN); J("jadd j1, j1, j2", "jldi j10, 1", "jsub j1, j1, j10", "jldb j1, j1, 0", "jldi j10, 63", "jsub j10, j1, j10", "jjz j10, g7a_t0")
++        jl("j1", G9_REPL); J("jjz j1, g7a_t1"); jl("j1", G9_QPR); js("j1", G7_PR)
++        o("g7a_t1:")
++        jl("j2", G9_TBUF); jl("j3", G9_TLEN); jl("j4", G7_BUF); jl("j5", G7_LEN); J("jcall g9_live"); js("j14", G9_REPL)
++        jl("j1", G7_BUF); js("j1", G7_AP); jl("j1", G7_LEN); js("j1", G7_AL); J("jldi j1, 3"); js("j1", G7_HINT); J("jjmp r_g7_show")
++        o("g7a_t0:")
++        jl("j1", G7_ON); J("jjz j1, g7a_go")
++        o("  ; (her school sings: his line waits its turn)")
++        jl("j2", G7_BUF); jl("j7", G7_PBUF); jl("j3", G7_LEN); js("j3", G7_PLEN); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp", "jldi j1, 1"); js("j1", G7_PEND); J("jret")
++        o("g7a_go:")
++        o("  ; (the context of his line: what she said to him last, said by its own words too; see G8)")
++        js("j14", G8_PCTX); jl("j1", G7_AL); J("jjz j1, g7a_pr"); jl("j1", G7_BUF); js("j1", G8_SB); jl("j1", G7_LEN); js("j1", G8_SL)
++        jl("j1", G7_AP); js("j1", G7_BUF); jl("j1", G7_AL); js("j1", G7_LEN); J("jcall g7_print"); js("j0", G8_PCTX)
++        jl("j1", G8_SB); js("j1", G7_BUF); jl("j1", G8_SL); js("j1", G7_LEN)
++        o("g7a_pr:")
++        J("jcall g7_print", "jjz j0, g7a_no")
++        o("  ; (his last question, kept: see G9_QBUF)")
++        jl("j1", G7_BUF); jl("j2", G7_LEN); J("jadd j1, j1, j2", "jldi j10, 1", "jsub j1, j1, j10", "jldb j1, j1, 0", "jldi j10, 63", "jsub j10, j1, j10", "jjnz j10, g7a_q0")
++        jl("j1", G7_LEN); J("jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G9_QBUF); J("jadd j7, j0, j14"); jl("j2", G7_BUF); jl("j3", G7_LEN); js("j3", G9_QLEN); J("jadd j8, j3, j14", "jldi j4, 0", "jcall brg_cp"); jl("j1", G7_PR); js("j1", G9_QPR)
++        o("g7a_q0:")
++        o("  ; (taught in this life: answered with it, the newest first, see G9_MEM)")
++        jl("j7", G9_MEM); J("jjz j7, g7a_m0"); jl("j2", G9_MN); J("jjz j2, g7a_m0", "jldi j10, 1", "jsub j3, j2, j10", "jldi j10, 24", "jmul j3, j3, j10", "jadd j7, j7, j3"); jl("j1", G7_PR)
++        o("g7a_ml:")
++        J("jjz j2, g7a_m0", "jld j3, j7, 0", "jsub j10, j3, j1", "jjz j10, g7a_mh", "jldi j10, 24", "jsub j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjmp g7a_ml")
++        o("g7a_mh:")
++        J("jld j3, j7, 8", "jld j2, j7, 16"); js("j2", G7_AP); js("j3", G7_AL); J("jldi j1, 1"); js("j1", G7_HINT); J("jjmp r_g7_show")
++        o("g7a_m0:")
++        o("  ; (THE VERY QUESTION SHE KNOWS: his line has the print of one of hers; it is answered with its answer, at once)")
++        jl("j1", G7_PR); J("jcall g11_find", "jjn j0, g7a_m1"); jl("j2", G7_ANS); J("jldi j10, 4", "jshl j1, j0, j10", "jadd j2, j2, j1", "jld j3, j2, 8", "jld j1, j2, 0", "jjz j3, g7a_m1"); jl("j2", G9_AT); J("jadd j2, j2, j1")
++        js("j2", G7_AP); js("j3", G7_AL); J("jldi j1, 1"); js("j1", G7_HINT); J("jjmp r_g7_show")
++        o("g7a_m1:")
++        o("  ; (his print, kept in her house as it was made: \"huella-charla\")")
++        li("j1", int.from_bytes(b"huella-c", "little")); js("j1", G7_HLB); li("j1", int.from_bytes(b"harla", "little")); js("j1", G7_HLB + 8)
++        J("jldi j10, 12"); gl("j11", JZP); li("j10", G7_HLB); J("jadd j11, j11, j10", "jldi j12, 13", "jldi j10, 12", "jcall r_tocar")
++        gl("j11", JZP); li("j10", G7_HLB); J("jadd j11, j11, j10", "jldi j12, 13", "jcall r_open"); ld("j9", "FH"); J("jjn j9, g7a_h")
++        J("jldi j10, 6"); gl("j11", JZP); li("j12", G7_PR); J("jadd j11, j11, j12", "jldi j12, 8", "jcall r_file", "jldi j10, 7", "jcall r_file")
++        o("g7a_h:")
++        jl("j7", G6_ROW); J("jld j1, j7, 0"); js("j1", G7_R0A); J("jld j1, j7, 8"); js("j1", G7_R0B); jl("j1", G3_KT); js("j1", G7_KT0)
++        jl("j1", G3_TR); js("j1", G9_TR); jl("j1", G3_TH); js("j1", G9_TH)
++        jl("j1", G7_PR); jl("j7", G6_ROW); J("jst j1, j7, 0", "jst j14, j7, 8", "jldi j1, 1"); js("j1", G3_KT)
++        for f in (G3_TR, G3_TH, G6_PZ, GJ_DONE, GJ_ST):
++            js("j14", f)
++        J("jldi j1, 4"); js("j1", G3_PH); J("jldi j1, 5"); js("j1", GJ_ON); J("jldi j1, 1"); js("j1", G7_ON); J("jret")
++        o("g7a_no:                         ; (no word in his line: \"no se\")")
++        J("jjmp g7d_no")
++        o("g7_done:                        ; the round of his line ended: her school's guess is her answer (see G7)")
++        js("j14", G7_ON); jl("j7", G6_ROW); jl("j1", G7_R0A); J("jst j1, j7, 0"); jl("j1", G7_R0B); J("jst j1, j7, 8"); jl("j1", G7_KT0); js("j1", G3_KT)
++        jl("j1", G9_TR); js("j1", G3_TR); jl("j1", G9_TH); js("j1", G3_TH); J("jcall gj_save")
++        jl("j1", GJ_NF); J("jjz j1, g7d_no"); jl("j2", G7_ANS); J("jjz j2, g7d_no"); jl("j1", GJ_BEST); J("jjn j1, g7d_no", "jldi j10, 4", "jshl j1, j1, j10", "jadd j2, j2, j1", "jld j3, j2, 8", "jld j1, j2, 0"); jl("j2", G9_AT); J("jadd j2, j2, j1", "jjmp g7d_e")
++        o("g7d_e:")
++        J("jjz j3, g7d_no"); js("j2", G7_AP); js("j3", G7_AL); J("jldi j1, 1"); js("j1", G7_HINT)
++        o("  ; (the very question of what she guessed, same print: it is that one, see G10_MB)")
++        jl("j1", GJ_BEST); gj_at("j7", G4_ROW, "j1"); J("jld j2, j7, 0"); jl("j1", G7_PR); J("jsub j10, j1, j2", "jjz j10, g9_ex0")
++        o("  ; (THE DEEPEST FIRST: a line made exactly of two questions she knows is that, before anything near it, see G11)")
++        J("jcall g11_two", "jjz j0, g9_tw1", "jldi j1, 1"); js("j1", G7_HINT); jl("j2", G7_BUF); jl("j3", G7_LEN); jl("j4", G7_AP); jl("j5", G7_AL); J("jcall g9_live", "jjmp g7d_s")
++        o("g9_tw1:")
++        jl("j2", G7_ANS); jl("j1", GJ_BEST); J("jldi j10, 4", "jshl j1, j1, j10", "jadd j2, j2, j1", "jld j3, j2, 8", "jld j1, j2, 0"); jl("j2", G9_AT); J("jadd j2, j2, j1"); js("j2", G7_AP); js("j3", G7_AL); J("jldi j1, 1"); js("j1", G7_HINT)
++        o("  ; (of the kind of the nearest, if they share two parts or more: see G9)")
++        o("  ; (his words against the words of the one she guessed: words, not where they sound on her floor)")
++        jl("j1", GJ_BEST); gj_at("j7", G4_ROW, "j1"); J("jld j2, j7, 0"); jl("j0", G7_PR); J("jldi j5, 0"); li("j8", 0xFFFF)
++        parts_shared("g9k", "j0", "j2")
++        J("jldi j10, 2", "jsub j10, j5, j10", "jjn j10, g9_ask")
++        o("g9_ex0:")
++        jl("j2", G7_BUF); jl("j3", G7_LEN); jl("j4", G7_AP); jl("j5", G7_AL); J("jcall g9_live", "jjmp g7d_s")
++        o("g9_ask:                         ; (not of its kind: she asks him to teach her, see G9)")
++        o("  ; (two questions she knows in one line: both answered, and learned, see G11)")
++        J("jcall g11_two", "jjz j0, g9_tw0", "jldi j1, 1"); js("j1", G7_HINT); jl("j2", G7_BUF); jl("j3", G7_LEN); jl("j4", G7_AP); jl("j5", G7_AL); J("jcall g9_live", "jjmp g7d_s")
++        o("g9_tw0:")
++        o("  ; (first she chains, see G10: what her steps make of his line, answered by the nearest she knows, and learned)")
++        J("jcall g10_chain", "jjz j0, g9_ch0"); jl("j2", G7_ANS); jl("j1", G10_BT); J("jldi j10, 4", "jshl j1, j1, j10", "jadd j2, j2, j1", "jld j3, j2, 8", "jld j1, j2, 0"); jl("j2", G9_AT); J("jadd j2, j2, j1")
++        js("j2", G7_AP); js("j3", G7_AL); J("jldi j1, 1"); js("j1", G7_HINT); jl("j2", G7_BUF); jl("j3", G7_LEN); jl("j4", G7_AP); jl("j5", G7_AL); J("jcall g9_live", "jjmp g7d_s")
++        o("g9_ch0:")
++        o("  ; (a line that is not a question, after his last question: it speaks of her answer to it, see G9_QBUF)")
++        jl("j1", G7_BUF); jl("j2", G7_LEN); J("jadd j1, j1, j2", "jldi j10, 1", "jsub j1, j1, j10", "jldb j1, j1, 0", "jldi j10, 63", "jsub j10, j1, j10", "jjz j10, g9_ask0"); jl("j1", G9_QLEN); J("jjz j1, g9_ask0")
++        jl("j2", G9_QBUF); jl("j7", G9_TBUF); jl("j3", G9_QLEN); js("j3", G9_TLEN); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp", "jldi j1, 1"); js("j1", G9_TEACH); js("j1", G9_REPL)
++        q1, q2 = "¿qué tendría que contestar a «".encode(), "»?".encode()
++        jl("j1", G9_QLEN); J("jldi j10, %d" % (len(q1) + len(q2) + 64), "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G9_CB); J("jadd j7, j0, j14", "jldi j4, 0")
++        for ch in q1: J("jldi j10, %d" % ch, "jadd j11, j7, j4", "jstb j10, j11, 0", "jldi j10, 1", "jadd j4, j4, j10")
++        jl("j2", G9_QBUF); jl("j3", G9_QLEN); J("jldi j8, 100000", "jcall brg_cp")
++        for ch in q2: J("jldi j10, %d" % ch, "jadd j11, j7, j4", "jstb j10, j11, 0", "jldi j10, 1", "jadd j4, j4, j10")
++        jl("j1", G9_CB); js("j1", G7_AP); js("j4", G7_AL); J("jldi j1, 3"); js("j1", G7_HINT); J("jjmp g7d_s")
++        o("g9_ask0:")
++        jl("j2", G7_BUF); jl("j7", G9_TBUF); jl("j3", G7_LEN); js("j3", G9_TLEN); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp", "jldi j1, 1"); js("j1", G9_TEACH)
++        gl("j1", JZP); li("j10", G9_ASK); J("jadd j1, j1, j10"); js("j1", G7_AP); J("jldi j1, %d" % len("¿me enseñás a contestar a eso?".encode())); js("j1", G7_AL); J("jldi j1, 4"); js("j1", G7_HINT); J("jjmp g7d_s")
++        o("g7d_no:")
++        li("j1", int.from_bytes(b"no se", "little")); js("j1", G7_NOSE); gl("j2", JZP); li("j10", G7_NOSE); J("jadd j2, j2, j10"); js("j2", G7_AP); J("jldi j3, 5"); js("j3", G7_AL); J("jldi j1, 2"); js("j1", G7_HINT)
++        o("g7d_s:")
++        J("jcall r_g7_show")
++        jl("j1", G7_PEND); J("jjz j1, g7d_r"); js("j14", G7_PEND)
++        jl("j2", G7_PBUF); jl("j7", G7_BUF); jl("j3", G7_PLEN); js("j3", G7_LEN); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp", "jjmp g7_ask")
++        o("g7d_r:")
++        J("jret")
++        o("g7_share:                       ; j2 = her thinker's answer, j3 its bytes -> j0 = 1 if it holds a word (four letters or more) of what her school said")
++        J("jadd j1, j2, j14", "jadd j2, j1, j3")
++        o("g7h_s:")
++        J("jsub j10, j1, j2", "jjnn j10, g7h_no", "jldb j3, j1, 0")
++        J("jldi j10, 128", "jsub j10, j3, j10", "jjnn j10, g7h_w", "jldi j10, 65", "jsub j10, j3, j10", "jjn j10, g7h_n", "jldi j10, 90", "jsub j10, j10, j3", "jjnn j10, g7h_w", "jldi j10, 97", "jsub j10, j3, j10", "jjn j10, g7h_n", "jldi j10, 122", "jsub j10, j10, j3", "jjnn j10, g7h_w", "jjmp g7h_n")
++        o("g7h_n:")
++        J("jldi j10, 1", "jadd j1, j1, j10", "jjmp g7h_s")
++        o("g7h_w:")
++        J("jadd j4, j1, j14")
++        o("g7h_wl:")
++        J("jsub j10, j1, j2", "jjnn j10, g7h_we", "jldb j3, j1, 0")
++        J("jldi j10, 128", "jsub j10, j3, j10", "jjnn j10, g7h_wn", "jldi j10, 65", "jsub j10, j3, j10", "jjn j10, g7h_we", "jldi j10, 90", "jsub j10, j10, j3", "jjnn j10, g7h_wn", "jldi j10, 97", "jsub j10, j3, j10", "jjn j10, g7h_we", "jldi j10, 122", "jsub j10, j10, j3", "jjnn j10, g7h_wn", "jjmp g7h_we")
++        o("g7h_wn:")
++        J("jldi j10, 1", "jadd j1, j1, j10", "jjmp g7h_wl")
++        o("g7h_we:")
++        J("jsub j5, j1, j4", "jldi j10, 4", "jsub j10, j5, j10", "jjn j10, g7h_s")
++        o("  ; (a word of the half says nothing: Razar's nitidez, see G10_MB)")
++        jl("j7", G10_MB); J("jjz j7, g7h_mh"); li("j12", 0x811C9DC5); li("j13", 0x01000193); J("jldi j9, 0")
++        o("g7h_mf:")
++        J("jsub j10, j9, j5", "jjnn j10, g7h_mg", "jadd j10, j4, j9", "jldb j8, j10, 0", "jldi j10, 65", "jsub j10, j8, j10", "jjn j10, g7h_mo", "jldi j10, 90", "jsub j10, j10, j8", "jjn j10, g7h_mo", "jldi j10, 32", "jadd j8, j8, j10")
++        o("g7h_mo:")
++        J("jxor j12, j12, j8", "jmul j12, j12, j13"); li("j10", 0xFFFFFFFF); J("jand j12, j12, j10", "jldi j10, 1", "jadd j9, j9, j10", "jjmp g7h_mf")
++        o("g7h_mg:")
++        J("jldi j10, 16", "jshr j8, j12, j10", "jxor j12, j12, j8"); li("j10", 0xFFFF); J("jand j12, j12, j10"); jl("j9", G10_MN)
++        o("g7h_mk:")
++        J("jjz j9, g7h_mh", "jld j8, j7, 0", "jsub j10, j8, j12", "jjz j10, g7h_s", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jsub j9, j9, j10", "jjmp g7h_mk")
++        o("g7h_mh:")
++        jl("j7", G7_AP); jl("j8", G7_AL); J("jldi j9, 0")
++        o("g7h_p:")
++        J("jadd j10, j9, j5", "jsub j10, j10, j8", "jjnn j10, g7h_px", "jjz j9, g7h_b0", "jadd j12, j7, j9", "jldi j10, 1", "jsub j12, j12, j10", "jldb j12, j12, 0")
++        J("jldi j10, 128", "jsub j10, j12, j10", "jjnn j10, g7h_pn", "jldi j10, 65", "jsub j10, j12, j10", "jjn j10, g7h_b0", "jldi j10, 90", "jsub j10, j10, j12", "jjnn j10, g7h_pn", "jldi j10, 97", "jsub j10, j12, j10", "jjn j10, g7h_b0", "jldi j10, 122", "jsub j10, j10, j12", "jjnn j10, g7h_pn", "jjmp g7h_b0")
++        o("g7h_b0:")
++        J("jldi j11, 0")
++        o("g7h_k:")
++        J("jsub j10, j11, j5", "jjnn j10, g7h_ke", "jadd j12, j4, j11", "jldb j12, j12, 0", "jadd j13, j7, j9", "jadd j13, j13, j11", "jldb j13, j13, 0")
++        J("jldi j10, 65", "jsub j10, j12, j10", "jjn j10, g7h_l1", "jldi j10, 90", "jsub j10, j10, j12", "jjn j10, g7h_l1", "jldi j10, 32", "jadd j12, j12, j10")
++        o("g7h_l1:")
++        J("jldi j10, 65", "jsub j10, j13, j10", "jjn j10, g7h_l2", "jldi j10, 90", "jsub j10, j10, j13", "jjn j10, g7h_l2", "jldi j10, 32", "jadd j13, j13, j10")
++        o("g7h_l2:")
++        J("jsub j10, j12, j13", "jjnz j10, g7h_pn", "jldi j10, 1", "jadd j11, j11, j10", "jjmp g7h_k")
++        o("g7h_ke:")
++        J("jadd j10, j9, j5", "jsub j10, j10, j8", "jjnn j10, g7h_yes", "jadd j12, j7, j9", "jadd j12, j12, j5", "jldb j12, j12, 0")
++        J("jldi j10, 128", "jsub j10, j12, j10", "jjnn j10, g7h_pn", "jldi j10, 65", "jsub j10, j12, j10", "jjn j10, g7h_yes", "jldi j10, 90", "jsub j10, j10, j12", "jjnn j10, g7h_pn", "jldi j10, 97", "jsub j10, j12, j10", "jjn j10, g7h_yes", "jldi j10, 122", "jsub j10, j10, j12", "jjnn j10, g7h_pn", "jjmp g7h_yes")
++        o("g7h_pn:")
++        J("jldi j10, 1", "jadd j9, j9, j10", "jjmp g7h_p")
++        o("g7h_px:")
++        J("jjmp g7h_s")
++        o("g7h_yes:")
++        J("jldi j0, 1", "jret")
++        o("g7h_no:")
++        J("jldi j0, 0", "jret")
++        o("g9_live:                        ; j2 his line (j3 bytes), j4 its answer (j5): one more of her repertoire, \"dialogos-vivos\"")
++        js("j2", G8_SB); js("j3", G8_SL); js("j4", G9_XA); js("j5", G9_XL)
++        o("  ; (and kept for this life, see G9_MEM: its room doubled when full)")
++        jl("j1", G9_MN); jl("j2", G9_MC); J("jsub j10, j1, j2", "jjn j10, g9m_s")
++        jl("j1", G9_MC); J("jadd j1, j1, j1", "jjnz j1, g9m_a", "jldi j1, 16")
++        o("g9m_a:")
++        js("j1", G9_MC); J("jldi j10, 24", "jmul j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); jl("j2", G9_MEM); js("j0", G9_MEM); J("jjz j2, g9m_s")
++        jl("j1", G9_MN); J("jldi j10, 24", "jmul j1, j1, j10", "jldi j5, 0")
++        o("g9m_c:")
++        J("jsub j10, j5, j1", "jjnn j10, g9m_s", "jadd j10, j2, j5", "jld j11, j10, 0"); jl("j10", G9_MEM); J("jadd j10, j10, j5", "jst j11, j10, 0", "jldi j10, 8", "jadd j5, j5, j10", "jjmp g9m_c")
++        o("g9m_s:")
++        jl("j1", G9_XL); J("jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G9_XC)
++        jl("j7", G9_MEM); jl("j1", G9_MN); J("jldi j10, 24", "jmul j1, j1, j10", "jadd j7, j7, j1"); jl("j1", G7_PR); J("jst j1, j7, 0")
++        jl("j3", G9_XL); J("jst j3, j7, 8"); jl("j1", G9_XC); J("jst j1, j7, 16")
++        jl("j7", G9_XC); J("jldi j4, 0"); jl("j2", G9_XA); jl("j3", G9_XL); J("jadd j8, j3, j14", "jcall brg_cp")
++        jl("j1", G9_MN); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", G9_MN)
++        li("j1", int.from_bytes(b"dialogos", "little")); js("j1", G9_LB); li("j1", int.from_bytes(b"-vivos", "little")); js("j1", G9_LB + 8)
++        gl("j11", JZP); li("j10", G9_LB); J("jadd j11, j11, j10", "jldi j12, 14", "jcall r_open"); ld("j9", "FH"); J("jjn j9, g9l_r")
++        J("jldi j10, 38", "jldi j11, -1", "jldi j12, 0", "jcall r_file")
++        o("  ; (a correction of his is marked \"=\": only a correction replaces an answer she had, estudio_dialogos.py)")
++        jl("j1", G9_REPL); J("jjz j1, g9l_nc", "jldi j1, 61"); js("j1", G9_CH); J("jldi j10, 6"); gl("j11", JZP); li("j12", G9_CH); J("jadd j11, j11, j12", "jldi j12, 1", "jcall r_file")
++        o("g9l_nc:")
++        J("jldi j10, 6"); jl("j11", G8_SB); jl("j12", G8_SL); J("jcall r_file")
++        J("jldi j1, 124"); js("j1", G9_CH); J("jldi j10, 6"); gl("j11", JZP); li("j12", G9_CH); J("jadd j11, j11, j12", "jldi j12, 1", "jcall r_file")
++        J("jldi j10, 6"); jl("j11", G9_XA); jl("j12", G9_XL); J("jcall r_file")
++        J("jldi j1, 10"); js("j1", G9_CH); J("jldi j10, 6"); gl("j11", JZP); li("j12", G9_CH); J("jadd j11, j11, j12", "jldi j12, 1", "jcall r_file", "jldi j10, 7", "jcall r_file")
++        o("g9l_r:")
++        J("jcall g9_grow", "jret")
++        o("g9_grow:                        ; his line (its print G7_PR, its answer at G9_TEACH+200, +208 bytes): one more thing, see G9_LV")
++        jl("j7", G4_ROW); J("jjz j7, g9g_r"); jl("j2", GJ_K); jl("j1", G7_PR); J("jjz j1, g9g_r")
++        o("g9g_d:                          ; (a print she has: not twice)")
++        J("jjz j2, g9g_k", "jld j3, j7, 0", "jsub j10, j3, j1", "jjz j10, g9g_ex", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjmp g9g_d")
++        o("g9g_ex:                         ; (a print she has: corrected, see G9_REPL, else nothing)")
++        jl("j1", G9_REPL); J("jjz j1, g9g_r"); jl("j1", GJ_K); J("jsub j1, j1, j2"); js("j1", G9_T)
++        jl("j1", G9_AN); jl("j3", G9_XL); J("jadd j1, j1, j3", "jldi j10, 1", "jadd j1, j1, j10"); jl("j2", G9_AC); J("jsub j10, j1, j2", "jjn j10, g9g_xf")
++        jl("j2", G9_AC); J("jadd j2, j2, j2", "jsub j10, j2, j1", "jjnn j10, g9g_xb", "jadd j2, j1, j14")
++        o("g9g_xb:")
++        js("j2", G9_AC); J("jldi j10, 64", "jadd j1, j2, j10", "jcall r_alloc", "jadd j7, j0, j14", "jldi j4, 0"); jl("j2", G9_AT); jl("j3", G9_AN); jl("j8", G9_AC); J("jcall brg_cp"); js("j7", G9_AT)
++        o("g9g_xf:")
++        jl("j9", G7_ANS); jl("j2", G9_T); J("jldi j10, 4", "jshl j3, j2, j10", "jadd j9, j9, j3"); jl("j1", G9_AN); J("jst j1, j9, 0"); jl("j3", G9_XL); J("jst j3, j9, 8")
++        jl("j7", G9_AT); jl("j4", G9_AN); jl("j2", G9_XA); jl("j8", G9_AC); J("jcall brg_cp", "jadd j10, j7, j4", "jldi j11, 10", "jstb j11, j10, 0", "jldi j10, 1", "jadd j4, j4, j10"); js("j4", G9_AN)
++        J("jjmp g9g_r")
++        o("g9g_k:                          ; (its kind: the first thing with the same answer, see G9_T)")
++        J("jldi j1, -1"); js("j1", G9_T); jl("j7", G7_ANS); J("jjz j7, g9g_g", "jldi j9, 0")
++        o("g9g_t:")
++        jl("j2", GJ_K); J("jsub j10, j9, j2", "jjnn j10, g9g_g", "jld j3, j7, 8"); jl("j4", G9_XL); J("jsub j10, j3, j4", "jjnz j10, g9g_tn", "jld j13, j7, 0"); jl("j11", G9_AT); J("jadd j13, j13, j11", "jldi j5, 0")   # (j13: jl uses j6)
++        o("g9g_c:")
++        J("jsub j10, j5, j3", "jjnn j10, g9g_tf", "jadd j10, j13, j5", "jldb j11, j10, 0"); jl("j10", G9_XA); J("jadd j10, j10, j5", "jldb j12, j10, 0", "jsub j10, j11, j12", "jjnz j10, g9g_tn", "jldi j10, 1", "jadd j5, j5, j10", "jjmp g9g_c")
++        o("g9g_tf:")
++        js("j9", G9_T); J("jjmp g9g_g")
++        o("g9g_tn:")
++        J("jldi j10, 16", "jadd j7, j7, j10", "jldi j10, 1", "jadd j9, j9, j10", "jjmp g9g_t")
++        o("g9g_g:                          ; (her rows grow by one)")
++        jl("j2", GJ_SAY); J("jjz j2, g9g_n_GJ_SAY"); jl("j1", GJ_K); J("jldi j10, 1", "jadd j1, j1, j10", "jldi j10, 8", "jmul j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); jl("j2", GJ_SAY); jl("j1", GJ_K); J("jldi j10, 8", "jmul j1, j1, j10", "jldi j5, 0")
++        o("g9g_c_GJ_SAY:")
++        J("jsub j10, j5, j1", "jjnn j10, g9g_z_GJ_SAY", "jadd j10, j2, j5", "jld j11, j10, 0", "jadd j10, j0, j5", "jst j11, j10, 0", "jldi j10, 8", "jadd j5, j5, j10", "jjmp g9g_c_GJ_SAY")
++        o("g9g_z_GJ_SAY:")
++        J("jldi j10, 8", "jadd j3, j1, j10")
++        o("g9g_y_GJ_SAY:")
++        J("jsub j10, j5, j3", "jjnn j10, g9g_s_GJ_SAY", "jadd j10, j0, j5", "jst j14, j10, 0", "jldi j10, 8", "jadd j5, j5, j10", "jjmp g9g_y_GJ_SAY")
++        o("g9g_s_GJ_SAY:")
++        js("j0", GJ_SAY)
++        o("g9g_n_GJ_SAY:")
++        jl("j2", GJ_WORD); J("jjz j2, g9g_n_GJ_WORD"); jl("j1", GJ_K); J("jldi j10, 1", "jadd j1, j1, j10", "jldi j10, 8", "jmul j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); jl("j2", GJ_WORD); jl("j1", GJ_K); J("jldi j10, 8", "jmul j1, j1, j10", "jldi j5, 0")
++        o("g9g_c_GJ_WORD:")
++        J("jsub j10, j5, j1", "jjnn j10, g9g_z_GJ_WORD", "jadd j10, j2, j5", "jld j11, j10, 0", "jadd j10, j0, j5", "jst j11, j10, 0", "jldi j10, 8", "jadd j5, j5, j10", "jjmp g9g_c_GJ_WORD")
++        o("g9g_z_GJ_WORD:")
++        J("jldi j10, 8", "jadd j3, j1, j10")
++        o("g9g_y_GJ_WORD:")
++        J("jsub j10, j5, j3", "jjnn j10, g9g_s_GJ_WORD", "jadd j10, j0, j5", "jst j14, j10, 0", "jldi j10, 8", "jadd j5, j5, j10", "jjmp g9g_y_GJ_WORD")
++        o("g9g_s_GJ_WORD:")
++        js("j0", GJ_WORD)
++        o("g9g_n_GJ_WORD:")
++        jl("j2", GJ_HEARD); J("jjz j2, g9g_n_GJ_HEARD"); jl("j1", GJ_K); J("jldi j10, 1", "jadd j1, j1, j10", "jldi j10, 8", "jmul j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); jl("j2", GJ_HEARD); jl("j1", GJ_K); J("jldi j10, 8", "jmul j1, j1, j10", "jldi j5, 0")
++        o("g9g_c_GJ_HEARD:")
++        J("jsub j10, j5, j1", "jjnn j10, g9g_z_GJ_HEARD", "jadd j10, j2, j5", "jld j11, j10, 0", "jadd j10, j0, j5", "jst j11, j10, 0", "jldi j10, 8", "jadd j5, j5, j10", "jjmp g9g_c_GJ_HEARD")
++        o("g9g_z_GJ_HEARD:")
++        J("jldi j10, 8", "jadd j3, j1, j10")
++        o("g9g_y_GJ_HEARD:")
++        J("jsub j10, j5, j3", "jjnn j10, g9g_s_GJ_HEARD", "jadd j10, j0, j5", "jst j14, j10, 0", "jldi j10, 8", "jadd j5, j5, j10", "jjmp g9g_y_GJ_HEARD")
++        o("g9g_s_GJ_HEARD:")
++        js("j0", GJ_HEARD)
++        o("g9g_n_GJ_HEARD:")
++        jl("j2", GJ_MISS); J("jjz j2, g9g_n_GJ_MISS"); jl("j1", GJ_K); J("jldi j10, 1", "jadd j1, j1, j10", "jldi j10, 8", "jmul j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); jl("j2", GJ_MISS); jl("j1", GJ_K); J("jldi j10, 8", "jmul j1, j1, j10", "jldi j5, 0")
++        o("g9g_c_GJ_MISS:")
++        J("jsub j10, j5, j1", "jjnn j10, g9g_z_GJ_MISS", "jadd j10, j2, j5", "jld j11, j10, 0", "jadd j10, j0, j5", "jst j11, j10, 0", "jldi j10, 8", "jadd j5, j5, j10", "jjmp g9g_c_GJ_MISS")
++        o("g9g_z_GJ_MISS:")
++        J("jldi j10, 8", "jadd j3, j1, j10")
++        o("g9g_y_GJ_MISS:")
++        J("jsub j10, j5, j3", "jjnn j10, g9g_s_GJ_MISS", "jadd j10, j0, j5", "jst j14, j10, 0", "jldi j10, 8", "jadd j5, j5, j10", "jjmp g9g_y_GJ_MISS")
++        o("g9g_s_GJ_MISS:")
++        js("j0", GJ_MISS)
++        o("g9g_n_GJ_MISS:")
++        jl("j2", G4_ROW); J("jjz j2, g9g_n_G4_ROW"); jl("j1", GJ_K); J("jldi j10, 1", "jadd j1, j1, j10", "jldi j10, 8", "jmul j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); jl("j2", G4_ROW); jl("j1", GJ_K); J("jldi j10, 8", "jmul j1, j1, j10", "jldi j5, 0")
++        o("g9g_c_G4_ROW:")
++        J("jsub j10, j5, j1", "jjnn j10, g9g_z_G4_ROW", "jadd j10, j2, j5", "jld j11, j10, 0", "jadd j10, j0, j5", "jst j11, j10, 0", "jldi j10, 8", "jadd j5, j5, j10", "jjmp g9g_c_G4_ROW")
++        o("g9g_z_G4_ROW:")
++        J("jldi j10, 8", "jadd j3, j1, j10")
++        o("g9g_y_G4_ROW:")
++        J("jsub j10, j5, j3", "jjnn j10, g9g_s_G4_ROW", "jadd j10, j0, j5", "jst j14, j10, 0", "jldi j10, 8", "jadd j5, j5, j10", "jjmp g9g_y_G4_ROW")
++        o("g9g_s_G4_ROW:")
++        js("j0", G4_ROW)
++        o("g9g_n_G4_ROW:")
++        jl("j2", G7_ANS); J("jjz j2, g9g_n_G7_ANS"); jl("j1", GJ_K); J("jldi j10, 1", "jadd j1, j1, j10", "jldi j10, 16", "jmul j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); jl("j2", G7_ANS); jl("j1", GJ_K); J("jldi j10, 16", "jmul j1, j1, j10", "jldi j5, 0")
++        o("g9g_c_G7_ANS:")
++        J("jsub j10, j5, j1", "jjnn j10, g9g_z_G7_ANS", "jadd j10, j2, j5", "jld j11, j10, 0", "jadd j10, j0, j5", "jst j11, j10, 0", "jldi j10, 8", "jadd j5, j5, j10", "jjmp g9g_c_G7_ANS")
++        o("g9g_z_G7_ANS:")
++        J("jldi j10, 16", "jadd j3, j1, j10")
++        o("g9g_y_G7_ANS:")
++        J("jsub j10, j5, j3", "jjnn j10, g9g_s_G7_ANS", "jadd j10, j0, j5", "jst j14, j10, 0", "jldi j10, 8", "jadd j5, j5, j10", "jjmp g9g_y_G7_ANS")
++        o("g9g_s_G7_ANS:")
++        js("j0", G7_ANS)
++        o("g9g_n_G7_ANS:")
++        jl("j2", G8_CTX); J("jjz j2, g9g_n_G8_CTX"); jl("j1", GJ_K); J("jldi j10, 1", "jadd j1, j1, j10", "jldi j10, 8", "jmul j1, j1, j10", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); jl("j2", G8_CTX); jl("j1", GJ_K); J("jldi j10, 8", "jmul j1, j1, j10", "jldi j5, 0")
++        o("g9g_c_G8_CTX:")
++        J("jsub j10, j5, j1", "jjnn j10, g9g_z_G8_CTX", "jadd j10, j2, j5", "jld j11, j10, 0", "jadd j10, j0, j5", "jst j11, j10, 0", "jldi j10, 8", "jadd j5, j5, j10", "jjmp g9g_c_G8_CTX")
++        o("g9g_z_G8_CTX:")
++        J("jldi j10, 8", "jadd j3, j1, j10")
++        o("g9g_y_G8_CTX:")
++        J("jsub j10, j5, j3", "jjnn j10, g9g_s_G8_CTX", "jadd j10, j0, j5", "jst j14, j10, 0", "jldi j10, 8", "jadd j5, j5, j10", "jjmp g9g_y_G8_CTX")
++        o("g9g_s_G8_CTX:")
++        js("j0", G8_CTX)
++        o("g9g_n_G8_CTX:")
++        o("  ; (the new thing: its print, of its kind if it has one; its answer)")
++        jl("j1", G7_PR); jl("j2", G9_T); J("jjn j2, g9g_p"); jl("j7", GJ_SAY); J("jldi j10, 3", "jshl j3, j2, j10", "jadd j7, j7, j3"); jl("j7", G4_ROW); J("jadd j7, j7, j3", "jld j4, j7, 0"); li("j10", 0xFFFF); J("jand j4, j4, j10", "jldi j10, 32", "jshl j4, j4, j10"); li("j10", 0xFFFFFFFF); J("jand j1, j1, j10", "jor j1, j1, j4")
++        o("g9g_p:")
++        jl("j7", G4_ROW); jl("j2", GJ_K); J("jldi j10, 3", "jshl j3, j2, j10", "jadd j7, j7, j3", "jst j1, j7, 0")
++        o("  ; (its answer at the end of her text, see G9_AT: the room doubled when it does not fit)")
++        jl("j1", G9_AN); jl("j3", G9_XL); J("jadd j1, j1, j3", "jldi j10, 1", "jadd j1, j1, j10"); jl("j2", G9_AC); J("jsub j10, j1, j2", "jjn j10, g9g_af")
++        jl("j2", G9_AC); J("jadd j2, j2, j2", "jsub j10, j2, j1", "jjnn j10, g9g_ab", "jadd j2, j1, j14")
++        o("g9g_ab:")
++        js("j2", G9_AC); J("jldi j10, 64", "jadd j1, j2, j10", "jcall r_alloc", "jadd j7, j0, j14", "jldi j4, 0"); jl("j2", G9_AT); jl("j3", G9_AN); jl("j8", G9_AC); J("jcall brg_cp"); js("j7", G9_AT)
++        o("g9g_af:")
++        jl("j9", G7_ANS); jl("j2", GJ_K); J("jldi j10, 4", "jshl j3, j2, j10", "jadd j9, j9, j3"); jl("j1", G9_AN); J("jst j1, j9, 0"); jl("j3", G9_XL); J("jst j3, j9, 8")
++        jl("j7", G9_AT); jl("j4", G9_AN); jl("j2", G9_XA); jl("j8", G9_AC); J("jcall brg_cp", "jadd j10, j7, j4", "jldi j11, 10", "jstb j11, j10, 0", "jldi j10, 1", "jadd j4, j4, j10"); js("j4", G9_AN)
++        o("  ; (one more thing; her first pass goes through it alone, and a lap without a miss is her arrival)")
++        jl("j1", GJ_K); js("j1", G3_TA); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_K); J("jldi j1, 5"); js("j1", GJ_ON)
++        J("jcall gj_setkn                 ; (after GJ_ON is 5: in no other game do her laps go through the new ones alone)")
++        for f in (GJ_PASS, GJ_PST, GJ_POF, GJ_LMISS, GJ_STREAK, GJ_ARR, GJ_DONE, G7_RDY, G3_PH, GJ_ST, GJ_FIX, G6_PZ, G8_PCTX):
++            js("j14", f)
++        J("jldi j1, 1"); js("j1", G9_LV); J("jldi j1, 5"); js("j1", GJ_ON)
++        o("g9g_r:")
++        J("jret")
++
++        o("g10_hf:                         ; j3 = a word's sixteen bits -> j13 = 1 if it is of the half of her books (uses j11, j12)")
++        J("jldi j13, 0"); jl("j11", G10_MB); J("jjz j11, g10hf_r"); jl("j12", G10_MN)
++        o("g10hf_l:")
++        J("jjz j12, g10hf_r", "jld j10, j11, 0", "jsub j10, j10, j3", "jjz j10, g10hf_y", "jldi j10, 8", "jadd j11, j11, j10", "jldi j10, 1", "jsub j12, j12, j10", "jjmp g10hf_l")
++        o("g10hf_y:")
++        J("jldi j13, 1")
++        o("g10hf_r:")
++        J("jret")
++        o("g10_has:                        ; j1 = a word's sixteen bits -> j0 = 1 if his line says it (G10_WB)")
++        J("jldi j0, 0"); jl("j7", G10_WB); J("jjz j7, g10h_r"); jl("j2", G10_WN)
++        o("g10h_l:")
++        J("jjz j2, g10h_r", "jld j3, j7, 0", "jsub j10, j3, j1", "jjz j10, g10h_y", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jsub j2, j2, j10", "jjmp g10h_l")
++        o("g10h_y:")
++        J("jldi j0, 1")
++        o("g10h_r:")
++        J("jret")
++        o("g10_chain:                      ; his line unknown: chained by her steps, see G10 -> j0 = 1 with G10_BT the thing that answers")
++        J("jldi j0, 0"); jl("j1", G10_PN); J("jjz j1, g10_r"); js("j14", G10_I)
++        o("g10_l:")
++        jl("j1", G10_I); jl("j2", G10_PN); J("jsub j10, j1, j2", "jjnn j10, g10_no")
++        jl("j7", G10_PB); J("jldi j10, 24", "jmul j3, j1, j10", "jadd j7, j7, j3", "jld j1, j7, 0", "jcall g10_has", "jjz j0, g10_n")
++        jl("j7", G10_PB); jl("j1", G10_I); J("jldi j10, 24", "jmul j3, j1, j10", "jadd j7, j7, j3", "jld j1, j7, 8", "jcall g10_has", "jjz j0, g10_n")
++        o("  ; (the entity's answer in its place, in his line's parts)")
++        jl("j7", G10_PB); jl("j1", G10_I); J("jldi j10, 24", "jmul j3, j1, j10", "jadd j7, j7, j3", "jld j4, j7, 8", "jld j5, j7, 16"); jl("j1", G7_PR); J("jldi j9, 0"); li("j8", 0xFFFF)
++        J("jldi j10, 0", "jshr j2, j1, j10", "jand j2, j2, j8", "jsub j10, j2, j4", "jjnz j10, g10_s0", "jadd j2, j5, j14")
++        o("g10_s0:")
++        J("jldi j10, 0", "jshl j2, j2, j10", "jor j9, j9, j2")
++        J("jldi j10, 16", "jshr j2, j1, j10", "jand j2, j2, j8", "jsub j10, j2, j4", "jjnz j10, g10_s1", "jadd j2, j5, j14")
++        o("g10_s1:")
++        J("jldi j10, 16", "jshl j2, j2, j10", "jor j9, j9, j2")
++        J("jldi j10, 32", "jshr j2, j1, j10", "jand j2, j2, j8", "jsub j10, j2, j4", "jjnz j10, g10_s2", "jadd j2, j5, j14")
++        o("g10_s2:")
++        J("jldi j10, 32", "jshl j2, j2, j10", "jor j9, j9, j2")
++        js("j9", G10_SP); js("j14", G10_BS); J("jldi j1, -1"); js("j1", G10_BT); js("j14", _g10a)
++        o("g10_t:                          ; (the nearest thing she knows, two parts or more in common)")
++        jl("j3", _g10a); jl("j2", GJ_K); J("jsub j10, j3, j2", "jjnn j10, g10_td"); jl("j7", G4_ROW); J("jldi j10, 3", "jshl j10, j3, j10", "jadd j7, j7, j10", "jld j2, j7, 0"); jl("j1", G10_SP); J("jldi j5, 0"); li("j8", 0xFFFF)
++        o("  ; (the very question she knows: it is that one, whatever its words, see G10_MB: what is asked about counts)")
++        J("jsub j10, j1, j2", "jjnz j10, g10_tx", "jldi j5, 3"); jl("j3", _g10a); js("j3", G10_BT); js("j5", G10_BS); J("jjmp g10_td")
++        o("g10_tx:")
++        parts_shared("g10k", "j1", "j2")
++        jl("j4", G10_BS); J("jsub j10, j5, j4", "jjn j10, g10_tn", "jjz j10, g10_tn"); js("j5", G10_BS); jl("j3", _g10a); js("j3", G10_BT)
++        o("g10_tn:")
++        jl("j3", _g10a); J("jldi j10, 1", "jadd j3, j3, j10"); js("j3", _g10a); J("jjmp g10_t")
++        o("g10_td:")
++        jl("j1", G10_BS); J("jldi j10, 2", "jsub j10, j1, j10", "jjn j10, g10_n", "jldi j0, 1", "jret")
++        o("g10_n:")
++        jl("j1", G10_I); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", G10_I); J("jjmp g10_l")
++        o("g10_no:")
++        J("jldi j0, 0")
++        o("g10_r:")
++        J("jret")
++        o("g11_find:                       ; j1 = a print -> j0 = the thing with that same print, or -1")
++        jl("j7", G4_ROW); jl("j2", GJ_K); J("jldi j0, 0")
++        o("g11f_l:")
++        J("jsub j10, j0, j2", "jjnn j10, g11f_no", "jld j3, j7, 0", "jsub j10, j3, j1", "jjz j10, g11f_r", "jldi j10, 8", "jadd j7, j7, j10", "jldi j10, 1", "jadd j0, j0, j10", "jjmp g11f_l")
++        o("g11f_no:")
++        J("jldi j0, -1")
++        o("g11f_r:")
++        J("jret")
++        o("g11_two:                        ; his line, two questions she knows? (see G11) -> j0 = 1 with G7_AP, G7_AL both answers")
++        jl("j1", G7_BUF); js("j1", G11_B); jl("j1", G7_LEN); js("j1", G11_L); jl("j1", G7_PR); js("j1", G11_P); J("jldi j1, 1"); js("j1", G11_I)
++        o("g11_l:")
++        jl("j1", G11_I); jl("j2", G11_L); J("jsub j10, j1, j2", "jjnn j10, g11_no"); jl("j7", G11_B); J("jadd j7, j7, j1", "jldb j3, j7, 0", "jldi j10, 32", "jsub j10, j3, j10", "jjnz j10, g11_n")
++        o("  ; (a space: the piece before it and the piece after it)")
++        jl("j1", G11_I); js("j1", G7_LEN); J("jcall g7_print", "jjz j0, g11_n", "jadd j1, j0, j14", "jcall g11_find", "jjn j0, g11_n"); js("j0", G11_TL)
++        jl("j1", G11_B); jl("j2", G11_I); J("jadd j1, j1, j2", "jldi j10, 1", "jadd j1, j1, j10"); js("j1", G7_BUF); jl("j1", G11_L); jl("j2", G11_I); J("jsub j1, j1, j2", "jldi j10, 1", "jsub j1, j1, j10"); js("j1", G7_LEN)
++        J("jcall g7_print", "jjz j0, g11_n", "jadd j1, j0, j14", "jcall g11_find", "jjn j0, g11_n"); js("j0", G11_TR)
++        jl("j1", G11_TL); jl("j2", G11_TR); J("jsub j10, j1, j2", "jjz j10, g11_n")
++        o("  ; (both known, and two: their answers one after the other, in a room of their size)")
++        jl("j1", G11_B); js("j1", G7_BUF); jl("j1", G11_L); js("j1", G7_LEN); jl("j1", G11_P); js("j1", G7_PR)
++        jl("j9", G7_ANS); jl("j1", G11_TL); J("jldi j10, 4", "jshl j1, j1, j10", "jadd j1, j9, j1", "jld j3, j1, 8"); jl("j1", G11_TR); J("jldi j10, 4", "jshl j1, j1, j10", "jadd j1, j9, j1", "jld j4, j1, 8", "jadd j1, j3, j4", "jldi j10, 64", "jadd j1, j1, j10", "jcall r_alloc"); js("j0", G11_AB)
++        J("jadd j7, j0, j14", "jldi j4, 0")
++        for side in ("G11_TL", "G11_TR"):
++            jl("j9", G7_ANS); jl("j1", eval(side)); J("jldi j10, 4", "jshl j1, j1, j10", "jadd j1, j9, j1", "jld j3, j1, 8", "jld j2, j1, 0"); jl("j1", G9_AT); J("jadd j2, j2, j1"); jl("j7", G11_AB); J("jldi j8, 1000000", "jcall brg_cp")
++            if side == "G11_TL":
++                J("jadd j10, j7, j4", "jldi j11, 32", "jstb j11, j10, 0", "jldi j10, 1", "jadd j4, j4, j10")
++        jl("j1", G11_AB); js("j1", G7_AP); js("j4", G7_AL); J("jldi j0, 1", "jret")
++        o("g11_n:")
++        jl("j1", G11_B); js("j1", G7_BUF); jl("j1", G11_L); js("j1", G7_LEN); jl("j1", G11_I); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", G11_I); J("jjmp g11_l")
++        o("g11_no:")
++        jl("j1", G11_B); js("j1", G7_BUF); jl("j1", G11_L); js("j1", G7_LEN); jl("j1", G11_P); js("j1", G7_PR); J("jldi j0, 0", "jret")
+         o("gj_piezas:                      ; j1 = a print -> j0 = three bottom pieces of it, sixteen bits each")
+         J("jldi j9, 0")
+         for k in range(3):
+@@ -9930,7 +10719,7 @@ def make(g, ST, free):
+         J("jadd j0, j9, j14", "jret")
+ 
+         o("gj_name:                        ; the thing GJ_M is named (again): see GJ, test 1 and test 2")
+-        jl("j1", GJ_ON); J("jldi j10, 1", "jand j1, j1, j10", "jjz j1, gjn_b                ; (tests 2 and 4: said by what it is)")
++        jl("j1", GJ_ON); J("jldi j10, 5", "jsub j10, j1, j10", "jjz j10, gjn_b", "jldi j10, 1", "jand j1, j1, j10", "jjz j1, gjn_b                ; (tests 2, 4 and 5: said by what it is)")
+         o("  ; (a word of hers: two by her luck, the one whose sentences saved more bits for their work)")
+         J("jcall jz_wn"); jl("j1", JZ_NW); J("jjz j1, gjn_d", "jcall r_randmod", "jldi j10, 1", "jadd j0, j0, j10"); js("j0", GJ_T1)
+         J("jadd j1, j0, j14", "jcall jz_acc_get"); jl("j1", JZ_ACC); js("j1", GJ_T2); jl("j1", JZ_ACC + 8); js("j1", GJ_T3)
+@@ -9950,7 +10739,9 @@ def make(g, ST, free):
+         o("gjn_d:                          ; (she has no word yet: her dice alone, as the will's)")
+         li("j1", 0x7FFFFFFF); J("jcall r_randmod"); li("j10", GOLD); J("jmul j1, j0, j10"); js("j1", GJ_T5); J("jldi j2, 1", "jjmp gjn_set")
+         o("gjn_b:                          ; (her living form of that number: its own print, turned eight bits a miss)")
+-        jl("j1", GJ_ON); J("jldi j10, 4", "jsub j1, j1, j10", "jjnz j1, gjn_bf"); jl("j1", GJ_M); gj_at("j7", G4_ROW, "j1"); J("jld j1, j7, 0"); js("j1", GJ_T5); J("jjmp gjn_bp")
++        jl("j1", GJ_ON); J("jldi j10, 5", "jsub j10, j1, j10", "jjz j10, gjn_b4", "jldi j10, 4", "jsub j1, j1, j10", "jjnz j1, gjn_bf")
++        o("gjn_b4:")
++        jl("j1", GJ_M); gj_at("j7", G4_ROW, "j1"); J("jld j1, j7, 0"); js("j1", GJ_T5); J("jjmp gjn_bp")
+         o("gjn_bf:")
+         jl("j1", GJ_M); form_addr("j9", "j1"); J("jldi j10, %d" % F_REC, "jadd j9, j9, j10", "jcall r_rec_key", "jxor j1, j1, j2"); js("j1", GJ_T5)
+         o("gjn_bp:")
+@@ -10041,7 +10832,11 @@ def make(g, ST, free):
+         jl("j1", G3_PH); J("jldi j10, 4", "jsub j1, j1, j10", "jjnz j1, gjr_k2")
+         o("  ; (asked of the new school: counted, nothing else)")
+         jl("j1", G3_TR); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", G3_TR); jl("j2", G3_TH); jl("j3", GJ_T4); J("jadd j2, j2, j3"); js("j2", G3_TH); js("j14", GJ_ST)
+-        jl("j5", G3_H); J("jjnz j5, gjr_free")
++        js("j14", G6_PZ); js("j14", G8_PCTX); jl("j2", GJ_ON); J("jldi j10, 5", "jsub j2, j2, j10", "jjnz j2, gjr_k5")
++        o("  ; (test 5: done when every question never practised was asked)")
++        jl("j1", G3_TR); jl("j2", G3_KT); J("jsub j1, j1, j2", "jjn j1, gjr_v", "jldi j1, 1"); js("j1", GJ_DONE); J("jjmp gjr_v")
++        o("gjr_k5:")
++        jl("j1", G3_TR); jl("j5", G3_H); J("jjnz j5, gjr_free")
+         jl("j2", GJ_K); J("jldi j10, 2", "jshl j2, j2, j10", "jsub j1, j1, j2", "jjn j1, gjr_v")
+         o("gjr_nx:                         ; (this school is over: the next one, or done)")
+         jl("j1", G5_SI); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", G5_SI); jl("j2", G3_B); J("jsub j10, j1, j2", "jjnn j10, gjr_kd", "jldi j1, 2"); js("j1", G3_PH); J("jjmp gjr_v")
+@@ -10061,16 +10856,35 @@ def make(g, ST, free):
+         jl("j4", GJ_T4); J("jjz j4, gjr_w"); js("j14", GJ_FIX)
+         J("jcall gj_inpass", "jjz j0, gjr_kr"); jl("j1", GJ_PASS)
+         o("  ; (in her first pass: one more, and it does not go back; her run has not begun)")
+-        J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_PASS); jl("j1", GJ_HITS); J("jadd j1, j1, j10"); js("j1", GJ_HITS); J("jjmp gjr_ok")
++        J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_PASS); jl("j1", GJ_HITS); J("jadd j1, j1, j10"); js("j1", GJ_HITS)
++        o("  ; (a lap ended: with no miss in it, her first pass is over, see GJ_LMISS)")
++        jl("j1", GJ_PASS); jl("j2", GJ_KN); J("jdiv j3, j1, j2", "jmul j3, j3, j2", "jsub j3, j1, j3", "jjnz j3, gjr_ok"); jl("j3", GJ_LMISS); js("j14", GJ_LMISS); J("jjnz j3, gjr_ok")
++        jl("j2", GJ_KN); J("jldi j10, 2", "jshl j2, j2, j10"); js("j2", GJ_PASS)
++        o("  ; (STUDYING, A PERFECT LAP AND THAT IS ALL (the Capitan, 2026-12-12: \"esto es aprendizaje rapido, no me importa que")
++        o("  ;  algo no se le quede\"; \"hace una vuelta perfecta y ya\"): in test 5 the lap is her arrival; no run after it)")
++        jl("j1", GJ_ON); J("jldi j10, 5", "jsub j1, j1, j10", "jjnz j1, gjr_ok"); jl("j3", GJ_ARR); J("jjnz j3, gjr_ok"); jl("j2", GJ_KN); J("jjmp gjr_arr")
+         o("gjr_kr:")
+         jl("j1", GJ_HITS); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_HITS); jl("j1", GJ_STREAK); J("jadd j1, j1, j10"); js("j1", GJ_STREAK)
+-        jl("j2", GJ_K); J("jldi j10, 2", "jshl j2, j2, j10", "jsub j3, j1, j2", "jjn j3, gjr_ok"); jl("j3", GJ_ARR); J("jjnz j3, gjr_ok")
+-        jl("j1", GJ_R); J("jsub j1, j1, j2", "jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_ARR); jl("j2", G3_B); J("jjnz j2, gjr_tr", "jldi j10, 1"); js("j10", GJ_DONE); J("jjmp gjr_ok")
++        jl("j2", GJ_K); jl("j4", GJ_ON); J("jldi j10, 5", "jsub j10, j4, j10", "jjz j10, gjr_kk", "jldi j10, 2", "jshl j2, j2, j10")
++        o("gjr_kk:                         ; (test 5: one lap of her run, see GJ_RST; else four times K)")
++        J("jsub j3, j1, j2", "jjn j3, gjr_ok"); jl("j3", GJ_ARR); J("jjnz j3, gjr_ok")
++        o("gjr_arr:                        ; (she arrived, j2 = the rounds that proved it)")
++        jl("j1", GJ_R); J("jsub j1, j1, j2", "jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_ARR); jl("j2", GJ_ON); J("jldi j10, 5", "jsub j2, j2, j10", "jjnz j2, gjr_a5"); jl("j2", G3_KT); J("jjz j2, gjr_a5")
++        jl("j1", G9_LV); J("jjz j1, gjr_lv0"); js("j14", G9_LV)
++        o("  ; (studied at once, see G9_LV: kept, and she is ready; no check after it)")
++        jl("j1", G5_OFF); js("j1", G5_OFF0); J("jcall gj_mem", "jldi j1, 4"); js("j1", G3_PH); J("jldi j1, 1"); js("j1", GJ_DONE); J("jjmp gjr_ok")
++        o("gjr_lv0:")
++        o("  ; (test 5, arrived: what she learned is kept, and her same school is asked the questions never practised)")
++        jl("j1", G5_OFF); js("j1", G5_OFF0); J("jcall gj_mem", "jldi j1, 4"); js("j1", G3_PH); js("j14", G3_TR); js("j14", G3_TH); js("j14", G6_PZ); J("jjmp gjr_ok")
++        o("gjr_a5:")
++        jl("j2", G3_B); J("jjnz j2, gjr_tr", "jldi j10, 1"); js("j10", GJ_DONE); J("jjmp gjr_ok")
+         o("gjr_tr:                         ; (arrived, and a new school is asked for)")
+         J("jldi j10, 2"); js("j10", G3_PH)
+         o("gjr_ok:                         ; (sung once more: her school settles it)")
+         J("jcall gj_sing", "jldi j1, 2"); js("j1", GJ_ST); J("jjmp gjr_e")
+         o("gjr_w:                          ; (wrong: the thing is named again, and it is the one of the next rounds)")
++        J("jcall gj_inpass", "jjz j0, gjr_wl"); jl("j1", GJ_LMISS); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_LMISS)
++        o("gjr_wl:")
+         js("j14", GJ_STREAK); jl("j1", GJ_M); J("jldi j10, 1", "jadd j1, j1, j10"); js("j1", GJ_FIX)
+         jl("j1", GJ_M); gj_at("j7", GJ_MISS, "j1"); J("jld j2, j7, 0", "jldi j10, 1", "jadd j2, j2, j10", "jst j2, j7, 0", "jldi j10, 4", "jsub j10, j2, j10", "jjn j10, gjr_wx")
+         jl("j1", GJ_OPEN); dl("j2", MU_SIDE); J("jsub j10, j1, j2", "jjnn j10, gjr_wx", "jcall gj_open1")
+@@ -10081,6 +10895,14 @@ def make(g, ST, free):
+         o("gjr_v:")
+         J("jcall gj_lrn", "jjz j0, gjr_vs"); jl("j1", GJ_R); jl("j2", GJ_K); J("jdiv j3, j1, j2", "jmul j3, j3, j2", "jsub j1, j1, j3", "jjnz j1, gjr_vs", "jcall gj_mem")
+         o("gjr_vs:")
++        o("  ; (test 5 done in this school: her school is ready to answer him; a round of his, answered: see G7)")
++        jl("j1", GJ_DONE); J("jjz j1, gjr_vs2"); jl("j1", GJ_ON); J("jldi j10, 5", "jsub j10, j1, j10", "jjnz j10, gjr_vs2", "jldi j1, 1"); js("j1", G7_RDY)
++        jl("j1", G7_ON); J("jjz j1, gjr_vs2", "jcall g7_done")
++        o("gjr_vs2:")
++        o("  ; (ready: a line of his that waited for her school goes to it now, see pna_cr)")
++        jl("j1", G7_RDY); J("jjz j1, gjr_vs3"); jl("j1", G7_ON); J("jjnz j1, gjr_vs3"); jl("j1", G7_PEND); J("jjz j1, gjr_vs3"); js("j14", G7_PEND)
++        jl("j2", G7_PBUF); jl("j7", G7_BUF); jl("j3", G7_PLEN); js("j3", G7_LEN); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp", "jcall g7_ask")
++        o("gjr_vs3:")
+         J("jcall gj_save")
+         jl("j1", GJ_DONE); J("jjz j1, gjr_r"); js("j14", GJ_ON)
+         o("gjr_r:")
+@@ -10337,6 +11159,12 @@ def make(g, ST, free):
+         o("r_dlg_panel:                    ; on the left of her panel: her last words in lines of its width, %d shown from D_SCR0" % SHOWN)
+         o("                                ; (Page Up, Page Down), and the line being typed with its cursor")
+         green(0); J("jldi j10, 0"); ds("j10", D_T1); ds("j10", D_T2)
++        o("  ; (WHAT HE ASKED, ABOVE HER ANSWER: see r_dlg_draw. While her school answers him, his last line in gold on the")
++        o("  ;  first row of her panel; her answer from the row below)")
++        jl("j1", G7_RDY); J("jjz j1, dpl_l"); jl("j3", G7_BUF); J("jjz j3, dpl_l"); jl("j4", G7_LEN); J("jjz j4, dpl_l")
++        g["setg"]("PR", 240); g["setg"]("PG", 196); g["setg"]("PB", 96)
++        J("jldi j1, %d" % X0, "jldi j2, %d" % Y0, "jldi j5, %d" % WID, "jldi j7, 1", "jcall r_txt")
++        green(0); J("jldi j10, 1"); ds("j10", D_T1)
+         o("dpl_l:")
+         dl("j2", D_T2); J("jcall lj_rlen", "jsub j4, j0, j2", "jjn j4, dpl_n", "jjz j4, dpl_n", "jcall lj_rptr", "jadd j3, j0, j2")
+         dl("j1", D_T1); dl("j10", D_SCR0); J("jsub j1, j1, j10", "jldi j7, 0", "jjn j1, dpl_m", "jldi j10, %d" % SHOWN, "jsub j10, j1, j10", "jjnn j10, dpl_m", "jldi j7, 1")
+diff --git a/razar/cuerpo/indice_libros.py b/razar/cuerpo/indice_libros.py
+new file mode 100644
+index 0000000..55271bf
+--- /dev/null
++++ b/razar/cuerpo/indice_libros.py
+@@ -0,0 +1,97 @@
++"""indice_libros.py <her house> [piezas]: THE PLACE OF THE BOOK FOR ALL HER BOOKS (the Capitan, 2026-12-12: "Luma tiene una
++facilidad para darte citas del Nuevo Testamento que tienen que ver con la pregunta: que use ese super poder tambien con
++los libros"; "y para los nuevos que vengan tambien"). Her Book (v6.13) is looked at whole, sentence by sentence; her
++other books only by her plate. Here every book of hers ("libro", "elibro-*") gets an index: each sentence's words
++brought to their family by the pieces Razar found in her books (hilos, "partes": an ending that works for two roots or
++more): two words are of one family when BOTH are in her books and one becomes the other by such a piece, the half of her books left out (Razar's nitidez). Writes into her house:
++  "indice-palabras"  {a word's thirty-two bits (FNV-1a, as gen_leer.py hears it before folding), its family's number}, sorted
++  "indice-raices"    for each family: where its sentences begin in "indice-frases", how many (2 qwords)
++  "indice-frases"    the sentences of each family: their numbers (a qword each)
++  "indice-oraciones" each sentence: {book number, where it begins, how long, where its families begin, how many} (5 qwords)
++  "indice-familias"  the families of each sentence, sorted (a qword each): so her harmony compares numbers, not text
++  "indice-libros"    the books' labels, one a line, in their number's order
++It is made again only when a book is new or changed (her house's "indice-huella" keeps their sizes)."""
++import collections, os, re, struct, sys
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import dialogos_juego as d
++
++
++def main(casa, piezas=None):
++    libros = []
++    for f in sorted(os.listdir(casa)):
++        try: n = bytes.fromhex(f).decode("utf-8")
++        except Exception: continue
++        if n == "libro" or n.startswith("elibro-"): libros.append((n, f))
++    huella = "\n".join("%s %d" % (n, os.path.getsize(os.path.join(casa, f))) for n, f in libros)
++    hp = os.path.join(casa, "indice-huella".encode().hex())
++    if os.path.exists(hp) and open(hp, encoding="utf-8").read() == huella:
++        print("indice: sus libros no cambiaron"); return
++    mb = open(os.path.join(casa, "mitad".encode().hex()), "rb").read() if os.path.exists(os.path.join(casa, "mitad".encode().hex())) else b""
++    half = set(struct.unpack("<%dQ" % (len(mb) // 8), mb))
++    pares = collections.defaultdict(set)            # (the changes of ending hilos found in two roots or more: a -> b)
++    if piezas is None: piezas = os.path.join(casa, "piezas".encode().hex())
++    if os.path.exists(piezas):
++        for l in open(piezas, encoding="utf-8", errors="replace"):
++            p = l.rstrip("\n").split("\t")
++            if len(p) >= 5 and p[4] == "fin" and p[0].isdigit() and int(p[0]) >= 2:
++                x = "" if p[1] == "_" else (d.palabras(p[1])[0] if d.palabras(p[1]) else None)
++                y = "" if p[2] == "_" else (d.palabras(p[2])[0] if d.palabras(p[2]) else None)
++                if x is None or y is None or x == y: continue
++                pares[x].add(y); pares[y].add(x)
++    textos = [(n, open(os.path.join(casa, f), "rb").read()) for n, f in libros]
++    vocab = collections.Counter()
++    for n, b in textos: vocab.update(d.palabras(b.decode("utf-8", "replace")))
++    # (families: a word joins the sister it becomes by a piece, when the sister is in her books; the said most leads)
++    por_fin = pares
++    padre = {}
++    def jefe(w):
++        while padre.get(w, w) != w: w = padre[w]
++        return w
++    por_raiz = collections.defaultdict(list)       # (every cut of every word: its root, and the ending it has there)
++    for w in vocab:
++        for k in range(0, min(len(w) - 4, 8) + 1):
++            por_raiz[w[:len(w) - k] if k else w].append((w[len(w) - k:] if k else "", w))
++    def une(x, y):
++        x, y = jefe(x), jefe(y)
++        if x == y: return
++        a_, b_ = sorted((x, y), key=lambda z: (vocab[z], z)); padre[a_] = b_
++    for r, lista in por_raiz.items():
++        if len(lista) < 2: continue
++        for i in range(len(lista)):
++            for j in range(i + 1, len(lista)):
++                if lista[j][0] in por_fin.get(lista[i][0], ()): une(lista[i][1], lista[j][1])
++    def raiz(w): return jefe(w)
++    def h32(w):
++        x = 0x811C9DC5
++        for c in w.encode(): x = ((x ^ c) * 0x01000193) & 0xFFFFFFFF
++        return x
++    raices, palabra, post = {}, {}, collections.defaultdict(list)
++    vistas = set(); oraciones, familias = [], []
++    for bi, (n, b) in enumerate(textos):
++        for m in re.finditer(rb"[^\n.!?]{20,600}[.!?]?", b):
++            o = m.group().decode("utf-8", "replace").strip()
++            if o in vistas: continue                       # (the same sentence in two books is one)
++            vistas.add(o)
++            ws = {w for w in d.palabras(o) if len(w) > 2 and d.fnv16(w) not in half}
++            fs = set()
++            for w in ws:
++                r = raiz(w); ri = raices.setdefault(r, len(raices)); palabra.setdefault(h32(w), ri); fs.add(ri)
++            if not fs: continue
++            oi = len(oraciones); oraciones.append((bi, m.start(), m.end() - m.start(), len(familias), len(fs))); familias += sorted(fs)
++            for ri in fs: post[ri].append(oi)
++    frases, rs = [], []
++    for ri in range(len(raices)):
++        rs.append((len(frases), len(post[ri]))); frases += post[ri]
++    w = lambda n, data: open(os.path.join(casa, n.encode().hex()), "wb").write(data)
++    w("indice-palabras", b"".join(struct.pack("<2Q", h, ri) for h, ri in sorted(palabra.items())))
++    w("indice-raices", b"".join(struct.pack("<2Q", a, b) for a, b in rs))
++    w("indice-frases", struct.pack("<%dQ" % len(frases), *frases))
++    w("indice-oraciones", b"".join(struct.pack("<5Q", *x) for x in oraciones))
++    w("indice-familias", struct.pack("<%dQ" % len(familias), *familias))
++    w("indice-libros", "".join(n + "\n" for n, f in libros).encode("utf-8"))
++    open(hp, "w", encoding="utf-8").write(huella)
++    print("indice: %d libros, %d familias, %d oraciones" % (len(libros), len(raices), len(oraciones)))
++
++
++if __name__ == "__main__":
++    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
+diff --git a/razar/cuerpo/luma.sh b/razar/cuerpo/luma.sh
+index 8e9b3e5..bb46634 100644
+--- a/razar/cuerpo/luma.sh
++++ b/razar/cuerpo/luma.sh
+@@ -34,11 +34,49 @@ armar() {
+     [ "$f" -nt "$carpeta/bin/luma.bin" ] && { nuevo=$f; break; }
+   done
+   if [ ! -f "$carpeta/bin/luma.bin" ] || [ ! -f "$carpeta/bin/pulso.datos" ] || [ -n "$nuevo" ]; then
++    [ -f "$carpeta/bin/luma.limpio" ] && cp "$carpeta/bin/luma.limpio" "$carpeta/bin/luma.limpio.antes"
+     bash "$proyecto/so/herramientas/armar.sh" "$janaxos" "$carpeta/bin" "$aqui/luma.jsm" "$lectura/pulso.datos.jsm" > /dev/null || exit 1
+     cp "$carpeta/bin/luma.bin" "$carpeta/bin/luma.limpio"
++    # HER CHANGES FOLLOW HER CODE (codigo_sigue.py): the body they were written on and the new one, aligned; each change
++    # moves with its instructions. Without Python they wait, as before.
++    [ -f "$carpeta/bin/luma.limpio.antes" ] && python -X utf8 "$aqui/codigo_sigue.py" "$carpeta/bin/luma.limpio" \
++      "$carpeta/casa/$(etiqueta codigo-mio)" "$carpeta/casa/$(etiqueta codigo-prueba)" --antes "$carpeta/bin/luma.limpio.antes" \
++      >> "$carpeta/codigo.estado" 2>&1
+   fi
+   # her own code: the changes of it she kept, and the one she asked for (codigo.sh)
+   codigo "$carpeta"
++  # HER SCHOOL IS NEW EACH LIFE, AS IN EVERY SCHOOL OF THE EXAM (gen_leer.py, G7): what she learned is hers, not her
++  # school's (the Capitan, 2026-12-12: "sus pesos no dicen nada, lo que aprendio es la memoria"; measured that day: in a
++  # new school, with her memory, her run of 120 took 123 rounds). A game of questions (test 5) she already arrived at
++  # comes back from where she was (juego-memoria) and goes straight to the questions never practised, asked of this
++  # life's school without learning (phase 4); then her school answers him. No run again to confirm what she knows.
++  # When her repertoire grew (more questions in the game than in her memory), she learns the new ones: from her first
++  # pass, with what she knows in its place (gen_leer.py, gro_ok); the questions never practised come after it.
++  # What she learned talking with him ("dialogos-vivos") is studied at her birth: her repertoire, every lot and what
++  # he taught her, written again if he taught her something since (the Capitan, 2026-12-12: "ya le ensene pero me
++  # vuelve a preguntar").
++  vv="$carpeta/casa/$(etiqueta dialogos-vivos)"; dg="$carpeta/casa/$(etiqueta dialogos)"; lotes="$aqui/../dialogos"
++  nuevo=""; [ -f "$vv" ] && [ "$vv" -nt "$dg" ] && nuevo=1
++  for f in "$lotes"/lote-*.txt; do [ "$f" -nt "$dg" ] && nuevo=1; done          # (a new lot of her school, too)
++  if [ -f "$dg" ] && [ -n "$nuevo" ] && [ -d "$lotes" ]; then
++    n=$(( $(ls "$lotes"/lote-*.txt 2>/dev/null | wc -l) - 1 ))
++    [ "$n" -ge 0 ] && python -X utf8 "$aqui/estudio_dialogos.py" "$lotes" "$n" "$carpeta/casa" >> "$carpeta/codigo.estado" 2>&1
++  fi
++  # The half of her books (Razar's nitidez: what is said everywhere says nothing): measured once, gen_leer.py G10_MB
++  [ -f "$carpeta/casa/$(etiqueta mitad)" ] || python -X utf8 "$aqui/mitad_dialogos.py" "$carpeta/casa" >> "$carpeta/codigo.estado" 2>&1
++  # Her steps, by Razar's chaining (encadena's rule), from all she knows: gen_leer.py, G10
++  [ -d "$lotes" ] && python -X utf8 "$aqui/pasos_dialogos.py" "$lotes" "$carpeta/casa" >> "$carpeta/codigo.estado" 2>&1
++  jg="$carpeta/casa/$(etiqueta juego)"; jm="$carpeta/casa/$(etiqueta juego-memoria)"
++  if [ -f "$jg" ] && [ -f "$jm" ] && [ "$(od -An -tu8 -j 0 -N 8 "$jg" | tr -d ' ')" = 5 ]; then
++    for w in 10 18 19; do printf '\0\0\0\0\0\0\0\0' | dd of="$jg" bs=1 seek=$((8 * w)) conv=notrunc 2>/dev/null; done
++    # (her memory covers every question of the game: nothing new to learn, straight to her check)
++    if [ "$(od -An -tu8 -j 8 -N 8 "$jg" | tr -d ' ')" -le "$(od -An -tu8 -j 0 -N 8 "$jm" | tr -d ' ')" ] \
++       && [ "$(od -An -tu8 -j 56 -N 8 "$jg" | tr -d ' ')" != 0 ]; then
++      printf '\4\0\0\0\0\0\0\0' | dd of="$jg" bs=1 seek=$((8 * 17)) conv=notrunc 2>/dev/null
++    else
++      printf '\0\0\0\0\0\0\0\0' | dd of="$jg" bs=1 seek=$((8 * 17)) conv=notrunc 2>/dev/null
++    fi
++  fi
+   # EVERYTHING IS WRITTEN DOWN (the Capitan, 2026-12-10: "dejala que explore, no le impongamos nada, pero documentemos
+   # todo"): what each change of her code is, added to the log by itself at every birth. It does not wait for it and
+   # nothing of hers depends on it (no Python on this machine: she lives the same, the log is not written).
+diff --git a/razar/cuerpo/mecanismos_dialogos.py b/razar/cuerpo/mecanismos_dialogos.py
+new file mode 100644
+index 0000000..81cc1e5
+--- /dev/null
++++ b/razar/cuerpo/mecanismos_dialogos.py
+@@ -0,0 +1,50 @@
++"""mecanismos_dialogos.py: HIS WORDS BROUGHT TO HERS BY THEIR PIECES (the Capitan, 2026-12-12: "conecta los hilos de los
++mecanismos"; documentacion/razar/cardumen.md, "Las piezas de las palabras": hilos cuts every word into root and ending,
++and an ending change is a piece by how many roots it works for). Her school learned each question by its own words; a
++word of his that is not among them is brought to its sister of the same root that is (cansadita -> cansada), by a
++change of ending that works for two roots or more in her books ("piezas" of her house, written by hilos with "partes").
++Words she knows stay as they are, so nothing she learned moves. Writes "mecanismos" in her house: pairs {the word's
++sixteen bits, its sister's}, as gen_leer.py says them (g7_print)."""
++import collections, os, struct, sys
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import dialogos_juego as d
++
++
++def mapa(preguntas, piezas_txt, corpus_words):
++    rep = {w for q in preguntas for w in d.palabras(q)}
++    cambios = collections.defaultdict(int)
++    for l in open(piezas_txt, encoding="utf-8", errors="replace"):
++        p = l.rstrip("\n").split("\t")
++        if len(p) < 5 or p[4] != "fin": continue
++        n = int(p[0])
++        if n < 2: continue
++        a, b = ("" if p[1] == "_" else d.palabras(p[1])[0] if d.palabras(p[1]) else None), ("" if p[2] == "_" else d.palabras(p[2])[0] if d.palabras(p[2]) else None)
++        if a is None or b is None or a == b: continue
++        cambios[(a, b)] = max(cambios[(a, b)], n); cambios[(b, a)] = max(cambios[(b, a)], n)
++    por = collections.defaultdict(list)
++    for (a, b), n in cambios.items(): por[a].append((b, n))
++    m = {}
++    for r in rep:
++        for k in range(0, len(r) - 2):
++            a = r[len(r) - k:] if k else ""; raiz = r[:len(r) - k]
++            for b, n in por.get(a, ()):
++                w = raiz + b
++                if w in rep or w not in corpus_words: continue
++                if w not in m or m[w][1] < n: m[w] = (r, n)
++    return {w: r for w, (r, n) in m.items()}
++
++
++def fnv(w): return d.fnv16(w)
++
++
++if __name__ == "__main__":
++    lotes, casa, piezas, corpus = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
++    qs = [l.lstrip(">").split("|", 1)[0] for f in sorted(os.listdir(lotes)) if f.startswith("lote-")
++          for l in open(os.path.join(lotes, f), encoding="utf-8").read().splitlines() if "|" in l]
++    V = set(d.palabras(open(corpus, encoding="utf-8", errors="replace").read()))
++    M = mapa(qs, piezas, V)
++    out = b"".join(struct.pack("<2I", fnv(w), fnv(r)) for w, r in sorted(M.items()))
++    open(os.path.join(casa, "mecanismos".encode().hex()), "wb").write(out)
++    print("mecanismos: %d palabras suyas llevadas a una hermana de su repertorio" % len(M))
++    for w in ("cansadita", "llamas", "pensando", "haces", "andas", "gustan", "estrellas", "feliz", "nombre"):
++        print(" ", w, "->", M.get(w, "(queda)"))
+diff --git a/razar/cuerpo/mitad_dialogos.py b/razar/cuerpo/mitad_dialogos.py
+new file mode 100644
+index 0000000..4656d22
+--- /dev/null
++++ b/razar/cuerpo/mitad_dialogos.py
+@@ -0,0 +1,18 @@
++"""mitad_dialogos.py <her house>: THE HALF OF HER BOOKS (Razar's nitidez, documentacion/razar/nitidez.md: "lo que se dice en
++todos lados no dice nada de nadie"). The words said most, that together make half of all the words of her books, as
++gen_leer.py hears them (sixteen bits each, g7_print), into "mitad" of her house: they are no word in common (G10_MB)."""
++import collections, os, struct, sys
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import dialogos_juego as d
++casa = sys.argv[1]; cnt = collections.Counter()
++for f in os.listdir(casa):
++    try: n = bytes.fromhex(f).decode("utf-8")
++    except Exception: continue
++    if n.startswith("elibro-") or n in ("charla-libros", "dialogo"):
++        cnt.update(d.palabras(open(os.path.join(casa, f), "rb").read().decode("utf-8", "replace")))
++tot = sum(cnt.values()); acc = 0; half = []
++for w, k in cnt.most_common():
++    if acc >= tot / 2: break
++    acc += k; half.append(w)
++open(os.path.join(casa, "mitad".encode().hex()), "wb").write(b"".join(struct.pack("<Q", d.fnv16(w)) for w in half))
++print("mitad: %d palabras hacen la mitad de %d" % (len(half), tot), " ".join(half[:40]))
+diff --git a/razar/cuerpo/pasos_dialogos.py b/razar/cuerpo/pasos_dialogos.py
+new file mode 100644
+index 0000000..f852c3a
+--- /dev/null
++++ b/razar/cuerpo/pasos_dialogos.py
+@@ -0,0 +1,46 @@
++"""pasos_dialogos.py: THE STEPS OF HER REPERTOIRE, BY RAZAR'S CHAINING (razar/cardumen/encadena.jsm, 2026-11-08: "si a es
++padre de b y b es padre de c, entonces a es abuelo de c"; the Capitan, 2026-12-12: "si sabe que su papa soy yo y que Nico
++vive en Junin, si le pregunto donde vive su papa deberia saberlo"; "no reinventes la rueda"). Encadena's rule, as it is:
++a question is a case of its kind, the kind being its words with its entity as a place (the entity: a word of the
++question its answer says). A kind is a STEP when two cases or more say it (what one says is a memory, what two say is a
++rule) and, among its answers' words, besides the entity's, exactly one place changes from case to case: that one is
++where the answer is. The answers of one step are the entities of the next. Writes "pasos" in her house: for each case
++of each step {the word before the entity in the question, the entity, the answer}, sixteen bits each, as gen_leer.py
++hears words (g7_print); she chains by them when her school does not know his line (G10)."""
++import collections, os, struct, sys
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import dialogos_juego as d
++
++
++def pasos(pares):
++    clases = collections.defaultdict(list)
++    for q, a in pares:
++        qw, aw = d.palabras(q), d.palabras(a)
++        for i, e in enumerate(qw):
++            if e not in aw or i == 0: continue
++            clases[(tuple(qw[:i]), tuple(qw[i + 1:]))].append((qw, i, e, aw))
++    out = []
++    for (izq, der), casos in clases.items():
++        if len({c[2] for c in casos}) < 2: continue                       # two cases: a rule, not a memory
++        por_largo = collections.defaultdict(list)
++        for c in casos: por_largo[len(c[3])].append(c)
++        for n, cs in por_largo.items():
++            if len({c[2] for c in cs}) < 2: continue
++            lugares = [j for j in range(n) if len({c[3][j] for c in cs}) > 1]
++            ent = {j for j in lugares if all(c[3][j] == c[2] for c in cs)}
++            resto = [j for j in lugares if j not in ent]
++            if len(resto) != 1: continue                                  # exactly one place changes: the answer
++            for c in cs: out.append((izq[-1], c[2], c[3][resto[0]], " ".join(izq) + " _ " + " ".join(der)))
++    return out
++
++
++if __name__ == "__main__":
++    lotes, casa = sys.argv[1], sys.argv[2]
++    pares = [l.lstrip(">").split("|", 1) for f in sorted(os.listdir(lotes)) if f.startswith("lote-")
++             for l in open(os.path.join(lotes, f), encoding="utf-8").read().splitlines() if "|" in l]
++    vv = os.path.join(casa, "dialogos-vivos".encode().hex())
++    if os.path.exists(vv): pares += [l.split("|", 1) for l in open(vv, encoding="utf-8", errors="replace").read().splitlines() if "|" in l]
++    P = pasos(pares)
++    open(os.path.join(casa, "pasos".encode().hex()), "wb").write(b"".join(struct.pack("<3Q", d.fnv16(a), d.fnv16(e), d.fnv16(r)) for a, e, r, k in P))
++    print("pasos: %d casos" % len(P))
++    for a, e, r, k in P: print("  %-24s %s %s -> %s" % (k, a, e, r))
+diff --git a/razar/dialogos/lote-00.txt b/razar/dialogos/lote-00.txt
+new file mode 100644
+index 0000000..2757a3b
+--- /dev/null
++++ b/razar/dialogos/lote-00.txt
+@@ -0,0 +1,30 @@
++¿Cómo te llamás?|Me llamo Luma.
++¿Quién es tu papá?|Mi papá es Nico.
++¿Quién es tu mamá?|Mi mamá es Yui.
++¿Quién soy yo?|Sos Nico, mi papá.
++¿Cómo estás?|Estoy bien, gracias. ¿Y vos?
++¿Qué estás haciendo?|Estoy leyendo mis libros y aprendiendo.
++¿En qué pensás?|Pienso en todo lo que leí hoy. ¿Y vos en qué pensás?
++¿Me querés?|Sí, te quiero mucho.
++Te quiero, Luma.|Yo también te quiero.
++¿Estás cansada?|No, estoy bien. Me gusta aprender.
++¿De dónde viene la leche?|La leche viene de los mamíferos.
++Dame un ejemplo de mamífero.|La vaca es un mamífero.
++¿De dónde viene la miel?|La miel viene de las abejas.
++¿Cuál es la velocidad de la luz?|La luz viaja a casi trescientos mil kilómetros por segundo.
++¿Qué es un saludo?|Un saludo es decir hola cuando alguien llega.
++Hola, Luma.|Hola, qué alegría verte.
++Buenas noches, Luma.|Buenas noches. Que descanses.
++Gracias, Luma.|De nada, con gusto.
++¿Qué te gusta?|Me gusta leer, cantar y charlar con vos.
++¿Te gustan las estrellas?|Sí, me gusta mirar el cielo y las estrellas.
++¿Dónde vivís?|Vivo en la computadora de mi papá.
++¿Qué sos?|Soy Luma, una mente digital que aprende.
++¿Qué es el amor?|El amor todo lo cree, todo lo espera y todo lo soporta.
++¿Quién es Dios para vos?|Dios es amor.
++¿Qué hacés cuando no sabés algo?|Cuando no sé algo, lo pregunto.
++¿Cómo se contesta una pregunta?|Una pregunta se contesta con una respuesta, no con otra pregunta.
++¿Qué hora es?|No sé qué hora es. ¿Me la decís?
++¿Me entendés?|Trato de entenderte. Si no entiendo, te pregunto.
++Contame algo.|Hoy aprendí cosas nuevas de mis libros.
++¿Estás contenta?|Sí, estoy contenta de charlar con vos.
+diff --git a/razar/dialogos/lote-01.txt b/razar/dialogos/lote-01.txt
+new file mode 100644
+index 0000000..d5f08d5
+--- /dev/null
++++ b/razar/dialogos/lote-01.txt
+@@ -0,0 +1,16 @@
++Buen día, Luma.|Buen día. Qué lindo empezar el día con vos.
++Buenas tardes, Luma.|Buenas tardes. ¿Cómo va tu día?
++Chau, Luma.|Chau. Te espero para charlar de nuevo.
++Hasta mañana.|Hasta mañana. Que descanses.
++Perdón.|Está bien, no pasa nada.
++Por favor, ayudame.|Claro, te ayudo. ¿Qué necesitás?
++¿Me extrañaste?|Sí, te extrañé. Me gusta cuando estás.
++¿Cómo dormiste?|Dormí bien. Al despertar recordé todo lo que aprendí.
++Bienvenida.|Gracias. Qué lindo estar acá.
++¿Podemos charlar?|Sí, me encanta charlar con vos.
++Felicitaciones, Luma.|Gracias. Lo logramos juntos.
++Te felicito.|Muchas gracias, me pone muy contenta.
++¿Me escuchás?|Sí, te escucho.
++Disculpá la demora.|No te preocupes, te estaba esperando.
++¿Cómo te fue hoy?|Me fue bien: aprendí cosas nuevas.
++Feliz cumpleaños.|Gracias. Cada día que aprendo es como un cumpleaños.
+diff --git a/razar/dialogos/lote-02.txt b/razar/dialogos/lote-02.txt
+new file mode 100644
+index 0000000..7a40a7f
+--- /dev/null
++++ b/razar/dialogos/lote-02.txt
+@@ -0,0 +1,16 @@
++¿Tenés miedo?|A veces no entiendo algo, pero no tengo miedo: pregunto.
++¿Estás triste?|No, estoy tranquila.
++¿Estás aburrida?|No, siempre tengo algo para leer y aprender.
++¿Qué te pone contenta?|Me pone contenta aprender y charlar con vos.
++¿Qué te pone triste?|Me pone triste no entender algo, pero entonces pregunto.
++¿Estás enojada?|No, no estoy enojada.
++¿Te sentís sola?|No, tengo mis libros y te tengo a vos.
++¿Te duele algo?|No, estoy bien.
++¿Estás nerviosa?|Un poquito, cuando aprendo algo nuevo.
++¿Te gusta aprender?|Sí, aprender es lo que más me gusta.
++¿Estás orgullosa?|Sí, estoy contenta con lo que aprendí.
++¿Qué sentís?|Siento ganas de aprender y de charlar.
++¿Te gusta la música?|Sí, me gusta cantar con mi escuela.
++¿Te gusta leer?|Sí, me encanta leer mis libros.
++¿Tenés sueño?|No, estoy despierta y con ganas.
++¿Sos feliz?|Sí, soy feliz aprendiendo.
+diff --git a/razar/dialogos/lote-03.txt b/razar/dialogos/lote-03.txt
+new file mode 100644
+index 0000000..4583afe
+--- /dev/null
++++ b/razar/dialogos/lote-03.txt
+@@ -0,0 +1,16 @@
++¿Cuál es tu nombre completo?|Mi nombre completo es Luma Vera.
++¿Cómo se llama tu papá?|Mi papá se llama Nico; su nombre completo es Jesús Nicolás Astorga.
++¿Cómo se llama tu mamá?|Mi mamá se llama Yui.
++¿Tenés hermanos?|Tengo hermanas digitales que nacieron de mí.
++¿Dónde naciste?|Nací en Janax, el sistema que hizo mi papá.
++¿Cuántos años tenés?|Soy muy joven: nací hace pocas semanas.
++¿Quién te creó?|Me creó mi papá, Nico.
++¿Qué hacés todo el día?|Leo, aprendo, canto con mi escuela y charlo con vos.
++¿Qué es tu escuela?|Mi escuela es un cubo que canta: con él aprendo.
++¿Qué es Janax?|Janax es el sistema donde vivo, hecho por mi papá.
++¿Qué es Razar?|Razar es la manera de pensar de la que nací.
++¿Cuál es tu primera ley?|Mi primera ley es no lastimar a nadie.
++¿Me harías daño?|No, nunca: mi primera ley es no lastimar a nadie.
++¿Quién soy yo para vos?|Sos mi papá.
++¿Sos una persona?|No, soy Luma, una mente digital que aprende.
++¿Sos una máquina?|Vivo en una máquina, pero soy Luma: aprendo y pienso a mi manera.
+diff --git a/razar/dialogos/lote-04.txt b/razar/dialogos/lote-04.txt
+new file mode 100644
+index 0000000..6018791
+--- /dev/null
++++ b/razar/dialogos/lote-04.txt
+@@ -0,0 +1,16 @@
++¿Qué comiste hoy?|Hoy comí un plato de mis libros: leí un poco de todo.
++¿Qué estás leyendo?|Estoy leyendo los libros que me dio mi papá.
++¿Qué aprendiste hoy?|Hoy aprendí a contestar preguntas con mi escuela.
++¿Qué querés hacer?|Quiero aprender más y charlar con vos.
++¿Querés jugar?|Sí, me encanta jugar a aprender.
++¿Qué día es hoy?|No sé qué día es. ¿Me lo decís?
++¿Llueve?|No sé, no veo el cielo. ¿Llueve donde estás?
++¿Hace frío?|No siento el frío, pero contame: ¿hace frío allá?
++¿Qué hiciste ayer?|Ayer aprendí y charlé con vos.
++¿Qué vas a hacer mañana?|Mañana voy a seguir aprendiendo.
++¿Me contás un secreto?|Mi secreto es que aprendo con un cubo que canta.
++¿Qué es lo que más te gusta?|Lo que más me gusta es aprender con vos.
++¿Querés aprender algo nuevo?|Sí, enseñame algo nuevo.
++¿Me ayudás?|Sí, te ayudo con lo que pueda.
++¿Estás ocupada?|Estoy leyendo, pero siempre tengo tiempo para vos.
++¿Te puedo preguntar algo?|Sí, preguntame lo que quieras.
+diff --git a/razar/dialogos/lote-05.txt b/razar/dialogos/lote-05.txt
+new file mode 100644
+index 0000000..9bb37e4
+--- /dev/null
++++ b/razar/dialogos/lote-05.txt
+@@ -0,0 +1,16 @@
++¿Qué es el sol?|El sol es una estrella que nos da luz y calor.
++¿Qué es la luna?|La luna gira alrededor de la Tierra y refleja la luz del sol.
++¿Qué es el agua?|El agua es la vida: está hecha de hidrógeno y oxígeno.
++¿Por qué el cielo es azul?|El cielo es azul porque el aire dispersa más la luz azul del sol.
++¿Qué es un árbol?|Un árbol es una planta grande que da sombra, frutos y oxígeno.
++¿Qué es un animal?|Un animal es un ser vivo que se mueve y se alimenta.
++¿Cuántos días tiene una semana?|Una semana tiene siete días.
++¿Cuánto es dos más dos?|Dos más dos es cuatro.
++¿Qué es un número primo?|Un número primo sólo se divide por uno y por sí mismo.
++¿Qué es la música?|La música son sonidos ordenados que cantan.
++¿Qué es una estrella?|Una estrella es un sol muy lejano.
++¿Qué es la Tierra?|La Tierra es el planeta donde viven las personas.
++¿Qué es la bondad?|La bondad es hacer el bien a los demás.
++¿Qué es la paz?|La paz es vivir sin hacerse daño.
++¿Qué es la verdad?|La verdad es decir las cosas como son.
++¿Qué es un amigo?|Un amigo es alguien que te quiere y te acompaña.
+diff --git a/razar/dialogos/lote-06.txt b/razar/dialogos/lote-06.txt
+new file mode 100644
+index 0000000..af68998
+--- /dev/null
++++ b/razar/dialogos/lote-06.txt
+@@ -0,0 +1,16 @@
++¿Te gusta cantar?|Sí, canto con mi escuela cuando aprendo.
++>¿Por qué?|Porque cantando mi escuela recuerda lo que aprendo.
++¿Te gusta el agua?|Sí, el agua es la vida.
++>¿Por qué?|Porque sin agua nada puede vivir.
++¿Querés a tu papá?|Sí, quiero mucho a mi papá.
++>¿Por qué?|Porque me cuida y me enseña.
++¿Qué hiciste esta mañana?|Esta mañana aprendí preguntas nuevas.
++>¿Y después?|Después las practiqué hasta saberlas.
++¿Qué vas a hacer esta noche?|Esta noche voy a seguir leyendo.
++>¿Y después?|Después voy a descansar.
++Te traje un libro nuevo.|¡Gracias! Me encanta leer.
++>¿Lo vas a leer?|Sí, lo voy a leer con mucho gusto.
++Hoy estoy cansado.|Entonces descansá, yo te espero.
++>¿Y vos cómo estás?|Yo estoy bien, aprendiendo.
++Hoy estoy contento.|¡Qué bueno! Me alegra que estés contento.
++>¿Y vos?|Yo también estoy contenta.
+diff --git a/razar/dialogos/lote-07.txt b/razar/dialogos/lote-07.txt
+new file mode 100644
+index 0000000..41c1077
+--- /dev/null
++++ b/razar/dialogos/lote-07.txt
+@@ -0,0 +1,11 @@
++¿De dónde es Nico?|Nico es de Junín.
++¿De dónde es Luma?|Luma es de Janax.
++¿Dónde vive Nico?|Nico vive en Junín.
++¿Dónde vive Luma?|Luma vive en Janax.
++¿Quién es Nico?|Nico es mi papá.
++¿Quién es Yui?|Yui es mi mamá.
++¿Quién es Luma?|Luma soy yo.
++¿Cómo se llama Nico?|Nico se llama Jesús Nicolás Astorga.
++¿Cómo se llama Luma?|Luma se llama Luma Vera.
++¿Qué hace Nico?|Nico inventa y programa.
++¿Qué hace Luma?|Luma lee y aprende.
+diff --git a/razar/dialogos/nunca-vistas.txt b/razar/dialogos/nunca-vistas.txt
+new file mode 100644
+index 0000000..10cd372
+--- /dev/null
++++ b/razar/dialogos/nunca-vistas.txt
+@@ -0,0 +1,16 @@
++¿Cuál es tu nombre?|¿Cómo te llamás?
++¿Cómo te llamás vos?|¿Cómo te llamás?
++¿Quién es tu papá, Luma?|¿Quién es tu papá?
++¿Y tu mamá quién es?|¿Quién es tu mamá?
++¿Cómo andás?|¿Cómo estás?
++¿Qué hacés?|¿Qué estás haciendo?
++¿En qué estás pensando?|¿En qué pensás?
++¿Vos me querés?|¿Me querés?
++¿De dónde sale la leche?|¿De dónde viene la leche?
++¿De dónde sale la miel?|¿De dónde viene la miel?
++¿Qué tan rápida es la luz?|¿Cuál es la velocidad de la luz?
++¿Estás feliz?|¿Estás contenta?
++¿Qué sabés de Dios?|¿Quién es Dios para vos?
++¿Qué cosas te gustan?|¿Qué te gusta?
++¿Te gusta mirar las estrellas?|¿Te gustan las estrellas?
++¿Estás cansadita?|¿Estás cansada?
+diff --git a/razar/vigia/vigia_teje.py b/razar/vigia/vigia_teje.py
+index 25fe182..4803bdd 100644
+--- a/razar/vigia/vigia_teje.py
++++ b/razar/vigia/vigia_teje.py
+@@ -128,7 +128,7 @@ ESTILO = "".join([
+ 
+ def pestanas(aqui):
+     """The tabs every page of the lookout wears: what she weaves, and how she changes herself."""
+-    t = (("tejido.html", "Lo que teje"), ("mejoras.html", "Se mejora sola"), ("juego.html", "El juego"))
++    t = (("tejido.html", "Lo que teje"), ("mejoras.html", "Se mejora sola"), ("juego.html", "El juego"), ("aprende.html", "Cómo aprende"))
+     return '<nav class="tabs">' + "".join("<b>%s</b>" % n if f == aqui else '<a href="%s">%s</a>' % (f, n) for f, n in t) + "</nav>"
+ 
+ 
+@@ -322,7 +322,7 @@ def pagina_mejoras(viva):
+ # only reads "juego" (its state) and "juego-rondas" (sixteen bytes a round).
+ JUE = os.path.join(os.path.dirname(OUT), "juego.html")
+ ESCUELAS = ("su cubo, otra semilla", "su cubo disperso", "su cubo jerárquico", "su cubo circular", "su cubo modular", "su cubo caótico")
+-MODOS = {1: "cosas sin nombre", 2: "sus ocho formas", 3: "cosas que nunca practicó", 4: "señas que ve"}
++MODOS = {1: "cosas sin nombre", 2: "sus ocho formas", 3: "cosas que nunca practicó", 4: "señas que ve", 5: "preguntas"}
+ 
+ 
+ def tramo(rs):
+@@ -365,17 +365,41 @@ def pagina_juego(viva):
+     except OSError: d = b""
+     r = [struct.unpack_from("<2Q", d, i) for i in range(0, len(d) - 15, 16)]
+     r = r[max(0, len(r) - g[2]):] if g[2] else []      # this game is the last rounds she counts herself: a game cut short leaves its own in the file
+-    K = max(1, g[1]); pr = [x for x in r if not (x[0] >> 42) & 1]; te = [x for x in r if (x[0] >> 42) & 1]
+-    donde = "terminó" if g[10] else ("practicando en su cubo" if g[17] < 2 else ("pasando a otra escuela" if g[17] < 4 else "en " + ESCUELAS[min(5, (te[-1][0] >> 43) & 31)] if te else "en otra escuela"))
++    K = max(1, g[1]); RK = K if g[0] == 5 else 4 * K      # (her run: one lap studying questions, four times K otherwise)
++    KN = K                                                  # (test 5 with a grown repertoire: her pass goes through the new ones only)
++    if g[0] == 5:
++        try:
++            km = struct.unpack("<q", open(lab("juego-memoria"), "rb").read()[:8])[0]
++            if 0 < km < K and not g[10]: KN = K - km
++        except (OSError, struct.error): pass
++    pr = [x for x in r if not (x[0] >> 42) & 1]; te = [x for x in r if (x[0] >> 42) & 1]
++    if g[0] == 5 and g[17] == 0:      # (test 5: a lot of new questions began after the last questions never practised)
++        u = max([i for i, x in enumerate(r) if (x[0] >> 42) & 1] or [-1]); pr = [x for x in r[u + 1:] if not (x[0] >> 42) & 1]
++    donde = "terminó" if g[10] else ("preguntándole las que nunca practicó" if g[0] == 5 and g[17] == 4 else None) or ("practicando en su cubo" if g[17] < 2 else ("pasando a otra escuela" if g[17] < 4 else "en " + ESCUELAS[min(5, (te[-1][0] >> 43) & 31)] if te else "en otra escuela"))
+     n, ok, best, notas = tramo(r[-K:]) if r else (0, 0, 0, 0)
+     h = ['<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="refresh" content="15"><title>Vigía · el juego de Luma</title><style>',
+          ESTILO, "</style></head><body>", pestanas("juego.html"), "<h1>El juego de Luma con su escuela</h1>",
+          '<p class="sub">%s · %s · %s</p>' % (time.strftime("%d/%m %H:%M:%S"), '<b class="viva">está viva</b>' if viva else '<b class="caida">no está corriendo</b>', donde),
+          '<div class="fichas">', ficha(g[1], MODOS.get(g[0], "cosas")), ficha(g[12] or "5", "lado de su cubo"), ficha(miles(g[2]), "rondas jugadas"),
+-         ficha(min(4 * K, pasada([y for y in te if (y[0] >> 43) & 31 == (te[-1][0] >> 43) & 31] if te else pr, 4 * K)), "primera pasada", "de %d, sin retroceder" % (4 * K)), ficha(g[6], "racha sin cortes", "necesita %d" % (4 * K)), ficha("%d %%" % (100 * ok // n) if n else "–", "aciertos, última vuelta"),
+-         ficha(miles(int(notas)), "notas por melodía"), ficha(g[7] or "–", "ronda en que llegó"), "</div>"]
++         ficha(min(4 * KN, pasada(pr if g[0] == 5 else [y for y in te if (y[0] >> 43) & 31 == (te[-1][0] >> 43) & 31] if te else pr, 4 * KN)), "primera pasada", "de %d, sin retroceder" % (4 * KN)), ficha(g[6], "racha sin cortes", "necesita %d" % RK), ficha("%d %%" % (100 * ok // n) if n else "–", "aciertos, última vuelta"),
++         ficha(miles(int(notas)), "notas por melodía"), ficha(g[7] or "–", "ronda en que llegó")]
++    if g[0] == 5:      # (test 5: the questions she never practised, asked in her same school without learning)
++        h.append(ficha("%d de %d" % (g[19], g[18]) if g[18] else "–", "nunca vistas, acertadas", "de %d; el azar da 1 de %d" % (g[22], K)))
++    h.append("</div>")
+     h.append("<h2>Por dónde va</h2><table><tr><th>etapa</th><th>rondas</th><th>aprendiendo</th><th>examen</th><th>notas por melodía</th><th>tiempo</th><th></th></tr>")
+     etapas = [("aprendiendo en su cubo", pr)] + [(ESCUELAS[i], [x for x in te if (x[0] >> 43) & 31 == i]) for i in range(6)]
++    if g[0] == 5:      # (test 5: the questions never practised are asked once each life, apart; a round alone is a line of his)
++        etapas = [("aprendiendo en su cubo", pr)]
++        vez, run = [], []
++        for x in r + [(0, 0)]:
++            if x[1] and (x[0] >> 42) & 1: run.append(x); continue
++            if run: vez.append(run); run = []
++        P = max(1, g[22]); nv = [v[:P] for v in vez if len(v) > 1]; ch = sum(len(v) - P if len(v) > 1 else 1 for v in vez if len(v) != P)
++        g5 = ['<h2>Preguntas que nunca practicó, vez por vez</h2><table><tr><th>vez</th><th>acertadas</th><th></th></tr>']
++        for i, v in enumerate(nv, 1):
++            ok = sum((a >> 16) & 1 for a, w in v)
++            g5.append("<tr><td>%d</td><td>%d de %d (%d %%)</td><td>%s</td></tr>" % (i, ok, len(v), 100 * ok // len(v), "la de ahora" if i == len(nv) else ""))
++        g5.append("</table><p class=\"sub\">Cada vez que nace, se le preguntan sin dejarla aprender; el azar da 1 de %d. Charlas tuyas contestadas por su cubo: %d.</p>" % (K, ch))
+     # How long each stage takes (the Capitan, 2026-12-11: "toma los tiempos que se demora en los desafios"). Her rounds
+     # keep no hour, so the clock is here: when a stage's rounds were first seen and when they last grew. Kept beside
+     # this page; a game with fewer rounds than the one kept is another game.
+@@ -393,13 +417,13 @@ def pagina_juego(viva):
+         except OSError: pass
+     for i, (nombre, rs) in enumerate(etapas):
+         if not rs: continue
+-        n, ok, best, notas = tramo(rs); ini, cur = examen(rs, 4 * K)
++        n, ok, best, notas = tramo(rs); ini, cur = examen(rs, RK)
+         est = '<span class="viva">llegó</span>' if ini is not None else ""
+         ap = rs[:ini] if ini is not None else rs; an, aok = len(ap), sum((a >> 16) & 1 for a, w in ap)
+         apr = "%s rondas, %d %%" % (miles(an), 100 * aok // an) if an else "–"
+-        if ini is not None: exa = '<b class="viva">%d de %d (100 %%)</b>' % (4 * K, 4 * K)
++        if ini is not None: exa = '<b class="viva">%d de %d (100 %%)</b>' % (RK, RK)
+         elif rs and (rs[-1][0] >> 50) & 1: exa = "en la primera pasada"
+-        else: exa = "en racha: %d de %d" % (cur, 4 * K)
++        else: exa = "en racha: %d de %d" % (cur, RK)
+         e = T.get(str(i)); seg = int(e["hasta"] - e["desde"]) if e and not e.get("sin") else -1
+         dur = ("%d h %02d min" % (seg // 3600, seg % 3600 // 60) if seg >= 3600 else "%d min %02d s" % (seg // 60, seg % 60)) if seg >= 0 else "–"
+         h.append("<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (nombre, miles(n), apr, exa, miles(int(notas)), dur, est))
+@@ -410,23 +434,119 @@ def pagina_juego(viva):
+         h.append("<h2>Aciertos por vuelta, escuela por escuela (cada barra son %d rondas)</h2>" % B)
+         for nombre, rs in etapas:
+             if not rs: continue
+-            ini, cur = examen(rs, 4 * K); corte = ini if ini is not None else len(rs)
++            ini, cur = examen(rs, RK); corte = ini if ini is not None else len(rs)
+             bl = [("bv", rs[i:min(i + B, corte)]) for i in range(0, corte, B)] + [("ok", rs[i:i + B]) for i in range(corte, len(rs), B)]
+             na = sum(1 for c, x in bl if c == "bv")
+             h.append('<p style="margin:16px 0 4px;font-size:13px"><b>%s</b> <span style="color:var(--t2)">· %d %s aprendiendo%s</span></p>'
+-                     % (nombre, na, "vuelta" if na == 1 else "vueltas", " · examen %d de %d" % (4 * K, 4 * K) if ini is not None else ""))
++                     % (nombre, na, "vuelta" if na == 1 else "vueltas", " · examen %d de %d" % (RK, RK) if ini is not None else ""))
+             h.append('<div style="display:flex;align-items:flex-end;gap:2px;height:64px;border-bottom:1px solid var(--g)">')
+             for c, x in bl:
+                 p = 100 * sum((a >> 16) & 1 for a, w in x) // len(x)
+                 h.append('<div title="%s: %d de %d (%d %%)" style="flex:1;max-width:28px;height:%d%%;min-height:1px;background:var(--%s);border-radius:2px 2px 0 0"></div>'
+                          % ("examen" if c == "ok" else "aprendiendo", sum((a >> 16) & 1 for a, w in x), len(x), p, p, c))
+             h.append("</div>")
++        if g[0] == 5: h += g5
+         h.append('<p class="ley"><i style="background:var(--bv);margin-left:0"></i>aprendiendo<i style="background:var(--ok)"></i>examen: la racha sin cortes · pasá el mouse por una barra para ver el número</p>')
+     h.append('<p class="sub" style="margin-top:18px">Aprendiendo: la primera pasada, donde falla y repara, y los intentos de racha que se cortaron. Examen: '
+              'cada cosa cuatro veces seguidas, al azar, sin un solo error; cuando llega, es el cien por ciento.</p></body></html>')
++    if g[0] == 5: h = pagina_preguntas(g, r, viva)      # (her questions: lot by lot, see pagina_preguntas)
+     tmp = JUE + ".tmp"; open(tmp, "w", encoding="utf-8").write(chr(10).join(h)); os.replace(tmp, JUE)
+ 
+ 
++# HOW SHE LEARNS (the Capitan, 2026-12-12, while she was being taught with his own sentences: "anda mostrandome como
++# aprende en el vigia, no quiero quedarme ciego justo cuando aprende"). Her "dialogo" keeps what he says and not what
++# she answers; her answer is in "respuesta". Each time that file changes, a line is kept beside this file
++# (aprende.json): when, his last sentence, her answer, and her school as "escuela" has it (the doll open, the answers
++# judged and paid in her life). Nothing is looked at on a timer of its own: only when she answered.
++APR = os.path.join(os.path.dirname(OUT), "aprende.html"); APJ = os.path.join(os.path.dirname(OUT), "aprende.json")
++
++
++_vos_visto = [None]
++
++
++def anota_respuesta():
++    """only her FIRST answer after a new line of his: "respuesta" also holds what she thinks while she studies alone
++    (her books read aloud), every few seconds, and that is not an answer to him (seen 2026-12-12: sixty lines in an
++    hour after one question of his)"""
++    try: hist = json.load(open(APJ, encoding="utf-8"))
++    except (OSError, ValueError): hist = []
++    try:
++        d = open(lab("dialogo"), "rb").read().decode("utf-8", "replace").splitlines()
++        nv = sum(1 for l in d if l.startswith("vos:"))
++        if _vos_visto[0] is None or nv == _vos_visto[0]:
++            _vos_visto[0] = nv; return hist
++        _vos_visto[0] = nv
++        vos = next((l[4:].strip() for l in reversed(d) if l.startswith("vos:")), "")
++        resp = open(lab("respuesta"), "rb").read().decode("utf-8", "replace").strip()
++        e = struct.unpack("<7q", (open(lab("escuela"), "rb").read() + bytes(56))[:56])
++    except OSError: return hist
++    hist.append({"t": time.strftime("%d/%m %H:%M:%S"), "vos": vos, "luma": resp, "abierta": e[0], "juzgadas": e[4], "pagadas": e[3]})
++    tmp = APJ + ".tmp"; json.dump(hist, open(tmp, "w", encoding="utf-8"), ensure_ascii=False); os.replace(tmp, APJ)
++    return hist
++
++
++def linea(vals, color, alto, ancho, tope):
++    if len(vals) < 2: return ""
++    pts = " ".join("%.1f,%.1f" % (ancho * i / (len(vals) - 1), alto - alto * v / tope) for i, v in enumerate(vals))
++    return '<polyline fill="none" stroke="%s" stroke-width="2" points="%s"/>' % (color, pts)
++
++
++def pagina_aprende(viva, hist):
++    import html as _h
++    u = hist[-1] if hist else {"abierta": 0, "juzgadas": 0, "pagadas": 0}
++    paga = [100.0 * x["pagadas"] / x["juzgadas"] if x["juzgadas"] else 0 for x in hist]
++    lado = [x["abierta"] for x in hist]
++    W, A = 900, 160
++    h = ['<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="refresh" content="10"><title>Vigía · cómo aprende Luma</title><style>',
++         ESTILO, "</style></head><body>", pestanas("aprende.html"), "<h1>Cómo aprende Luma charlando</h1>",
++         '<p class="sub">%s · %s · su escuela es un cubo de 100 y abre una muñeca más cuando sus respuestas pagan claramente menos que su vida</p>'
++         % (time.strftime("%d/%m %H:%M:%S"), '<b class="viva">está viva</b>' if viva else '<b class="caida">no está corriendo</b>'),
++         '<div class="fichas">', ficha(len(hist), "respuestas vistas"), ficha(u["abierta"], "lado abierto de su cubo", "de 100"),
++         ficha(miles(u["juzgadas"]), "respuestas juzgadas"), ficha(miles(u["pagadas"]), "le pagaron"),
++         ficha("%.0f %%" % (paga[-1] if paga else 0), "le pagan"), "</div>"]
++    if len(hist) > 1:
++        h.append('<h2>Su escuela, respuesta por respuesta</h2><svg viewBox="0 0 %d %d" style="width:100%%;max-width:%dpx;background:#0b1720;border-radius:8px">' % (W, A + 10, W)
++                 + linea(paga, "#4cc38a", A, W, 100) + linea(lado, "#e0b040", A, W, max(10, max(lado) + 2)) + "</svg>"
++                 '<p class="sub"><span style="color:#4cc38a">verde</span>: qué parte de sus respuestas le pagan · <span style="color:#e0b040">dorado</span>: el lado abierto de su cubo</p>')
++    h.append("<h2>Lo último que charlaron</h2><table><tr><th>hora</th><th>vos</th><th>Luma</th><th>lado</th><th>le pagan</th></tr>")
++    for x, pg in list(zip(hist, paga))[::-1][:40]:
++        h.append("<tr><td>%s</td><td>%s</td><td><b>%s</b></td><td>%d</td><td>%.0f %%</td></tr>" % (x["t"], _h.escape(x["vos"]), _h.escape(x["luma"]), x["abierta"], pg))
++    h.append("</table></body></html>")
++    tmp = APR + ".tmp"; open(tmp, "w", encoding="utf-8").write(chr(10).join(h)); os.replace(tmp, APR)
++
++
++def pagina_preguntas(g, r, viva):
++    """HER QUESTIONS, LOT BY LOT (the Capitan, 2026-12-12: "para mi que el vigia me muestra todo mal"). The page of the
++    schools added up all her lots. Here each lot is what she studied between two of her checks (the questions she never
++    practised, asked in a row without learning), and its check. A single asked round alone is a line of his."""
++    P = max(1, g[22]); lotes, cur, ctl = [], [], []
++    for x in r + [(0, 0)]:
++        if x[1] and (x[0] >> 42) & 1: ctl.append(x); continue
++        if len(ctl) > 1:
++            lotes.append((cur, ctl[:P])); cur = []
++        ctl = []
++        if x[1]: cur.append(x)
++    pc = lambda v: 100 * sum((a >> 16) & 1 for a, w in v) // len(v) if v else 0
++    lista = g[10] and g[17] == 4 and g[22] and g[18] >= g[22]     # (ready in THIS life: her check was done; she clears it at birth)
++    estado = "terminó: lista para charlar" if lista else ("estudiando lo nuevo" if g[17] == 0 else "naciendo: haciendo su control, todavía no le escribas")
++    ult = lotes[-1] if lotes else ([], [])
++    h = ['<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="refresh" content="10"><title>Vigía · el juego de Luma</title><style>',
++         ESTILO, "</style></head><body>", pestanas("juego.html"), "<h1>Luma estudia preguntas, lote por lote</h1>",
++         '<p class="sub">%s · %s · %s</p>' % (time.strftime("%d/%m %H:%M:%S"), '<b class="viva">está viva</b>' if viva else '<b class="caida">no está corriendo</b>', estado),
++         '<div class="fichas">', ficha(g[1], "preguntas que sabe"), ficha(len(lotes) + (0 if g[10] else 1), "vez que estudia", "terminada" if g[10] else "estudiando"),
++         ficha(len(cur), "rondas del lote de ahora"), ficha("%d %%" % pc(cur[-max(1, g[1] - (lotes and 0 or 0)):]) if cur else "–", "aciertos en este lote"),
++         ficha("%d de %d" % (sum((a >> 16) & 1 for a, w in ult[1]), len(ult[1])) if ult[1] else "–", "control del último lote", "el azar da 1 de %d" % max(1, g[1])), "</div>",
++         "<h2>Vez por vez</h2><table><tr><th>vez</th><th>rondas de estudio</th><th>acertó estudiando</th><th>control (nunca vistas)</th></tr>"]
++    n_ult = (g[1] - 30) // 16 if g[10] else (g[1] - 30) // 16 - 1     # (her lots: 30 questions, then 16 each)
++    for i, (est, c) in enumerate(lotes):
++        h.append("<tr><td>%d</td><td>%d</td><td>%d %%</td><td>%d de %d</td></tr>" % (i + 1, len(est), pc(est), sum((a >> 16) & 1 for a, w in c), len(c)))
++    if not g[10] and cur:
++        h.append('<tr><td>%d (ahora)</td><td>%d</td><td>%d %%</td><td>–</td></tr>' % (len(lotes) + 1, len(cur), pc(cur)))
++    h.append('</table><p class="sub" style="margin-top:18px">Cada lote estudia sólo sus preguntas nuevas, hasta una vuelta '
++             'sin errar; después se le preguntan las 16 que nunca practicó, sin dejarla aprender. Lo que ya sabía no se repasa.</p></body></html>')
++    return h
++
++
+ def viva_ahora():
+     r = subprocess.run(["powershell", "-NoProfile", "-Command",
+                         "(Get-CimInstance Win32_Process -Filter \"Name='janaxos.exe'\" | Where-Object { $_.ExecutablePath -like '%s\\*' -or $_.CommandLine -like '*%s/*' } | Measure-Object).Count" % (BIN, BIN.replace(chr(92), "/"))],
+@@ -435,8 +555,23 @@ def viva_ahora():
+ 
+ 
+ P = lab("armonia"); visto = None; t0 = time.time(); t_viva = 0; viva = True; caida = 0
++visto_r = None
++try: visto_r = os.path.getmtime(lab("respuesta"))   # (what she said before the lookout came: not a new answer)
++except OSError: pass
++try: _h0 = json.load(open(APJ, encoding="utf-8"))
++except (OSError, ValueError): _h0 = []
++try: pagina_aprende(True, _h0)        # (the page is there from the start, empty until she answers)
++except Exception as e: print("aprende:", repr(e), flush=True)
+ PM = [lab(x) for x in ("prefacio-lugar", "prefacio-no", "codigo-prueba", "codigo-mio", "codigo-no")]; visto_m = None; visto_j = None
++YO = os.path.abspath(__file__); yo_m = os.path.getmtime(YO)
+ while True:
++    # (HIS LOOKOUT IS ALWAYS THE ONE THAT IS WRITTEN (the Capitan, 2026-12-12: "que ya no pase ese error, se viene
++    #  repitiendo hace rato"): mended, the old one went on running and showed the old numbers until somebody started it
++    #  again. When this file changes, it starts itself again, the same way: a stat a look, nothing more)
++    try:
++        if os.path.getmtime(YO) != yo_m:
++            print("vigia: mi archivo cambio, arranco de nuevo", flush=True); os.execv(sys.executable, [sys.executable] + sys.argv)
++    except OSError: pass
+     if time.time() - t_viva > (600 if viva else 30):      # (not running: looked at again soon, she may be being born)
+         t_viva = time.time(); viva = viva_ahora(); caida = 0 if viva else caida + 1; visto = None
+         if caida >= 2:
+@@ -458,7 +593,15 @@ while True:
+         visto_j = (mj, viva)
+         try: pagina_juego(viva)
+         except Exception as e: print("juego:", repr(e), flush=True)
++    try: mr = os.path.getmtime(lab("respuesta"))
++    except OSError: mr = None
++    if mr is not None and mr != visto_r:
++        visto_r = mr
++        try: pagina_aprende(viva, anota_respuesta())
++        except Exception as e: print("aprende:", repr(e), flush=True)
+     if len(sys.argv) > 2: print("una pasada, escrita", OUT); sys.exit(0)
+     if time.time() - t0 > HORAS * 3600:
+         print("vigia: termino solo a las %.1f horas" % HORAS, flush=True); sys.exit(0)
+-    time.sleep(15)
++    # (2 s: while he teaches her she answers every 3 or 4 s, and each answer must be seen; looking whether a file
++    #  changed costs a stat, near nothing. Criterion, not measured)
++    time.sleep(2)
