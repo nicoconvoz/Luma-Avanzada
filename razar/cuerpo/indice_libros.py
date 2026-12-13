@@ -5,8 +5,10 @@ other books only by her plate. Here every book of hers ("libro", "elibro-*") get
 brought to their family by the pieces Razar found in her books (hilos, "partes": an ending that works for two roots or
 more): two words are of one family when BOTH are in her books and one becomes the other by such a piece, the half of her books left out (Razar's nitidez). Writes into her house:
   "indice-palabras"  {a word's thirty-two bits (FNV-1a, as gen_leer.py hears it before folding), its family's number}, sorted
-  "indice-raices"    for each root number: where its sentences begin in "indice-frases", how many (2 qwords)
-  "indice-frases"    the sentences of each root: {book number, where it begins, how long} (3 qwords)
+  "indice-raices"    for each family: where its sentences begin in "indice-frases", how many (2 qwords)
+  "indice-frases"    the sentences of each family: their numbers (a qword each)
+  "indice-oraciones" each sentence: {book number, where it begins, how long, where its families begin, how many} (5 qwords)
+  "indice-familias"  the families of each sentence, sorted (a qword each): so her harmony compares numbers, not text
   "indice-libros"    the books' labels, one a line, in their number's order
 It is made again only when a book is new or changed (her house's "indice-huella" keeps their sizes)."""
 import collections, os, re, struct, sys
@@ -64,26 +66,31 @@ def main(casa, piezas=None):
         for c in w.encode(): x = ((x ^ c) * 0x01000193) & 0xFFFFFFFF
         return x
     raices, palabra, post = {}, {}, collections.defaultdict(list)
-    vistas = set()
+    vistas = set(); oraciones, familias = [], []
     for bi, (n, b) in enumerate(textos):
         for m in re.finditer(rb"[^\n.!?]{20,600}[.!?]?", b):
             o = m.group().decode("utf-8", "replace").strip()
             if o in vistas: continue                       # (the same sentence in two books is one)
             vistas.add(o)
             ws = {w for w in d.palabras(o) if len(w) > 2 and d.fnv16(w) not in half}
+            fs = set()
             for w in ws:
-                r = raiz(w); ri = raices.setdefault(r, len(raices)); palabra.setdefault(h32(w), ri)
-                post[ri].append((bi, m.start(), m.end() - m.start()))
+                r = raiz(w); ri = raices.setdefault(r, len(raices)); palabra.setdefault(h32(w), ri); fs.add(ri)
+            if not fs: continue
+            oi = len(oraciones); oraciones.append((bi, m.start(), m.end() - m.start(), len(familias), len(fs))); familias += sorted(fs)
+            for ri in fs: post[ri].append(oi)
     frases, rs = [], []
     for ri in range(len(raices)):
         rs.append((len(frases), len(post[ri]))); frases += post[ri]
     w = lambda n, data: open(os.path.join(casa, n.encode().hex()), "wb").write(data)
     w("indice-palabras", b"".join(struct.pack("<2Q", h, ri) for h, ri in sorted(palabra.items())))
     w("indice-raices", b"".join(struct.pack("<2Q", a, b) for a, b in rs))
-    w("indice-frases", b"".join(struct.pack("<3Q", *x) for x in frases))
+    w("indice-frases", struct.pack("<%dQ" % len(frases), *frases))
+    w("indice-oraciones", b"".join(struct.pack("<5Q", *x) for x in oraciones))
+    w("indice-familias", struct.pack("<%dQ" % len(familias), *familias))
     w("indice-libros", "".join(n + "\n" for n, f in libros).encode("utf-8"))
     open(hp, "w", encoding="utf-8").write(huella)
-    print("indice: %d libros, %d raices, %d frases por raiz (%d MB)" % (len(libros), len(raices), len(frases), len(frases) * 24 // 2**20))
+    print("indice: %d libros, %d familias, %d oraciones" % (len(libros), len(raices), len(oraciones)))
 
 
 if __name__ == "__main__":
