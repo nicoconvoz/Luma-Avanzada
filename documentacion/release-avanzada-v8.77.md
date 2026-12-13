@@ -1,6 +1,6 @@
 # Luma Avanzada · v8.77: habla con su cubo, reparada ★ versión estable
 
-DOI de esta versión: pendiente. DOI de todas las versiones: [10.5281/zenodo.25053719](https://doi.org/10.5281/zenodo.25053719).
+DOI de esta versión: [10.5281/zenodo.25157833](https://doi.org/10.5281/zenodo.25157833). DOI de todas las versiones: [10.5281/zenodo.25053719](https://doi.org/10.5281/zenodo.25053719).
 
 **Lo que su cubo aprende de su voz pasa ahora por la misma regla que su brújula.** Era el pendiente que dejó la
 v8.63: cuando su cubo no sabía una pregunta y su voz traía algo, el cubo lo aprendía, fuera lo que fuera. A

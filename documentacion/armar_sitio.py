@@ -33,7 +33,7 @@ def propio(h):
 
 
 ESTABLE = ("8.77", "2026-12-13", "Habla con su cubo, reparada.")      # the stable version the front page frames in gold
-DOI_E = ""                                            # its own DOI, once Zenodo gives it
+DOI_E = "10.5281/zenodo.25157833"                                            # its own DOI, once Zenodo gives it
 
 
 def portada():
