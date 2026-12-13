@@ -695,5 +695,19 @@ jsub j3, j3, j10</code></pre>
 <p>&lt;!-- codigo-no 00032202 00080301 006F0201 00023303 --&gt;</p>
 <h3 id="2026-12-10-2229--lugar-90460--no-quedó-lo-sacó-o-cayó-con-él">2026-12-10 22:29 · lugar 90460 · NO QUEDÓ: lo sacó, o cayó con él</h3>
 <ul><li>De un cuerpo anterior (su fuente cambió después): el lugar ya no es el mismo y no se puede leer contra la fuente.</li><li>Había: <code>jadd j2, j2, j3 ; jldi j3, 8</code></li><li>Puso: <code>jldi j2, 111 ; jsub j3, j3, j2</code></li></ul>
+<p>&lt;!-- codigo-no 47180F01 000F1102 00140F01 000F1103 --&gt;</p>
+<h3 id="2026-12-12-1238--lugar-50502--no-quedó-lo-sacó-o-cayó-con-él">2026-12-12 12:38 · lugar 50502 · NO QUEDÓ: lo sacó, o cayó con él</h3>
+<ul><li><strong>Dónde:</strong> <code>r_dlg_heart</code> (paso <code>dh_nmd</code>)</li><li><strong>Para qué es esa rutina</strong> (su propio comentario): HER HEART ANSWERS FIRST (see D_HL): each book of her heart read by paragraphs (a list</li></ul>
+<table><tr><th></th><th>instrucción</th><th>qué hace</th></tr><tr><td>antes</td><td><code>jldi j15, 18200</code></td><td>pone en j15 el número 18200</td></tr><tr><td>ahora</td><td><code>jldi j15, 20</code></td><td>pone en j15 el número 20</td></tr><tr><td>antes</td><td><code>jadd j1, j1, j15</code></td><td>j1 = j1 + j15</td></tr><tr><td>ahora</td><td><code>jsub j1, j1, j15</code></td><td>j1 = j1 − j15</td></tr></table>
+<p>Lo de alrededor:</p>
+<pre><code>jjmp dh_nm
+jldi j6, 019Fh
+jshi j6, 0
+jld j1, j6, 01D68h
+    &gt;&gt;&gt; acá &lt;&lt;&lt;
+jldi j6, 019Fh
+jshi j6, 0
+jst j1, j6, 07F00h
+jldi j6, 019Fh</code></pre>
 </body>
 </html>
