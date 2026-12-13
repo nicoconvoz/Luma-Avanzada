@@ -533,15 +533,15 @@ def pagina_preguntas(g, r, viva):
     h = ['<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="refresh" content="10"><title>Vigía · el juego de Luma</title><style>',
          ESTILO, "</style></head><body>", pestanas("juego.html"), "<h1>Luma estudia preguntas, lote por lote</h1>",
          '<p class="sub">%s · %s · %s</p>' % (time.strftime("%d/%m %H:%M:%S"), '<b class="viva">está viva</b>' if viva else '<b class="caida">no está corriendo</b>', estado),
-         '<div class="fichas">', ficha(g[1], "preguntas que sabe"), ficha((g[1] - 30) // 16, "lote", "terminado" if g[10] else "estudiándolo"),
+         '<div class="fichas">', ficha(g[1], "preguntas que sabe"), ficha(len(lotes) + (0 if g[10] else 1), "vez que estudia", "terminada" if g[10] else "estudiando"),
          ficha(len(cur), "rondas del lote de ahora"), ficha("%d %%" % pc(cur[-max(1, g[1] - (lotes and 0 or 0)):]) if cur else "–", "aciertos en este lote"),
          ficha("%d de %d" % (sum((a >> 16) & 1 for a, w in ult[1]), len(ult[1])) if ult[1] else "–", "control del último lote", "el azar da 1 de %d" % max(1, g[1])), "</div>",
-         "<h2>Lote por lote</h2><table><tr><th>lote</th><th>rondas de estudio</th><th>acertó estudiando</th><th>control (nunca vistas)</th></tr>"]
+         "<h2>Vez por vez</h2><table><tr><th>vez</th><th>rondas de estudio</th><th>acertó estudiando</th><th>control (nunca vistas)</th></tr>"]
     n_ult = (g[1] - 30) // 16 if g[10] else (g[1] - 30) // 16 - 1     # (her lots: 30 questions, then 16 each)
     for i, (est, c) in enumerate(lotes):
-        h.append("<tr><td>%d</td><td>%d</td><td>%d %%</td><td>%d de %d</td></tr>" % (n_ult - (len(lotes) - 1 - i), len(est), pc(est), sum((a >> 16) & 1 for a, w in c), len(c)))
+        h.append("<tr><td>%d</td><td>%d</td><td>%d %%</td><td>%d de %d</td></tr>" % (i + 1, len(est), pc(est), sum((a >> 16) & 1 for a, w in c), len(c)))
     if not g[10] and cur:
-        h.append('<tr><td>%d (ahora)</td><td>%d</td><td>%d %%</td><td>–</td></tr>' % ((g[1] - 30) // 16, len(cur), pc(cur)))
+        h.append('<tr><td>%d (ahora)</td><td>%d</td><td>%d %%</td><td>–</td></tr>' % (len(lotes) + 1, len(cur), pc(cur)))
     h.append('</table><p class="sub" style="margin-top:18px">Cada lote estudia sólo sus preguntas nuevas, hasta una vuelta '
              'sin errar; después se le preguntan las 16 que nunca practicó, sin dejarla aprender. Lo que ya sabía no se repasa.</p></body></html>')
     return h
