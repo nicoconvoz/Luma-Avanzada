@@ -1291,7 +1291,18 @@ G7_QN, G7_QS = G12 + 56, G12 + 64  # his lines to her school, counted; the count
 # the one with its hole: tomorrow it says what she chooses tomorrow. G12_SL: where she was reading it.
 G12_SL = G12 + 72
 SLOTS = ("color", "pinto")
-assert G12_SL + 8 <= JZ_ROOM
+# HER OWN PATH (the Capitan, 2026-12-14: "que tracen su propio camino aunque se equivoquen, y que no se queden atrapados
+# siempre en la misma respuesta a menos que sea decision propia"). To a line her school knows, what her school says and
+# what her voice brings from her books are two branches; which one she says is her wish, (S + 1/2) / (N + 1), against
+# her luck, as every choice of hers (her crayons, her acts). It pays when his next line follows what she said (a word
+# of four letters or more of it, not of the half: g7_share). Kept in her house ("ramas-charla": N, S of each branch),
+# so it grows life after life. G12_RC: the branch she took and waits to be paid (0 none, 1 her school, 2 her voice);
+# G12_RB, G12_RL: what she said with it.
+G12_RN = G12 + 80                  # N, S of her school's branch, then of her voice's (32 bytes)
+G12_RC, G12_RB, G12_RL, G12_RD = G12 + 112, G12 + 120, G12 + 128, G12 + 136
+G12_RLB = G12 + 144                # "ramas-charla" (16 bytes)
+G12_T0, G12_T1 = G12 + 160, G12 + 168
+assert G12_T1 + 8 <= JZ_ROOM
 GJ_SIZE, GJ_SAVE = 576, 112                                   # (the Capitan, 2026-12-10: "ahora 32 cosas". It was made for 16,
                                                               #  the bench's largest: now her rows and her table are made
                                                               #  as she is born, the size K asks. A round's line keeps the
@@ -6198,7 +6209,12 @@ def make(g, ST, free):
         o("  ;  school did not know it (G7_HINT 4); while her voice can look in her books, her question to him waits. It is")
         o("  ;  shown only if her voice brings nothing, see pnd_nada)")
         jl("j1", G7_HINT); J("jldi j10, 4", "jsub j10, j1, j10", "jjnz j10, g7s_sh"); ld("j1", "PKID"); J("jjz j1, g7s_sh"); ld("j1", "PREADY"); J("jjz j1, g7s_sh")
-        ld("j1", "PBUSY"); J("jjnz j1, g7s_sh"); jl("j7", G7_CB); J("jjz j7, g7s_sh", "jjmp g7s_r")
+        ld("j1", "PBUSY"); J("jjnz j1, g7s_q"); jl("j7", G7_CB); J("jjz j7, g7s_sh", "jjmp g7s_r")
+        o("g7s_q:")
+        o("  ; (HER VOICE IS BUSY: HIS LINE WAITS ITS TURN (2026-12-14: she asked \"me ensenas?\" at once whenever her thinker")
+        o("  ;  was at her study). It goes to her thinker's line, the newest in place of what waited, and is answered then)")
+        ld("j7", "PQBUF"); J("jjz j7, g7s_sh"); jl("j2", G7_BUF); jl("j3", G7_LEN); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp"); st("j4", "PQLEN")
+        jl("j1", G7_QN); js("j1", G7_QS); J("jret")
         o("g7s_sh:")
         jl("j2", G7_AP); jl("j3", G7_AL); ds("j3", D_OUTL); da("j7", D_OUT); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp")
         dl("j6", D_GBLK); J("jjz j6, g7s_c", "jst j14, j6, %d" % LG_RB)
@@ -6280,11 +6296,37 @@ def make(g, ST, free):
         o("  ; (THE COMPASS, SAID WHOLE: her voice speaks if it goes where he asked or where her school pointed: what she was")
         o("  ;  given, his line and her school's answer (G7_CB). What her books know of what he asked is hers to say)")
         jl("j1", G7_AP); js("j1", G8_SB); jl("j1", G7_AL); js("j1", G8_SL); jl("j1", G7_CB); js("j1", G7_AP); jl("j1", G11_CL); js("j1", G7_AL)
-        da("j2", D_C); gl("j3", T0); J("jcall g7_share"); jl("j1", G8_SB); js("j1", G7_AP); jl("j1", G8_SL); js("j1", G7_AL); J("jjz j0, pnd_r")
+        da("j2", D_C); gl("j3", T0); J("jcall g7_share"); jl("j1", G8_SB); js("j1", G7_AP); jl("j1", G8_SL); js("j1", G7_AL); J("jjz j0, pnd_wv")
         o("  ; (HER VOICE CHEWS WHAT HER SCHOOL SAID (the Capitan, 2026-12-12: \"que mastique lo del cubo y le de vida\"): her")
         o("  ;  school's answer first, then what she brings to it from her books; the two are said together)")
         jl("j2", G7_AP); jl("j3", G7_AL); da("j7", D_OUT); J("jldi j4, 0", "jldi j8, 1000", "jcall brg_cp", "jadd j10, j7, j4", "jldi j11, 32", "jstb j11, j10, 0", "jldi j10, 1", "jadd j4, j4, j10")
         da("j2", D_C); gl("j3", T0); da("j7", D_OUT); J("jldi j8, 1000", "jcall brg_cp"); ds("j4", D_OUTL); J("jjmp pnd_hs")
+        o("pnd_wv:                         ; (HER OWN PATH, see G12_RN: her school's answer stands, or her voice's goes, by her wish)")
+        J("jcall r_ramas_load")
+        for k in range(2):
+            gl("j7", JZP); li("j10", G12_RN + 16 * k); J("jadd j7, j7, j10", "jld j1, j7, 8", "jadd j1, j1, j1", "jldi j10, 1", "jadd j1, j1, j10", "jldi j10, 19", "jshl j1, j1, j10",
+              "jld j2, j7, 0", "jldi j10, 1", "jadd j2, j2, j10", "jdiv j1, j1, j2"); js("j1", G12_T0 + 8 * k)
+        jl("j1", G12_T0); jl("j2", G12_T1); J("jadd j1, j1, j2", "jcall r_randmod"); jl("j1", G12_T0); J("jsub j10, j0, j1", "jldi j5, 1", "jjnn j10, pnd_wk", "jldi j5, 0")
+        o("pnd_wk:")
+        J("jldi j10, 1", "jadd j1, j5, j10"); js("j1", G12_RC); J("jldi j10, 4", "jshl j1, j5, j10"); gl("j7", JZP); li("j10", G12_RN); J("jadd j7, j7, j10", "jadd j7, j7, j1", "jld j2, j7, 0", "jldi j10, 1", "jadd j2, j2, j10", "jst j2, j7, 0")
+        J("jjnz j5, pnd_wo"); jl("j2", G7_AP); jl("j3", G7_AL); J("jcall r_ramas_keep", "jcall r_ramas_save", "jjmp pnd_r")
+        o("pnd_wo:                         ; (her voice's: said alone, hers)")
+        da("j2", D_C); gl("j3", T0); J("jcall r_ramas_keep", "jcall r_ramas_save", "jjmp pnd_h1")
+        o("r_ramas_keep:                   ; j2 = what she said with her branch, j3 its bytes -> kept (G12_RB, G12_RL), to be paid")
+        js("j2", G12_T0); js("j3", G12_RL); J("jldi j10, 8", "jadd j1, j3, j10", "jcall r_alloc"); js("j0", G12_RB); J("jadd j7, j0, j14"); jl("j2", G12_T0); jl("j3", G12_RL); J("jadd j8, j3, j14", "jldi j4, 0", "jcall brg_cp", "jret")
+        o("r_ramas_load:                   ; her branches' counts (\"ramas-charla\"), read once a life")
+        jl("j1", G12_RD); J("jjnz j1, rml_r", "jldi j1, 1"); js("j1", G12_RD)
+        li("j1", int.from_bytes(b"ramas-ch", "little")); js("j1", G12_RLB); li("j1", int.from_bytes(b"arla", "little")); js("j1", G12_RLB + 8)
+        gl("j11", JZP); li("j12", G12_RLB); J("jadd j11, j11, j12", "jldi j12, 12", "jcall r_open"); ld("j9", "FH"); J("jjn j9, rml_r")
+        gl("j11", JZP); li("j12", G12_RN); J("jadd j11, j11, j12", "jldi j12, 32", "jldi j10, 5", "jcall r_file", "jldi j10, 7", "jcall r_file")
+        o("rml_r:")
+        J("jret")
+        o("r_ramas_save:                   ; her branches' counts into \"ramas-charla\"")
+        gl("j11", JZP); li("j12", G12_RLB); J("jadd j11, j11, j12", "jldi j12, 12", "jldi j10, 12", "jcall r_tocar")
+        gl("j11", JZP); li("j12", G12_RLB); J("jadd j11, j11, j12", "jldi j12, 12", "jcall r_open"); ld("j9", "FH"); J("jjn j9, rms_r")
+        gl("j11", JZP); li("j12", G12_RN); J("jadd j11, j11, j12", "jldi j12, 32", "jldi j10, 6", "jcall r_file", "jldi j10, 7", "jcall r_file")
+        o("rms_r:")
+        J("jret")
         o("pnd_h0:")
         o("  ; (THEY HELP EACH OTHER (the Capitan, 2026-12-12: \"la pensadora sabia que su papa era yo, el que no sabe es el")
         o("  ;  cubo: que se ayuden mutuamente\"): her school did not know his line, see G7_HINT 4; what her voice brings is")
@@ -6294,8 +6336,9 @@ def make(g, ST, free):
         o("  ;  voice brought a paragraph of her diary, and her school learned it). The same rule as her compass (g7_share):")
         o("  ;  a word of his line that is not of the half. Else she asks him, as when her voice brings nothing)")
         da("j2", D_C); gl("j3", T0); J("jcall g9_judge", "jjnz j0, pnd_hj")
-        gl("j1", JZP); li("j10", G9_ASK); J("jadd j1, j1, j10"); js("j1", G7_AP); J("jldi j1, %d" % len("¿me enseñás a contestar a eso?".encode())); js("j1", G7_AL)
-        J("jldi j1, 3"); js("j1", G7_HINT); J("jcall r_g7_show", "jjmp pnd_r")
+        o("  ; (HER OWN PATH, EVEN IF SHE IS WRONG (2026-12-14): what does not pass is said all the same, hers; it is not")
+        o("  ;  learned by her school, and she does not ask him: she answered)")
+        js("j14", G9_TEACH); J("jjmp pnd_h1")
         o("pnd_hj:")
         o("  ; (everything her voice brings is learned: what pays stays, by her judge, see G11)")
         js("j14", G9_TEACH); jl("j2", G9_TBUF); jl("j3", G9_TLEN); da("j4", D_C); gl("j5", T0); J("jcall g9_live")
@@ -10379,6 +10422,14 @@ def make(g, ST, free):
         o("g7w_r:")
         li("j4", 2166136261); J("jldi j5, 0", "jret")
         o("g7_ask:                         ; his line, in G7_BUF (G7_LEN bytes): one round of test 5 in her school (see G7)")
+        o("  ; (HER BRANCH IS PAID if his line follows what she said with it, see G12_RN)")
+        jl("j1", G12_RC); J("jjz j1, g7a_py0"); jl("j1", G7_AP); js("j1", G12_T0); jl("j1", G7_AL); js("j1", G12_T1)
+        jl("j1", G12_RB); js("j1", G7_AP); jl("j1", G12_RL); js("j1", G7_AL); jl("j2", G7_BUF); jl("j3", G7_LEN); J("jcall g7_share")
+        jl("j1", G12_T0); js("j1", G7_AP); jl("j1", G12_T1); js("j1", G7_AL); J("jjz j0, g7a_py1")
+        jl("j1", G12_RC); J("jldi j10, 1", "jsub j1, j1, j10", "jldi j10, 4", "jshl j1, j1, j10"); gl("j7", JZP); li("j10", G12_RN + 8); J("jadd j7, j7, j10", "jadd j7, j7, j1", "jld j2, j7, 0", "jldi j10, 1", "jadd j2, j2, j10", "jst j2, j7, 0", "jcall r_ramas_save")
+        o("g7a_py1:")
+        js("j14", G12_RC)
+        o("g7a_py0:")
         o("  ; (she asked him to teach her, see G9: his line is the answer of what he had said)")
         jl("j1", G9_TEACH); J("jjz j1, g7a_t0"); jl("j1", G7_ON); J("jjnz j1, g7a_t0"); js("j14", G9_TEACH)
         o("  ; (a line of his that ends in '?' asks something new: it is not the answer she asked for)")
