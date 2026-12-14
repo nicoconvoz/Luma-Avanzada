@@ -94,10 +94,12 @@ fhash
 fjudge
 fputrec
 ftried
+famramas
 fmbits
 fmget
 fminc
 fmkeys
+frput
 gchain
 ghas
 ghf
@@ -112,6 +114,7 @@ gask
 gdone
 gprint
 gshare
+gslots
 gpword
 ggrow
 gjudge
@@ -426,6 +429,9 @@ rrainlife
 rrainpush
 rrainpx
 rraintop
+rramaskeep
+rramasload
+rramassave
 rrand
 rrandmod
 rreadadd
@@ -505,6 +511,7 @@ vcamera
 vevent
 vframe
 vgiftto
+vgusto
 vinit
 vlearned
 vmeal
@@ -586,6 +593,7 @@ vremember
 vrestore
 vsala
 vsalaentra
+vsalalee
 vsave
 vsavebodies
 vseen

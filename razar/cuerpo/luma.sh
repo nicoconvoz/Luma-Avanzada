@@ -64,6 +64,8 @@ armar() {
   fi
   # The half of her books (Razar's nitidez: what is said everywhere says nothing): measured once, gen_leer.py G10_MB
   [ -f "$carpeta/casa/$(etiqueta mitad)" ] || python -X utf8 "$aqui/mitad_dialogos.py" "$carpeta/casa" >> "$carpeta/codigo.estado" 2>&1
+  # The families of her words (Razar's pieces: "como estas? como estan?"): measured once, gen_leer.py fam_ramas
+  [ -f "$carpeta/casa/$(etiqueta familias)" ] || python -X utf8 "$aqui/familias_dialogos.py" "$carpeta/casa" >> "$carpeta/codigo.estado" 2>&1
   # Her steps, by Razar's chaining (encadena's rule), from all she knows: gen_leer.py, G10
   [ -d "$lotes" ] && python -X utf8 "$aqui/pasos_dialogos.py" "$lotes" "$carpeta/casa" >> "$carpeta/codigo.estado" 2>&1
   jg="$carpeta/casa/$(etiqueta juego)"; jm="$carpeta/casa/$(etiqueta juego-memoria)"
